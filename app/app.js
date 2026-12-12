@@ -315,43 +315,8 @@ function openPlace(p) {
   $('placeOthers').replaceChildren(...sheet.others.map(x => block(`${x.kind}: ${x.title}`, x.body, x.sources)));
   $('placeDlg').showModal();
 }
-// 菅笠に藍の羽織、背中に朱の風呂敷包み、杖を突いて右へ歩く旅人(足もとが原点)。生成りの縁取りで地図の上でも目立たせる
-const FIGURE = `<ellipse cx="1" cy="1.2" rx="11" ry="2.8" fill="#28241e" opacity=".28"/>
-  <g opacity=".95">
-  <line x1="10.4" y1="-25" x2="13.2" y2="0.5" fill="#fbf4e2" stroke="#fbf4e2" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-1.5 -11 L-3.4 -6.4 L-6.6 -1.4" fill="none" stroke="#fbf4e2" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-8.8 -0.6 L-4.9 -0.4" fill="none" stroke="#fbf4e2" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M1.2 -11 L4.4 -6.4 L6.4 -1.2" fill="none" stroke="#fbf4e2" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M5.4 -0.4 L9.4 -0.2" fill="none" stroke="#fbf4e2" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-8.6 -21.5 Q-9.8 -17 -7.4 -13.6 L-3.6 -14.6 L-3.4 -21.6 Z" fill="#fbf4e2" stroke="#fbf4e2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-3.8 -21.4 L2.2 -16.6" fill="none" stroke="#fbf4e2" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-4.2 -22.6 Q0.6 -24 4.4 -22 L6.6 -10.6 Q0.4 -9.2 -5.6 -10.4 Z" fill="#fbf4e2" stroke="#fbf4e2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M0.8 -22.8 L2.2 -10" fill="none" stroke="#fbf4e2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-5.2 -14.4 L6.2 -13.6" fill="none" stroke="#fbf4e2" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M2.4 -20.8 L7.4 -16.4 L10.4 -17.6" fill="none" stroke="#fbf4e2" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="11" cy="-17.9" r="1.5" fill="#fbf4e2" stroke="#fbf4e2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="1.4" cy="-25.2" r="3.1" fill="#fbf4e2" stroke="#fbf4e2" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-10.4 -25.4 Q-1.6 -35.6 12.8 -26.6 Q1.2 -23.2 -10.4 -25.4 Z" fill="#fbf4e2" stroke="#fbf4e2" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M1 -32.6 L-4.8 -24.7 M1 -32.6 L0.6 -24.1 M1 -32.6 L6.4 -24.6" fill="none" stroke="#fbf4e2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-10.4 -25.4 Q1.2 -23.2 12.8 -26.6" fill="none" stroke="#fbf4e2" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <line x1="10.4" y1="-25" x2="13.2" y2="0.5" stroke="#7a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-1.5 -11 L-3.4 -6.4 L-6.6 -1.4" fill="none" stroke="#1f2a3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-8.8 -0.6 L-4.9 -0.4" fill="none" stroke="#c9a46a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M1.2 -11 L4.4 -6.4 L6.4 -1.2" fill="none" stroke="#1f2a3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M5.4 -0.4 L9.4 -0.2" fill="none" stroke="#c9a46a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-8.6 -21.5 Q-9.8 -17 -7.4 -13.6 L-3.6 -14.6 L-3.4 -21.6 Z" fill="#c8402a" stroke="#8f2a1a" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-3.8 -21.4 L2.2 -16.6" fill="none" stroke="#8f2a1a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-4.2 -22.6 Q0.6 -24 4.4 -22 L6.6 -10.6 Q0.4 -9.2 -5.6 -10.4 Z" fill="#2f3d55" stroke="#1f2a3d" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M0.8 -22.8 L2.2 -10" fill="none" stroke="#47587a" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-5.2 -14.4 L6.2 -13.6" fill="none" stroke="#c8402a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M2.4 -20.8 L7.4 -16.4 L10.4 -17.6" fill="none" stroke="#2f3d55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="11" cy="-17.9" r="1.5" fill="#f3d9b8" stroke="#8a5a3a" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="1.4" cy="-25.2" r="3.1" fill="#f3d9b8" stroke="#8a5a3a" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-10.4 -25.4 Q-1.6 -35.6 12.8 -26.6 Q1.2 -23.2 -10.4 -25.4 Z" fill="#e9c46a" stroke="#9a6a2a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M1 -32.6 L-4.8 -24.7 M1 -32.6 L0.6 -24.1 M1 -32.6 L6.4 -24.6" fill="none" stroke="#c99a45" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M-10.4 -25.4 Q1.2 -23.2 12.8 -26.6" fill="none" stroke="#9a6a2a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-`;
+// 水墨淡彩の旅人(菅笠・墨の羽織・朱の風呂敷包み・杖、右へ歩く)。絵は walker.png(32x42 単位、足もとが原点で上から38単位)
+const FIGURE = `<image href="walker.png" x="-16" y="-38" width="32" height="42"/>`;
 
 // ---- 操作 ----
 async function update(fn) { fn(state.settings); await store.save(state); render(); }
