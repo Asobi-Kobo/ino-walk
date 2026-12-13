@@ -430,6 +430,14 @@ test('旅日記: その日の道のり・忠敬の一行(本番の蝦夷地編)'
   assert.equal(line.text, '忠敬、古河城下に泊まる');
   assert.equal(line.when, by('古河').wareki);
   assert.match(line.note, /宿/);
+  // 地点を通らなかった日: この先の地点の一行
+  const mid = L.dayTrip(r, by('大沢').at + 0.5, by('大沢').at + 1.5);
+  assert.equal(mid.passed.length, 0);
+  assert.equal(L.tripTitle(mid), `大沢より${mid.next.name}へ向かう`);
+  const ah = L.tadatakaLine(mid);
+  assert.ok(ah.ahead);
+  assert.equal(ah.place, mid.next);
+  near(mid.toNext, mid.next.at - (by('大沢').at + 1.5), 1e-6, '次の地点まで');
   // 歩かなかった日
   const still = L.dayTrip(r, by('古河').at + 0.5, by('古河').at + 0.5);
   assert.equal(L.tripTitle(still), '古河にとどまる');

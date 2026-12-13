@@ -152,7 +152,7 @@ dialog h2 { font-family: var(--serif); font-weight: 500; font-size: 24px; margin
 .daisen { inline-size: max-content; margin-block-end: 12px; padding: 12px 6px; background: #fbf6ea; border: 1px solid #b9ad97; box-shadow: 1px 1px 0 rgba(0,0,0,.12);
   font-family: var(--brush); font-size: 20px; letter-spacing: .25em; }
 .chap { padding: 0 10px; font-family: var(--brush); font-size: 15px; color: var(--shu-dark); letter-spacing: .1em; }
-.dan { position: relative; padding: 0 14px; border-block-end: 1px solid rgba(111, 104, 93, .35); cursor: pointer; max-block-size: none; }
+.dan { position: relative; padding: 0 14px; border-block-end: 1px solid rgba(111, 104, 93, .35); cursor: pointer; }
 .dan:hover, .dan:focus-visible { background: rgba(200, 64, 42, .05); outline: none; }
 .dan .d { margin: 0; font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: .05em; }
 .dan .t { margin: 0; margin-block-start: 4px; font-family: var(--brush); font-size: 20px; color: var(--shu-dark); letter-spacing: .06em; }

@@ -153,7 +153,7 @@ const sentence = s => s ? `${s.replace(/[。.\s]+$/, '')}。` : '';
 function tadaText(t, date) {
   const line = L.tadatakaLine(t);
   if (!line || date < state.settings.startDate) return '';
-  return `${line.when ? `${line.when}、` : ''}${sentence(line.text)}${sentence(line.note)}`;
+  return `${line.ahead ? `${t.next.name}まで あと ${fmtKm(t.toNext)}。` : ''}${line.when ? `${line.when}、` : ''}${sentence(line.text)}${sentence(line.note)}`;
 }
 function titleOf(t, date) {
   if (date < state.settings.startDate) return '旅立ちの前';
@@ -216,8 +216,8 @@ async function openScroll() {
     parts.push(`<article class="dan" tabindex="0" data-day="${k}" aria-label="${fmtLong(k)}の日記">
       <p class="d">${L.warekiOf(k)}・${L.weekdayOf(k)}</p>
       <p class="t">${esc(titleOf(t, k))}</p>
-      ${before ? '' : `<p class="w">${steps ? `${L.kanjiNum(steps)}歩` : '歩かず'}${ri ? ` ${ri}` : ''}</p>`}
-      ${line ? `<p class="tj">${esc(L.kanjiDigits(line.when))} ${esc(line.text)}${line.note ? ` ${esc(L.kanjiDigits(line.note))}` : ''}</p>` : ''}
+      ${before ? '' : `<p class="w">${steps ? `${L.kanjiNum(steps)}歩` : '歩かず'}${ri ? `、${ri}` : ''}</p>`}
+      ${line ? `<p class="tj">${line.ahead ? 'この先 ' : ''}${esc(L.kanjiDigits(line.when))} ${esc(line.text)}${line.note ? ` ${esc(L.kanjiDigits(line.note))}` : ''}</p>` : ''}
       <p class="me${text ? '' : ' none'}">${text ? esc(text) : '(記さず)'}</p>
       ${t.stay && steps ? `<span class="seal" aria-hidden="true">${esc(t.stay.name)}</span>` : ''}
     </article>`);

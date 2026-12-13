@@ -270,33 +270,37 @@ export function whereAmI(route, walked) {
 
 // ---- 旅日記 ----
 // その日の道のり。a, b はこの章で歩いた距離(その日の始まりと終わり。章をまたいだ日は a が負)。
-// from は朝いた所、to は夕方いた所(どちらも最後に通った地点)、passed はその日に通った地点、stay はその日に着いた最後の宿場
+// from は朝いた所、to は夕方いた所(どちらも最後に通った地点)、passed はその日に通った地点、stay はその日に着いた最後の宿場、
+// next は夕方いた所の次の地点、toNext はそこまでの歩く距離
 export function dayTrip(route, a, b) {
   const wt = route.walkTotal ?? route.total, clamp = x => Math.min(Math.max(x, 0), wt);
   const pa = walkToPos(route, clamp(a)), pb = walkToPos(route, clamp(b)), eps = 1e-9;
   const at = p => route.places.filter(x => x.at <= p + eps).at(-1) || route.places[0];
-  const passed = route.places.filter(p => p.at > pa + eps && p.at <= pb + eps);
+  const passed = route.places.filter(p => p.at > pa + eps && p.at <= pb + eps), next = route.places.find(p => p.at > pb + eps) || null;
   return {
+    next, toNext: next ? walkBetween(route, pb, next.at) : 0,
     from: a < 0 ? route.places[0] : at(pa), to: at(pb), passed, km: Math.max(0, b - a), newChapter: a < 0 && b >= 0,
     stay: [...passed].reverse().find(p => p.kind === '宿泊地' || p.kind === '終点') || null,
     ferries: (route.boats || []).filter(x => x.toAt > pa + eps && x.toAt <= pb + eps),
   };
 }
 
-// 日記の見出し: 「大沢より古河へ」。歩かなかった日は「古河にとどまる」
+// 日記の見出し: 「大沢より古河へ」。地点を通らなかった日は「古河より栗橋へ向かう」、歩かなかった日は「古河にとどまる」
 export function tripTitle(trip) {
   if (trip.km < 0.05) return `${trip.to.name}にとどまる`;
-  if (trip.from === trip.to) return `${trip.to.name}のあたりを歩く`;
+  if (trip.from === trip.to) return trip.next ? `${trip.to.name}より${trip.next.name}へ向かう` : `${trip.to.name}のあたりを歩く`;
   return `${trip.from.name}より${trip.ferries.length ? '船で' : ''}${trip.to.name}へ`;
 }
 
-// 忠敬の一行: その日に着いた宿場(無ければ夕方いた所)を、忠敬がいつ・どうしたか。日付が推定の所は「ごろ」
+// 忠敬の一行: その日に着いた宿場(無ければその日に通った最後の地点)を、忠敬がいつ・どうしたか。日付が推定の所は「ごろ」。
+// どこも通らなかった日は、この先の地点(ahead: true。毎日同じ一行が続かないように)
 export function tadatakaLine(trip) {
-  const p = trip.stay || trip.to;
+  const ahead = !trip.stay && !trip.passed?.length && !!trip.next;
+  const p = trip.stay || trip.passed?.at(-1) || (ahead ? trip.next : trip.to);
   if (!p) return null;
   const approx = p.date_certainty && p.date_certainty !== '日記どおり';
   const verb = { 宿泊地: 'に泊まる', 終点: 'に帰り着く', 出発: 'を発つ' }[p.kind] || 'を通る';
-  return { when: p.wareki ? `${p.wareki}${approx ? 'ごろ' : ''}` : '', text: `忠敬、${p.old_name || p.name}${verb}`, note: p.note || '', place: p };
+  return { when: p.wareki ? `${p.wareki}${approx ? 'ごろ' : ''}` : '', text: `忠敬、${p.old_name || p.name}${verb}`, note: p.note || '', place: p, ahead };
 }
 
 // 漢数字(縦書き用)。7820 → 七千八百二十、12345 → 一万二千三百四十五
