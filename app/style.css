@@ -112,3 +112,12 @@ dialog .tag { position: static; display: inline; writing-mode: horizontal-tb; tr
 dialog h2 { font-family: var(--serif); font-weight: 500; font-size: 24px; margin: 12px 0 8px; }
 
 @media (prefers-reduced-motion: no-preference) { .fill, .bar .f { transition: width .5s, height .5s; } }
+/* 古地図らしく: 和紙の地紋と黄ばみ(掛ける)、少しの色あせ(和紙の色を薄く重ねる)。地図と一緒に動く */
+.map .inner::before, .map .inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.map .inner::before { background: rgba(237, 227, 204, .12); }
+.map .inner::after { background: url(washi.png) repeat; background-size: 1024px 1024px; mix-blend-mode: multiply; }
+/* 見えている枠のふちを、古い紙のように少し焼く */
+.map-wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 22px 4px rgba(120, 78, 34, .32), inset 0 0 3px 1px rgba(90, 58, 26, .35); }
+.map-note { z-index: 3; }
+.map .inner > :not(.tile):not(svg) { z-index: 2; } /* 札・人形は和紙の地紋の上に */
