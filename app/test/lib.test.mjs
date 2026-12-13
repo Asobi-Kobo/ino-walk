@@ -240,6 +240,17 @@ test('大図を並べて1枚にする: 隣の図と境目がぴったり合う',
   near(ms.width, small.width, 0.01, '小図の幅'); near(ms.tiles[0].left, 0, 1e-9, '小図の左');
 });
 
+test('大図を選んだとき、図の枠の間でも並べた地図の中なら現在地を出せる', () => {
+  const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+  const large = read('../maps/index.json').large.map(f => read(`../maps/${f}`)), mo = L.mosaic(large);
+  // 第1章の本州(宇都宮・仙台の北)や第2章の仙台湾あたりは、大図の枠が無い(絵が未作成)が、並べた地図の外ではない
+  for (const ll of [[139.88, 36.55], [140.88, 38.31], [141.0, 38.29]]) {
+    assert.ok(!large.some(m => L.inBounds(m, ll)), `${ll} はどの大図の枠にも入らない`);
+    assert.ok(L.inBounds(mo, ll), `${ll} は並べた地図の中`);
+  }
+  assert.ok(!L.inBounds(mo, [100, 10]), '遠い所は並べた地図の外');
+});
+
 test('名産・エピソードの下書き(batch01)をカードにする', () => {
   const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
   const batch = read('../../data/chapter1/stories/batch01.json'), cands = read('../../data/chapter1/candidates.json');

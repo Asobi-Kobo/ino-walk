@@ -165,7 +165,7 @@ async function renderMap(w) {
   const u = m.width / (inner.clientWidth || 400); // 画面の 1px にあたる絵の px
   const pts = line => line.map(c => toPx(m, c).map(v => v.toFixed(1)).join(',')).join(' ');
   // 札は出発・終点・宿泊地(泊数の多い順)。画面で重なる札は出さない(拡大した図でだけ出る)
-  const [fx, fy] = toPx(m, here), inside = metas[name].some(f => L.inBounds(f, here));
+  const [fx, fy] = toPx(m, here), inside = L.inBounds(m, here); // 絵のある図の枠でなく、並べた1枚の地図の中なら人形を出す(枠の間は下に敷いた中図・小図の上に出る)
   // 人形と「いまここ」の所はいちばん先に場所を取り、札がかぶらないようにする
   const tagged = L.pickLabels([{ here: true, sx: fx / u, sy: fy / u + 4, h: 70, prio: Infinity }, ...route.places
     .filter(p => p.kind !== '通過点')
