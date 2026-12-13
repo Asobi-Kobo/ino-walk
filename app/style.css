@@ -43,9 +43,14 @@ button, select, input { font: inherit; color: inherit; }
 /* 船の区間(歩数を使わず渡る)の札 */
 .ship { position: absolute; transform: translate(-50%, -120%); white-space: nowrap; pointer-events: none; padding: 1px 6px; border-radius: 8px; background: #2f6f9a; color: #fff; font-size: 11px; line-height: 1.4; }
 button.tag { cursor: pointer; pointer-events: auto; font-weight: 400; }
-.here { position: absolute; transform: translate(14px, -120%); white-space: nowrap; pointer-events: none; z-index: 2;
-  background: #28241e; color: #fff8ea; font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
-.here::before { content: ""; position: absolute; left: -6px; bottom: 6px; border: 6px solid transparent; border-right-color: #28241e; border-left: 0; }
+/* 今いる所: 旅人の右に、地名だけを墨の筆字で縦に書く(和紙色のふちで地図から浮かせる) */
+.here { position: absolute; transform: translateX(24px); writing-mode: vertical-rl; white-space: nowrap; line-height: 1; pointer-events: none; z-index: 2;
+  font-family: var(--brush); font-size: 17px; letter-spacing: .04em; color: #1f1a15;
+  text-shadow: 0 0 2px #fbf4e2, 0 0 3px #fbf4e2, 0 0 5px #fbf4e2, 0 0 8px rgba(251,244,226,.9); }
+/* 旅人はゆっくり明滅する(動きを減らす設定の人には動かさない) */
+.walker { animation: flicker 2.8s ease-in-out infinite; }
+@keyframes flicker { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .walker { animation: none; } }
 .map-note { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 8px; align-items: center; justify-content: space-between;
   background: rgba(40,36,30,.88); color: #fff8ea; border-radius: 12px; padding: 8px 10px; font-size: 14px; }
 .map-note .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
@@ -58,7 +63,6 @@ button.tag { cursor: pointer; pointer-events: auto; font-weight: 400; }
 .src { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; font-size: 13px; margin-top: 6px; }
 .src a { color: var(--shu-dark); }
 dialog { max-height: 85vh; overflow-y: auto; }
-@keyframes ping { from { r: 0; opacity: .9; } to { r: 22px; opacity: 0; } }
 .tag { position: absolute; transform: translate(-50%, calc(-100% - 7px)); writing-mode: vertical-rl; white-space: nowrap; line-height: 1;
   font-family: var(--brush); font-size: 15px; letter-spacing: .05em; background: var(--shu); color: #fff8ea; padding: .3em .25em;
   border: 2px solid var(--shu-dark); border-radius: 2px; box-shadow: 1px 2px 0 rgba(0,0,0,.25); pointer-events: none; }
