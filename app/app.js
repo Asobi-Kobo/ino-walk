@@ -207,7 +207,7 @@ function moveDiary(n) {
 
 // 巻物: 縦書きで、右の古い日から左の新しい日へ。開いたときは、いちばん新しい日(左の端)を見せる
 async function openScroll() {
-  const today = L.dayKey(), keys = L.diaryDays(state, today), parts = ['<div class="daisen">伊能歩記 旅日記</div>'];
+  const today = L.dayKey(), keys = L.diaryDays(state, today), parts = ['<div class="daisen">伊能歩紀 旅日記</div>'];
   let lastCh = -1;
   for (const k of keys) {
     const t = await tripOn(k), before = k < state.settings.startDate, text = state.diary[k]?.text || '', steps = state.days[k]?.steps || 0;

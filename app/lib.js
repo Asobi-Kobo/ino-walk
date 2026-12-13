@@ -352,7 +352,7 @@ export function exportJson(state) {
 // 形を確かめてから state にする。おかしければ例外(今の記録は消さない)
 export function importJson(text) {
   const o = JSON.parse(text);
-  if (o.app !== 'ino-walk' || o.version !== 1) throw new Error('伊能歩記の書き出しファイルではありません');
+  if (o.app !== 'ino-walk' || o.version !== 1) throw new Error('伊能歩紀の書き出しファイルではありません');
   const s = o.settings || {};
   if (!(s.strideCm > 0 && s.strideCm < 300)) throw new Error('歩幅の値がおかしい');
   if (!/^\d{4}-\d\d-\d\d$/.test(s.startDate)) throw new Error('旅の始まりの日がおかしい');
