@@ -456,7 +456,89 @@ def place_towns(level, m_per_css, rects=(), margin=60):
                 boxes += [box, mark]
                 placed.append((name, X, Y, side))
                 break
+    return placed, boxes
+
+
+BRUSH_CSS = {'mid': 10.5, 'large': 12}  # 筆で直接書く町の名前の大きさ(CSS px)。小さい図には書かない
+
+
+def brush_box(name, fs):
+    return fs * 1.1, len(name) * fs * 1.02
+
+
+def place_brush(level, m_per_css, rects, boxes, margin=60):
+    # 札のない町の名前の置き場所。札・ほかの名前と重なる町は書かない
+    from edo_places import brush_towns
+    if level not in BRUSH_CSS:
+        return []
+    fs = BRUSH_CSS[level]
+    placed, boxes = [], list(boxes)
+    for name, lon, lat in brush_towns(route_names()):
+        X, Y = merc(lon, lat)
+        bw, bh = brush_box(name, fs)
+        mark = (X - 2.5 * m_per_css, Y - 2.5 * m_per_css, X + 2.5 * m_per_css, Y + 2.5 * m_per_css)
+        if any(mark[0] < b[2] and b[0] < mark[2] and mark[1] < b[3] and b[1] < mark[3] for b in boxes):
+            continue
+        for side in (1, -1):
+            l = X + side * 2.5 * m_per_css - (bw * m_per_css if side < 0 else 0)
+            box = (l, Y - 0.35 * bh * m_per_css, l + bw * m_per_css, Y + 0.65 * bh * m_per_css)
+            mg = margin * m_per_css
+            pts_ = [(a_, b_) for a_ in np.linspace(box[0] - mg, box[2] + mg, 4) for b_ in np.linspace(box[1] - mg, box[3] + mg, 4)]
+            if not all(any(r[0] <= q[0] <= r[2] and r[1] <= q[1] <= r[3] for r in rects) for q in pts_):
+                continue
+            g = 2 * m_per_css
+            if not any(box[0] - g < b[2] and b[0] - g < box[2] and box[1] - g < b[3] and b[1] - g < box[3] for b in boxes):
+                boxes += [box, mark]
+                placed.append((name, X, Y, side))
+                break
     return placed
+
+
+def draw_brush(meta, size, items, level, px_per_css, ss=2):
+    # 町の名前を、その場所に筆で直接書く(墨の字、まわりに紙の色をうすくにじませて読みやすく)
+    from PIL import ImageFont
+    W, H = size
+    x0, y0, mx, my = world(meta, W, H)
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    if not items:
+        return np.asarray(layer, np.float32) / 255
+    fs = BRUSH_CSS[level]
+    k = px_per_css * ss
+    font = ImageFont.truetype(str(FONT), max(8, round(fs * k)))
+    for name, X, Y, side in items:
+        bw, bh = brush_box(name, fs)
+        px, py = (X - x0) / mx, (y0 - Y) / my
+        if not (-(bw + 8) * px_per_css < px < W + (bw + 8) * px_per_css and -bh * px_per_css < py < H + bh * px_per_css):
+            continue
+        PW, PH = int(2 * ((bw + 6) * k)) + 8, int(2 * (0.65 * bh + 3) * k) + 8
+        ox, oy = PW / 2, PH / 2
+        txt = Image.new('L', (PW, PH), 0)
+        d = ImageDraw.Draw(txt)
+        l = ox + side * 2.5 * k - (bw * k if side < 0 else 0)
+        cy = oy - 0.65 * bh * k
+        for ch in name:
+            bb = font.getbbox(ch)
+            cw, chh = bb[2] - bb[0], bb[3] - bb[1]
+            d.text((l + bw * k / 2 - cw / 2 - bb[0], cy + (fs * k - chh) / 2 - bb[1]), ch, font=font, fill=255)
+            cy += fs * k * 1.02
+        t = np.asarray(txt, np.float32) / 255
+        halo = np.clip(blur(maximum_filter(t, size=max(3, int(0.35 * fs * k))), 0.25 * fs * k) * 1.6, 0, 1)
+        mk = Image.new('L', (PW, PH), 0)
+        r = 1.6 * k
+        ImageDraw.Draw(mk).ellipse([ox - r, oy - r, ox + r, oy + r], fill=255)
+        ring = Image.new('L', (PW, PH), 0)
+        ImageDraw.Draw(ring).ellipse([ox - r, oy - r, ox + r, oy + r], outline=255, width=max(1, round(0.7 * k)))
+        mk, ring = np.asarray(mk, np.float32) / 255, np.asarray(ring, np.float32) / 255
+        halo = np.maximum(halo * 0.72, mk)
+        ink = np.clip(t + ring, 0, 1)
+        paper = np.array([240, 230, 205], np.float32)
+        sumi = np.array([28, 24, 20], np.float32)
+        a = ink + halo * (1 - ink)
+        col = (sumi * ink[..., None] + paper * (halo * (1 - ink))[..., None]) / np.maximum(a, 1e-4)[..., None]
+        im = Image.fromarray(np.clip(np.dstack([col, a * 255]), 0, 255).astype(np.uint8), 'RGBA')
+        im = im.resize((max(1, round(PW / ss)), max(1, round(PH / ss))), Image.LANCZOS)
+        paste_clip(layer, im, px - PW / ss / 2, py - PH / ss / 2)
+    return np.asarray(layer, np.float32) / 255
 
 
 def draw_towns(meta, size, towns_, level, px_per_css, ss=2):
@@ -497,7 +579,7 @@ def draw_towns(meta, size, towns_, level, px_per_css, ss=2):
 
 
 
-def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=(), rtree=None, towns_=()):
+def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=(), rtree=None, towns_=(), brush_=()):
     W, H = meta['width'], meta['height']
     s = 2048 / W
     px_per_css = W / (SCREEN_W * ZOOM[level])
@@ -549,6 +631,11 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
         ia = icons[..., 3:4]
         col = col * (1 - ia) + icons[..., :3] * ia
     plain = np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8)  # 札なし(ぼかした下敷き用)
+    # 町の名前(筆で直接書く、札なし)
+    if brush_:
+        bl = draw_brush(meta, (W, H), brush_, level, px_per_css)
+        ba = bl[..., 3:4]
+        col = col * (1 - ba) + bl[..., :3] * ba
     # 町の名前(筆字の札)
     if towns_:
         tl = draw_towns(meta, (W, H), towns_, level, px_per_css)
@@ -608,12 +695,15 @@ def main():
             x0, y0, mx, my = world(mt, mt['width'], mt['height'])
             spans.append(mx * mt['width'] / (SCREEN_W * ZOOM[level]))
             rects.append((x0, y0 - my * mt['height'], x0 + mx * mt['width'], y0))
-        towns_ = place_towns(level, float(np.median(spans)), rects, 4 if level == 'small' else 60)
+        mpc = float(np.median(spans))
+        towns_, tboxes = place_towns(level, mpc, rects, 4 if level == 'small' else 60)
+        brush_ = place_brush(level, mpc, rects, tboxes)
+        print(level, '札', len(towns_), '筆', len(brush_), flush=True)
         for name in todo:  # 2回目: 描く
             painted, meta = info[name]
             mf = cache / f'{name}.m.npy'
             arr, plain = render(painted, meta, cfg_small if level == 'small' else cfg, level,
-                         mcells if mf.exists() else None, np.load(mf) if mf.exists() else None, mpeaks, rivs, rtree, towns_)
+                         mcells if mf.exists() else None, np.load(mf) if mf.exists() else None, mpeaks, rivs, rtree, towns_, brush_)
             to_app(arr, meta, out, {'mid': 700, 'small': 1400}.get(level), plain)
             print('描いた', name, flush=True)
     (out / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf8')
