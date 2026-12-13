@@ -18,7 +18,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import maximum_filter, minimum_filter
+from scipy.ndimage import gaussian_filter, maximum_filter, minimum_filter
+from scipy.spatial import cKDTree
 
 from contour_levels import levels as contour_levels, smooth_levels
 from recolor import APP, MAPS, blur, hexrgb, lines, provinces, smoothstep, to_app
@@ -97,52 +98,93 @@ def world(meta, W, H):
 
 
 def mountain_icon(w, h, seed, ss=2, fuji=False, line_px=None):
-    # 山の記号1つ(RGBA)。w×h は画素。ss 倍で描いて縮め、ふちをなめらかに
-    W2, H2 = int(w * ss) + 4, int(h * ss * 1.25) + 4
+    # 山の記号1つ(RGBA)を水墨画ふうに。w×h は画素。ss 倍で描いて縮め、ふちをなめらかに
+    #  - 峰の近くほど墨が濃く、すそは淡く、霧にとけるように消える(にじみ・ぼかし)
+    #  - 筆の毛のすじ(上から下へ流れる、かすれ)と、墨だまりのむら
+    #  - 峰の線は、頂で太く肩で細い筆の線。陰の側に短い皴(しゅん)のすじ
+    #  - ほんのり藍緑の淡彩
+    mt = int(0.12 * h * ss) + 6                                  # 上の余白(筆の線が切れないように)
+    W2, H2 = int(w * ss) + 4, int(h * ss * 1.05) + 4 + mt
     rng = np.random.default_rng(seed)
     peak = rng.uniform(-0.18, 0.18)       # 峰の位置(左右に少しずらす)
     p = rng.uniform(1.3, 2.0)             # 肩のまるさ
-    xs = np.linspace(-1, 1, 41)
+    xs = np.linspace(-1, 1, 61)
     u = np.where(xs < peak, (xs - peak) / (1 + peak), (xs - peak) / (1 - peak))  # 峰で -1..0..1
     top = (1 - np.abs(u) ** p) ** 1.1     # 0..1 の山の形
-    top = top * (1 + 0.05 * np.sin(xs * rng.uniform(5, 9) + rng.uniform(0, 6)))  # 筆のゆれ
+    top = top * (1 + 0.06 * np.sin(xs * rng.uniform(5, 9) + rng.uniform(0, 6)))  # 筆のゆれ
     if fuji:  # 富士山: すそをひいた、頂の平らな形
         peak, u = 0.0, xs
         top = np.minimum(1.0, 1.12 * (1 - np.abs(xs)) ** 1.8)
-    cx, base_y = W2 / 2, h * ss + 2
+    cx, base_y = W2 / 2, h * ss + 2 + mt
     pts = [(cx + x * w * ss / 2, base_y - t * h * ss) for x, t in zip(xs, top)]
     shape = Image.new('L', (W2, H2), 0)
     ImageDraw.Draw(shape).polygon(pts + [(cx + w * ss / 2, base_y), (cx - w * ss / 2, base_y)], fill=255)
-    # 塗り: 上ほど濃い緑、すそは黄土。左の面を少し暗く(見本の山の陰の側)
+    shape = np.asarray(shape, np.float32) / 255
     yy, xx = np.mgrid[0:H2, 0:W2].astype(np.float32)
-    v = np.clip((base_y - yy) / (h * ss), 0, 1)              # 0=すそ 1=峰
-    sx = (xx - cx) / (w * ss / 2) - peak
-    green = G_MID + (G_TOP - G_MID) * smoothstep(0.35, 1.0, v)[..., None]
-    col = G_LOW + (green - G_LOW) * smoothstep(0.02, 0.22, v)[..., None]
-    col = col * (1 - 0.12 * smoothstep(0.1, -0.6, sx))[..., None]
-    if fuji:  # 頂の雪。下のふちはぎざぎざに
-        snow_line = 0.52 + 0.05 * np.sin(xx / (w * ss) * 40)
-        snow = smoothstep(snow_line - 0.02, snow_line + 0.02, v)[..., None]
-        col = col * (1 - snow) + np.array([250, 248, 240], np.float32) * snow
-    a = np.asarray(shape, np.float32) / 255
-    a = a * (0.55 + 0.45 * smoothstep(0.0, 0.25, v))         # すそは紙にとける
-    rgba = np.dstack([col, a * 255])
-    im = Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), 'RGBA')
-    # 墨の線: 峰から両の肩へ(すそまでは引かない)
-    d = ImageDraw.Draw(im)
-    lw = max(1, round(ss * (line_px or min(2.2, max(1.0, w / 30)))))
-    keep = top > 0.22
-    seg = [pt for pt, k in zip(pts, keep) if k]
-    d.line(seg, fill=(46, 38, 30, 235), width=lw, joint='curve')
-    # 峰の左の面に、短い墨のすじ(見本の山のひだ)
-    for _ in range(0 if fuji else rng.integers(0, 3) + int(w / 40)):
-        fx = float(np.clip(rng.uniform(-0.6, 0.35) + peak, -0.8, 0.8))
+    xn = np.clip((xx - cx) / (w * ss / 2), -1, 1)
+    ridge = base_y - np.interp(xn, xs, top) * h * ss          # その列の峰(稜線)の高さ
+    f = np.clip((yy - ridge) / np.maximum(base_y - ridge, 1), 0, 1)  # 0=稜線 1=すそ
+    sx = xn - peak
+    # むら(大きな墨だまり)と、筆の毛のすじ(縦に長い)
+    blob = rng.normal(size=(9, 14)).astype(np.float32)          # むらの大きさは、山の大きさに合わせる
+    blob = np.asarray(Image.fromarray(blur(blob, 1.0)).resize((W2, H2), Image.BICUBIC), np.float32)
+    blob = blob / (blob.std() + 1e-6)
+    hs = max(1.0, W2 / 160)                                      # すじの細かさも、山の大きさに合わせる
+    hair = rng.normal(size=(max(2, int(H2 / hs)), max(2, int(W2 / hs)))).astype(np.float32)
+    hair = gaussian_filter(hair, (4.0, 0.9))
+    hair = np.asarray(Image.fromarray(hair).resize((W2, H2), Image.BICUBIC), np.float32)
+    hair = hair / (hair.std() + 1e-6)
+    dens = 0.8 * (1 - f) ** 1.5 + 0.1                            # 稜線ほど濃い(にじんで下へ淡く)
+    dens += 0.22 * smoothstep(0.15, -0.7, sx) * (1 - f) ** 1.0   # 陰の側(左)を少し濃く
+    dens *= (0.85 + 0.15 * blob) * (0.94 + 0.06 * hair)
+    fade = smoothstep(1.0, 0.4, f)                             # すそは霧にとける
+    a = np.clip(dens, 0, 1) * fade * blur(shape, 0.6 * ss)
+    wash = np.array([120, 138, 132], np.float32)                 # 淡墨(ほんのり藍緑)
+    sumi = np.array([34, 36, 36], np.float32)
+    k = smoothstep(0.25, 0.85, dens)[..., None]
+    col = wash + (sumi - wash) * k
+    tint = (0.18 * smoothstep(0.2, 0.8, f) * smoothstep(-0.2, 0.5, sx))[..., None]  # 日の当たる側に淡い藍緑
+    col = col * (1 - tint) + np.array([96, 140, 128], np.float32) * tint
+    # 下塗り: 山の中は紙の色で、下の線(国境・等高線)を隠す。すそは透かす
+    under = shape * smoothstep(1.0, 0.65, f) * 0.9
+    col = (col * a[..., None] + np.array([236, 225, 198], np.float32) * (under * (1 - a))[..., None]) / np.maximum(a + under * (1 - a), 1e-4)[..., None]
+    a = a + under * (1 - a)
+    if fuji:  # 頂の雪: 紙の白を残す。下のふちはぎざぎざに
+        v = np.clip((base_y - yy) / (h * ss), 0, 1)
+        snow_line = 0.55 + 0.05 * np.sin(xx / (w * ss) * 40)
+        snow = smoothstep(snow_line - 0.03, snow_line + 0.03, v) * shape
+        col = col * (1 - snow[..., None]) + np.array([250, 248, 240], np.float32) * snow[..., None]
+        a = np.maximum(a * (1 - snow), 0.9 * snow)
+    # 筆の線(墨): 稜線を、頂で太く肩で細く。かすれも入れる
+    lw0 = ss * (line_px or min(2.2, max(1.0, w / 30)))
+    stroke = Image.new('L', (W2, H2), 0)
+    d = ImageDraw.Draw(stroke)
+    keep = np.nonzero(top > (0.12 if not fuji else 0.05))[0]
+    jit = 0.85 + 0.3 * np.interp(np.arange(len(xs)), np.linspace(0, len(xs) - 1, 7), rng.uniform(0, 1, 7))
+    for i in keep[:-1]:
+        t0 = top[i]
+        wpx = lw0 * (0.3 + 0.8 * t0 ** 1.5) * jit[i]
+        (x1, y1), (x2, y2) = pts[i], pts[i + 1]
+        d.polygon([(x1, y1 - 0.15 * wpx), (x2, y2 - 0.15 * wpx), (x2, y2 + 0.85 * wpx), (x1, y1 + 0.85 * wpx)], fill=245)
+    # 皴: 陰の側に、稜線から斜め下へ短く、先の細い筆のすじ
+    for _ in range(0 if fuji else 2 + int(rng.integers(0, 3)) + int(w / 45)):
+        fx = float(np.clip(rng.uniform(-0.75, 0.25) + peak, -0.85, 0.85))
         tx = float(np.interp(fx, xs, top))
+        if tx < 0.2:
+            continue
         x = cx + fx * w * ss / 2
         y = base_y - tx * h * ss
-        x2 = x + rng.uniform(-0.04, 0.08) * w * ss
-        d.line([(x, y + lw), (x2, y + tx * h * ss * rng.uniform(0.25, 0.45))],
-               fill=(44, 78, 66, 130), width=max(1, lw // 2))
+        ln = min(tx * h * ss * rng.uniform(0.15, 0.3), 9 * lw0)
+        dx = -rng.uniform(0.3, 0.6) * ln
+        wd = lw0 * rng.uniform(0.7, 1.1)
+        d.polygon([(x - wd / 2, y + 0.3 * wd), (x + wd / 2, y + 0.3 * wd), (x + dx, y + ln)], fill=120)
+    st = np.asarray(stroke, np.float32) / 255
+    st = st * np.clip(0.85 + 0.25 * blob, 0, 1)                  # かすれ
+    ink = np.array([30, 30, 30], np.float32)
+    col = col * (1 - st[..., None]) + ink * st[..., None]
+    a = a + st * (1 - a)
+    rgba = np.dstack([col, a * 255])
+    im = Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), 'RGBA')
     return im.resize((max(1, round(W2 / ss)), max(1, round(H2 / ss))), Image.LANCZOS), (W2 / ss / 2, base_y / ss)
 
 
@@ -224,7 +266,7 @@ def big_peaks(peaks, icon_css, mx, scale=1.0):
     return out
 
 
-def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), big_scale=1.0):
+def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), big_scale=1.0, rtree=None):
     # 山の記号を描く。後ろ(北)の山から先に描き、手前の山が重なる
     W, H = size
     x0, y0, mx, my = world(meta, W, H)
@@ -241,6 +283,9 @@ def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), b
             continue
         px, py = (X - x0) / mx, (y0 - Y) / my
         if -2 * w_px <= px < W + 2 * w_px and -2 * w_px <= py < H + 2 * w_px:
+            # 川のすぐそばの山は描かない(川が見えるように)
+            if rtree is not None and rtree.query((X, Y))[0] < 0.4 * w_px * k * mx:
+                continue
             cands.append((py, px, k, seed, None))
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for py, px, k, seed, big_ in sorted(cands, key=lambda c: c[:4]):  # 上(北)から順に。下の山ほど手前
@@ -277,7 +322,182 @@ def waves(meta, W, H, px_per_css):
     return line.astype(np.float32)
 
 
-def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=()):
+# ---- 川 ----
+RIV_CORE = np.array([104, 150, 158], np.float32) / 255     # 川の水(藍)
+RIV_EDGE = np.array([58, 86, 96], np.float32) / 255        # 川のふちの細い墨
+RIV_W = {'small': (0.5, 1.2), 'mid': (0.8, 1.9), 'large': (0.9, 2.3)}  # 源流 → 河口の太さ(CSS px)
+
+
+def merc(lon, lat):
+    return (math.radians(lon) * R_EARTH, math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)) * R_EARTH)
+
+
+def _catmull(P, n=12):
+    # 点の列をなめらかな曲線に(Catmull-Rom)
+    P = np.asarray(P, np.float64)
+    P = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    out = []
+    t = np.linspace(0, 1, n, endpoint=False)[:, None]
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t ** 2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(P[-2][None])
+    return np.vstack(out)
+
+
+def river_lines():
+    # 川を、世界のメルカトル座標(m)のなめらかな線にする: [(rank, 点の列 N×2, 源流からの割合 N)]
+    from edo_places import RIVERS_HAND, rivers
+    hand = {n for n, _, _ in RIVERS_HAND}
+    out = []
+    for name, rank, pts in rivers():
+        P = np.array([merc(lo, la) for lo, la in pts])
+        if name in hand:
+            seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+            Q = _catmull(P, max(8, int(seg.mean() / 800)))
+            # ゆるい蛇行(世界の座標で決まるので、どの図でも同じ)
+            d = np.gradient(Q, axis=0)
+            nrm = np.stack([-d[:, 1], d[:, 0]], 1) / (np.linalg.norm(d, axis=1)[:, None] + 1e-9)
+            sacc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))])
+            ph = (sum(map(ord, name)) % 97) / 97 * 6.28
+            off = 350 * np.sin(sacc / 9000 * 6.28 + ph) + 120 * np.sin(sacc / 4300 * 6.28 + 2 * ph)
+            off *= np.clip(sacc / 3000, 0, 1) * np.clip((sacc[-1] - sacc) / 3000, 0, 1)  # 両はしは動かさない
+            Q = Q + nrm * off[:, None]
+        else:
+            Q = P
+        # 河口を少しのばして、海にとどかせる
+        v = Q[-1] - Q[-4 if len(Q) > 4 else 0]
+        Q = np.vstack([Q, Q[-1] + v / (np.linalg.norm(v) + 1e-9) * 3000])
+        sacc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))])
+        out.append((rank, Q, sacc / sacc[-1]))
+    return out
+
+
+def river_tree(rivs, level):
+    pts = [Q[i] for rank, Q, _ in rivs if rank <= (1 if level == 'small' else 9)
+           for i in range(len(Q))]
+    return cKDTree(np.asarray(pts)) if pts else None
+
+
+def draw_rivers(meta, size, rivs, level, px_per_css, ss=2):
+    # 川の水(core)と、ふちの墨(edge)の 0〜1 の面
+    W, H = size
+    x0, y0, mx, my = world(meta, W, H)
+    core = Image.new('L', (W * ss, H * ss), 0)
+    edge = Image.new('L', (W * ss, H * ss), 0)
+    dc, de = ImageDraw.Draw(core), ImageDraw.Draw(edge)
+    w0, w1 = RIV_W[level]
+    for rank, Q, t in rivs:
+        if level == 'small' and rank > 1:
+            continue
+        px = (Q[:, 0] - x0) / mx * ss
+        py = (y0 - Q[:, 1]) / my * ss
+        m = 8 * px_per_css * ss
+        if px.max() < -m or px.min() > W * ss + m or py.max() < -m or py.min() > H * ss + m:
+            continue
+        # 細かく分けて、太さを少しずつ変える
+        L = np.concatenate([[0], np.cumsum(np.hypot(np.diff(px), np.diff(py)))])
+        n = max(2, int(L[-1] / (2.5 * ss)))
+        ls = np.linspace(0, L[-1], n)
+        X, Y, T = np.interp(ls, L, px), np.interp(ls, L, py), np.interp(ls, L, t)
+        for i in range(n - 1):
+            wc = (w0 + (w1 - w0) * T[i] ** 0.8) * px_per_css * ss
+            we = wc + 0.9 * px_per_css * ss
+            for d, ww, f in ((de, we, 255), (dc, wc, 255)):
+                d.line([(X[i], Y[i]), (X[i + 1], Y[i + 1])], fill=f, width=max(1, int(round(ww))))
+                r = ww / 2
+                d.ellipse([X[i + 1] - r, Y[i + 1] - r, X[i + 1] + r, Y[i + 1] + r], fill=f)
+    core = np.asarray(core.resize((W, H), Image.BOX), np.float32) / 255
+    edge = np.asarray(edge.resize((W, H), Image.BOX), np.float32) / 255
+    return core, edge
+
+
+# ---- 町の名前(筆字) ----
+FONT = Path(__file__).parent / 'fonts' / 'YujiSyuku-Regular.ttf'  # Google Fonts「Yuji Syuku」(OFL)。アプリの札と同じ字
+TOWN_CSS = {'small': 10.5, 'mid': 12.5, 'large': 13.5}            # 字の大きさ(CSS px)
+TOWN_RANK = {'small': 1, 'mid': 2, 'large': 3}
+SHU = (190, 52, 34)
+
+
+def route_names():
+    names = set()
+    for f in (MAPS.parent / 'data').glob('chapter*/candidates.json'):
+        names |= {c['name'] for c in json.loads(f.read_text(encoding='utf8'))}
+    return names | {'久寿里'}  # クスリ(釧路)と同じ所
+
+
+def town_box(name, fs):
+    # 札の大きさ(CSS px): 幅, 高さ
+    pad = 0.3 * fs
+    return fs + 2 * pad, len(name) * fs * 1.04 + 2 * pad
+
+
+def place_towns(level, m_per_css, rects=(), margin=60):
+    # 町の札の置き場所を、世界の座標で決める(重なる札は、rank の低いほうを出さない)。どの図でも同じ答え
+    from edo_places import towns
+    fs = TOWN_CSS[level]
+    placed, boxes = [], []
+    for name, lon, lat, rank in sorted(towns(route_names()), key=lambda t: t[3]):
+        if rank > TOWN_RANK[level]:
+            continue
+        X, Y = merc(lon, lat)
+        bw, bh = town_box(name, fs)
+        for side in (1, -1):  # 右、だめなら左
+            l = X + side * 4 * m_per_css - (bw * m_per_css if side < 0 else 0)
+            box = (l, Y - 0.3 * bh * m_per_css, l + bw * m_per_css, Y + 0.7 * bh * m_per_css)  # (左, 下, 右, 上)
+            g = 3 * m_per_css
+            # 札とまわりの余白が、この段の図のどれかに入っていること(図の外や、下の段の絵とまざる縁には置かない)
+            mg = margin * m_per_css
+            pts_ = [(xx_, yy_) for xx_ in np.linspace(box[0] - mg, box[2] + mg, 4) for yy_ in np.linspace(box[1] - mg, box[3] + mg, 4)]
+            if rects and not all(any(r[0] <= q[0] <= r[2] and r[1] <= q[1] <= r[3] for r in rects) for q in pts_):
+                continue
+            mark = (X - 3 * m_per_css, Y - 3 * m_per_css, X + 3 * m_per_css, Y + 3 * m_per_css)
+            if not any(mark[0] < b[2] and b[0] < mark[2] and mark[1] < b[3] and b[1] < mark[3] for b in boxes) and not any(box[0] - g < b[2] and b[0] - g < box[2] and box[1] - g < b[3] and b[1] - g < box[3] for b in boxes):
+                boxes += [box, mark]
+                placed.append((name, X, Y, side))
+                break
+    return placed
+
+
+def draw_towns(meta, size, towns_, level, px_per_css, ss=2):
+    from PIL import ImageFont
+    W, H = size
+    x0, y0, mx, my = world(meta, W, H)
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    fs = TOWN_CSS[level]
+    font = ImageFont.truetype(str(FONT), max(8, round(fs * px_per_css * ss)))
+    k = px_per_css * ss
+    for name, X, Y, side in towns_:
+        bw, bh = town_box(name, fs)
+        px, py = (X - x0) / mx, (y0 - Y) / my
+        if not (-(bw + 10) * px_per_css < px < W + (bw + 10) * px_per_css and -bh * px_per_css < py < H + bh * px_per_css):
+            continue
+        # しるし(墨の輪に朱の点)と札を、ss 倍の小さな画像に描いて重ねる
+        r = 2.4 * k
+        lw = max(1, round(0.8 * k))
+        PW, PH = int(2 * ((bw + 5) * k + r)) + 8, int(2 * (0.7 * bh * k + r)) + 8  # しるしを真ん中に、札が入る大きさ
+        im = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        ox, oy = PW / 2, PH / 2  # しるしの位置(パッチの中心)
+        d.ellipse([ox - r, oy - r, ox + r, oy + r], fill=(247, 240, 222, 255), outline=(40, 34, 28, 255), width=lw)
+        d.ellipse([ox - 0.45 * r, oy - 0.45 * r, ox + 0.45 * r, oy + 0.45 * r], fill=SHU + (255,))
+        l = ox + side * 4 * k - (bw * k if side < 0 else 0)
+        t = oy - 0.7 * bh * k
+        d.rectangle([l, t, l + bw * k, t + bh * k], fill=(248, 242, 226, 238), outline=(46, 38, 30, 230), width=max(1, round(0.7 * k)))
+        pad = 0.3 * fs * k
+        cy = t + pad
+        for ch in name:
+            bb = font.getbbox(ch)
+            cw, chh = bb[2] - bb[0], bb[3] - bb[1]
+            d.text((l + bw * k / 2 - cw / 2 - bb[0], cy + (fs * k - chh) / 2 - bb[1]), ch, font=font, fill=(32, 28, 24, 255))
+            cy += fs * k * 1.04
+        im = im.resize((max(1, round(PW / ss)), max(1, round(PH / ss))), Image.LANCZOS)
+        paste_clip(layer, im, px - PW / ss / 2, py - PH / ss / 2)
+    return np.asarray(layer, np.float32) / 255
+
+
+
+def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=(), rtree=None, towns_=()):
     W, H = meta['width'], meta['height']
     s = 2048 / W
     px_per_css = W / (SCREEN_W * ZOOM[level])
@@ -301,8 +521,8 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=()):
 
     if msmall is not None:  # 山のある所は、地面もうすい緑に(見本の山すその色)
         mm = np.asarray(Image.fromarray(msmall).resize((W, H), Image.BILINEAR))
-        g = blur(mm, 6 * px_per_css)[..., None] * 0.3
-        landc = landc * (1 - g) + np.array([190, 200, 160], np.float32) / 255 * g
+        g = blur(mm, 6 * px_per_css)[..., None] * 0.22
+        landc = landc * (1 - g) + np.array([200, 204, 186], np.float32) / 255 * g  # 淡墨のかすみ
     a = land[..., None]
     col = landc * a + seac * (1 - a)
 
@@ -316,13 +536,26 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=()):
     cw = blur(mask, 0.6 * px_per_css)
     edge = np.clip(smoothstep(0.2, 0.5, cw) * smoothstep(0.8, 0.5, cw) * 1.6, 0, 1)[..., None] * 0.85
     col = col * (1 - edge) + INK * edge
+    # 川: 陸の上だけ。ふちに細い墨、中は藍
+    if rivs:
+        rc, re_ = draw_rivers(meta, (W, H), rivs, level, px_per_css)
+        re_ = (re_ * a[..., 0] * 0.85)[..., None]
+        rc = (rc * a[..., 0])[..., None]
+        col = col * (1 - re_) + RIV_EDGE * re_
+        col = col * (1 - rc) + RIV_CORE * rc
     # 山の記号
     if mcells:
-        icons = draw_mountains(meta, (W, H), mcells, px_per_css, icon_size(level), mpeaks, {'small': 1.0, 'mid': 1.1, 'large': 1.9}[level])
+        icons = draw_mountains(meta, (W, H), mcells, px_per_css, icon_size(level), mpeaks, {'small': 1.0, 'mid': 1.1, 'large': 1.9}[level], rtree)
         ia = icons[..., 3:4]
         col = col * (1 - ia) + icons[..., :3] * ia
+    plain = np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8)  # 札なし(ぼかした下敷き用)
+    # 町の名前(筆字の札)
+    if towns_:
+        tl = draw_towns(meta, (W, H), towns_, level, px_per_css)
+        ta = tl[..., 3:4]
+        col = col * (1 - ta) + tl[..., :3] * ta
 
-    return np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8)
+    return np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8), plain
 
 
 def main():
@@ -335,6 +568,7 @@ def main():
     cfg['polygons_from_municipalities'] = True
     cfg_small = json.loads((MAPS / 'chapter1' / 'provinces_small.json').read_text(encoding='utf8'))
     index = json.loads((APP / 'index.json').read_text(encoding='utf8'))
+    rivs = river_lines()
     for level, files in index.items():
         names = [f.removesuffix('.json') for f in files]
         todo = [n for n in names if not only or n in only]
@@ -366,12 +600,21 @@ def main():
                         win[key] = (dist, val)
         mcells = [v for _, v in win.values() if v]
         mpeaks = famous_peaks()
+        rtree = river_tree(rivs, level)
+        # 町の札の置き場所は、この段の図のふつうの縮尺(CSS 1px あたりの m)で1回だけ決める
+        spans, rects = [], []
+        for name in names:
+            mt = json.loads(next(MAPS.glob(f'chapter*/{level}/{name}.json')).read_text(encoding='utf8'))
+            x0, y0, mx, my = world(mt, mt['width'], mt['height'])
+            spans.append(mx * mt['width'] / (SCREEN_W * ZOOM[level]))
+            rects.append((x0, y0 - my * mt['height'], x0 + mx * mt['width'], y0))
+        towns_ = place_towns(level, float(np.median(spans)), rects, 4 if level == 'small' else 60)
         for name in todo:  # 2回目: 描く
             painted, meta = info[name]
             mf = cache / f'{name}.m.npy'
-            arr = render(painted, meta, cfg_small if level == 'small' else cfg, level,
-                         mcells if mf.exists() else None, np.load(mf) if mf.exists() else None, mpeaks)
-            to_app(arr, meta, out, {'mid': 700, 'small': 1400}.get(level))
+            arr, plain = render(painted, meta, cfg_small if level == 'small' else cfg, level,
+                         mcells if mf.exists() else None, np.load(mf) if mf.exists() else None, mpeaks, rivs, rtree, towns_)
+            to_app(arr, meta, out, {'mid': 700, 'small': 1400}.get(level), plain)
             print('描いた', name, flush=True)
     (out / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf8')
 

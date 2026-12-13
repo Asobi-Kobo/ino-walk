@@ -270,16 +270,18 @@ def sumi_mountains(painted, meta, size, s):
     return {'hill': hill.astype(np.float32), 'm': m.astype(np.float32), 'ink': ink.astype(np.float32), 'lit': lit.astype(np.float32)}
 
 
-def to_app(arr, meta, out, soft_px=None):
+def to_app(arr, meta, out, soft_px=None, soft_arr=None):
+    # soft_arr: ぼかした下敷き用(.soft.webp)には、こちらの絵を使う(町の札などを下敷きに出さないため)
     im = Image.fromarray(arr)
     s = MAX_PX / max(im.size)
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    base = im if soft_arr is None else Image.fromarray(soft_arr).resize(im.size, Image.LANCZOS)
     name = meta['name']
     im.save(out / f'{name}.webp', quality=80, method=6)
     keep = {k: meta[k] for k in ('name', 'title', 'width', 'height', 'bounds', 'meters_per_pixel_at_center')}
     info = {**keep, 'image': f'{name}.webp'}
     if soft_px:
-        sim = im.resize((soft_px, round(soft_px * im.height / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2))
+        sim = base.resize((soft_px, round(soft_px * im.height / im.width)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2))
         sim.save(out / f'{name}.soft.webp', quality=70, method=6)
         info['soft'] = f'{name}.soft.webp'
     (out / f'{name}.json').write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding='utf8')
