@@ -135,9 +135,9 @@ python -m http.server 8000
 
 ## 公開(GitHub Pages)
 
-- リポジトリ: https://github.com/Asobi-Claude/ino-walk (公開。main ブランチ直下を Pages で出している。push すると数分で反映)
-- アプリ: https://asobi-claude.github.io/ino-walk/app/ (直下の `index.html` は app/ へ移るだけ)
-- オーナーがすること: Google Cloud の OAuth クライアントの「承認済みの JavaScript 生成元」に `https://asobi-claude.github.io` を足す(足すまで公開版ではログインできない)。
+- リポジトリ: https://github.com/Asobi-Kobo/ino-walk (公開。main ブランチ直下を Pages で出している。push すると数分で反映)
+- アプリ: https://asobi-kobo.github.io/ino-walk/app/ (直下の `index.html` は app/ へ移るだけ)
+- オーナーがすること: Google Cloud の OAuth クライアントの「承認済みの JavaScript 生成元」に `https://asobi-kobo.github.io` を足す(足すまで公開版ではログインできない)。
 - コミットの作者・コミッターのメールは、全履歴で GitHub の noreply(リポジトリ内の設定も同じ)。
 - 確かめたこと: トークン・歩数・メールアドレス・client secret はファイルに入っていない(クライアント ID は公開してよい値)。`.venv` `cache` などは `.gitignore`。
-- 公開版の画面写真: `BASE=https://asobi-claude.github.io/ino-walk/app/?dev=1 node app/test/shots.mjs`
+- 公開版の画面写真: `BASE=https://asobi-kobo.github.io/ino-walk/app/?dev=1 node app/test/shots.mjs`
