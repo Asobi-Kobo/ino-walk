@@ -1,6 +1,7 @@
 # 地図に重ねる和紙の地紋(つなぎ目の出ない正方形)を作る。画像生成は使わない。
 # 使い方: python3 -X utf8 maps/washi.py [出力.png]   (既定 app/washi.png)
-# 値は「掛ける明るさ」を 128=1.0 として 0〜255 に入れた灰色。アプリは mix-blend-mode: soft-light などで重ねる想定。
+# アプリ用(既定): 地紋と黄ばみを「掛ける色」にした RGB。CSS の mix-blend-mode: multiply で地図に重ねる。
+# --gray: 掛ける明るさを 128=1.0 として入れた灰色(見比べ用の画像づくりに使う)。
 import sys
 from pathlib import Path
 
@@ -35,7 +36,15 @@ def texture(n=N, seed=7):
 
 
 if __name__ == '__main__':
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / 'app' / 'washi.png'
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    out = Path(args[0]) if args else Path(__file__).resolve().parent.parent / 'app' / 'washi.png'
     t = texture()
-    Image.fromarray(np.clip((t - 1) * 1280 + 128, 0, 255).astype(np.uint8)).save(out, optimize=True)
+    if '--gray' in sys.argv:
+        Image.fromarray(np.clip((t - 1) * 1280 + 128, 0, 255).astype(np.uint8)).save(out, optimize=True)
+    else:
+        # 掛けて暗くしかできないので、いちばん明るい所が 1 になるよう全体を少し下げ、黄ばみ(青を減らす)をかける
+        mul = 1 + (t - 1) / 10  # 見比べ画像と同じ強さ
+        mul = mul / mul.max()
+        rgb = mul[..., None] * np.array([1.0, 0.975, 0.90])
+        Image.fromarray(np.clip(rgb * 255 + 0.5, 0, 255).astype(np.uint8)).save(out, optimize=True)
     print('作った', out, out.stat().st_size // 1024, 'KB')
