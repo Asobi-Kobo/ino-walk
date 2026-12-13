@@ -10,7 +10,10 @@ const fmtDay = k => { const d = L.parseDay(k); return `${d.getMonth() + 1}/${d.g
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 let state, chapters, chapter, chapterIdx = -1, chapterStart = 0, route, stories, candidates, mapName = 'small', autoMap = true, period = 'week';
+let diaryDate = null; // 旅日記の欄で開いている日(null なら今日)
 const metas = {};
+const routes = {}; // 章ごとの道(旅日記で前の章の日を見るときにも使う)
+const getRoute = i => routes[i] ||= fetch(chapters[i].route).then(r => r.json()).then(g => L.buildRoute(g, chapters[i].distance_km));
 
 // ---- 歩数の取り込み ----
 async function importMissing(fetcher, src) {
@@ -101,6 +104,7 @@ function render() {
   }
 
   renderStories(w);
+  renderDiary();
   renderPeriod();
   renderMap(w);
 
@@ -134,6 +138,95 @@ function renderPeriod() {
     <p><span class="big">${fmtKm(r.km)}</span>  ${r.steps.toLocaleString()} 歩</p>
     ${r.passed.length ? `<p>通った所:</p><ol>${r.passed.map(p => `<li>${esc(p.name)}${p.kind === '宿泊地' ? '(宿)' : ''}</li>`).join('')}</ol>` : '<p class="meta">通った地名はありません</p>'}
     ${r.speedDays.length ? `<p class="meta">倍速を使った日: ${r.speedDays.map(d => `${fmtDay(d.date)}(${d.mult}×)`).join('、')}</p>` : ''}`;
+}
+
+// ---- 旅日記 ----
+// その日の道のり(その日の始まりと終わりの距離から。章をまたいだ日は、終わりの章の出発から)
+async function tripOn(date) {
+  const before = L.kmThrough(state, L.addDays(date, -1)), after = L.kmThrough(state, date), at = L.chapterAt(chapters, after);
+  const r = await getRoute(at.index);
+  return { ...L.dayTrip(r, before - at.start, after - at.start), chapter: chapters[at.index], chapterIndex: at.index };
+}
+const fmtLong = k => { const d = L.parseDay(k); return `${d.getMonth() + 1}月${d.getDate()}日(${L.weekdayOf(k)})`; };
+const sentence = s => s ? `${s.replace(/[。.\s]+$/, '')}。` : '';
+// 忠敬の一行(横書き)。旅の始まりの前の日は出さない
+function tadaText(t, date) {
+  const line = L.tadatakaLine(t);
+  if (!line || date < state.settings.startDate) return '';
+  return `${line.when ? `${line.when}、` : ''}${sentence(line.text)}${sentence(line.note)}`;
+}
+function titleOf(t, date) {
+  if (date < state.settings.startDate) return '旅立ちの前';
+  if (!state.days[date]) return `${t.to.name}にて`; // まだ歩数を取り込んでいない日
+  return L.tripTitle(t);
+}
+
+let diaryTok = 0;
+async function renderDiary() {
+  const today = L.dayKey(), d = diaryDate || today, tok = ++diaryTok;
+  $('diaryDate').textContent = `${fmtLong(d)}${d === today ? '・今日' : ''}`;
+  $('diaryPrev').disabled = d <= state.settings.startDate;
+  $('diaryNext').disabled = d >= today;
+  const ta = $('diaryText');
+  if (ta.dataset.day !== d) { ta.value = state.diary[d]?.text || ''; ta.dataset.day = d; $('diaryMsg').textContent = '日記はこの端末の中だけにしまいます'; }
+  const t = await tripOn(d);
+  if (tok !== diaryTok) return; // 待つ間に別の日に移った
+  const day = state.days[d], ri = L.riText(t.km);
+  $('tripTitle').textContent = titleOf(t, d);
+  $('tripMeta').textContent = day ? (day.steps ? `${day.steps.toLocaleString()} 歩・${fmtKm(t.km)}${ri ? `(${ri})` : ''}` : '歩かなかった日')
+    : d < state.settings.startDate ? '' : 'まだ歩数を取り込んでいない日';
+  $('tripTada').textContent = tadaText(t, d);
+}
+
+// 書くたびにしまう(少し待ってまとめて)。日記は state.diary に、歩数の記録と一緒に端末の中だけに置く
+let saveTimer, dirty = false;
+function onDiaryInput() {
+  dirty = true;
+  const ta = $('diaryText'), d = ta.dataset.day;
+  if (ta.value.trim()) state.diary[d] = { text: ta.value, at: Date.now() }; else delete state.diary[d];
+  $('diaryMsg').textContent = '書いています…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveDiary, 600);
+}
+async function saveDiary() {
+  clearTimeout(saveTimer);
+  if (!dirty) return;
+  dirty = false;
+  try {
+    await store.save(state);
+    $('diaryMsg').textContent = `しまいました(${new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })})。この端末の中だけにあります`;
+  } catch (e) { $('diaryMsg').textContent = `しまえませんでした: ${e.message}`; }
+}
+function moveDiary(n) {
+  const today = L.dayKey(), next = L.addDays(diaryDate || today, n);
+  if (next > today) return;
+  saveDiary();
+  diaryDate = next === today ? null : next;
+  renderDiary();
+}
+
+// 巻物: 縦書きで、右の古い日から左の新しい日へ。開いたときは、いちばん新しい日(左の端)を見せる
+async function openScroll() {
+  const today = L.dayKey(), keys = L.diaryDays(state, today), parts = ['<div class="daisen">伊能歩記 旅日記</div>'];
+  let lastCh = -1;
+  for (const k of keys) {
+    const t = await tripOn(k), before = k < state.settings.startDate, text = state.diary[k]?.text || '', steps = state.days[k]?.steps || 0;
+    if (!before && t.chapterIndex !== lastCh) { parts.push(`<div class="chap">${esc(t.chapter.title)}</div>`); lastCh = t.chapterIndex; }
+    const line = before ? null : L.tadatakaLine(t), ri = L.riText(t.km);
+    parts.push(`<article class="dan" tabindex="0" data-day="${k}" aria-label="${fmtLong(k)}の日記">
+      <p class="d">${L.warekiOf(k)}・${L.weekdayOf(k)}</p>
+      <p class="t">${esc(titleOf(t, k))}</p>
+      ${before ? '' : `<p class="w">${steps ? `${L.kanjiNum(steps)}歩` : '歩かず'}${ri ? ` ${ri}` : ''}</p>`}
+      ${line ? `<p class="tj">${esc(L.kanjiDigits(line.when))} ${esc(line.text)}${line.note ? ` ${esc(L.kanjiDigits(line.note))}` : ''}</p>` : ''}
+      <p class="me${text ? '' : ' none'}">${text ? esc(text) : '(記さず)'}</p>
+      ${t.stay && steps ? `<span class="seal" aria-hidden="true">${esc(t.stay.name)}</span>` : ''}
+    </article>`);
+  }
+  if (!keys.length) parts.push('<p class="empty">まだ旅日記はありません。歩いた日と書いた日が、ここに並びます。</p>');
+  const em = $('emaki');
+  em.innerHTML = parts.join('');
+  $('scrollDlg').showModal();
+  em.scrollLeft = -em.scrollWidth; // 縦書きの巻物は右が始まり。左の端(いちばん新しい日)へ
 }
 
 // ---- 地図(絵の上に、緯度経度から道・人形・札を重ねる。座標の式は maps/*.json) ----
@@ -358,6 +451,28 @@ function bind() {
     say('次に取り込むとき、全部の日を取り直します');
   };
   $('compareBtn').onclick = compareSources;
+  // 旅日記
+  $('diaryText').oninput = onDiaryInput;
+  $('diaryText').onblur = saveDiary;
+  $('diaryPrev').onclick = () => moveDiary(-1);
+  $('diaryNext').onclick = () => moveDiary(1);
+  $('scrollBtn').onclick = () => { saveDiary(); openScroll().catch(e => say(`巻物を開けませんでした: ${e.message}`)); };
+  $('emaki').addEventListener('wheel', e => { // マウスのホイールでも横に送る
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.currentTarget.scrollLeft -= e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
+  const pickDay = e => { // 巻物の日を押すと、その日を書き直す
+    const k = e.target.closest('.dan')?.dataset.day;
+    if (!k) return;
+    diaryDate = k === L.dayKey() ? null : k;
+    $('scrollDlg').close();
+    renderDiary();
+    document.querySelector('.diary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('diaryText').focus({ preventScroll: true });
+  };
+  $('emaki').onclick = pickDay;
+  $('emaki').onkeydown = e => { if (e.key === 'Enter') pickDay(e); };
   $('exportBtn').onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([L.exportJson(state)], { type: 'application/json' }));
@@ -372,14 +487,14 @@ function bind() {
     try {
       const next = L.importJson(await f.text());
       if (!confirm(`${Object.keys(next.days).length} 日分の記録を読み込みます。今の記録は置きかわります。よいですか?`)) return;
-      state = next; await store.save(state); render(); say('読み込みました');
+      state = next; $('diaryText').dataset.day = ''; await store.save(state); render(); say('読み込みました');
     } catch (err) { alert(`読み込めませんでした: ${err.message}`); }
   };
   if (DEV) {
     $('devPanel').hidden = false;
     $('devFill').onclick = () => importMissing(devFetcher, 'dev');
     $('devBack').onclick = () => update(s => { s.startDate = L.addDays(L.dayKey(), -10); });
-    $('devClear').onclick = async () => { if (confirm('記録をすべて消します')) { state = fresh(); await store.save(state); render(); } };
+    $('devClear').onclick = async () => { if (confirm('記録をすべて消します')) { state = fresh(); $('diaryText').dataset.day = ''; await store.save(state); render(); } };
   }
 }
 
@@ -397,14 +512,14 @@ async function compareSources() {
   } catch (e) { $('compareOut').textContent = e.message; }
 }
 
-const fresh = () => ({ settings: { ...L.DEFAULT_SETTINGS, startDate: L.dayKey() }, days: {} });
+const fresh = () => ({ settings: { ...L.DEFAULT_SETTINGS, startDate: L.dayKey() }, days: {}, diary: {} });
 
 // 章のデータ(道・候補地・名産と話・図)を読んで、画面の「いまの章」にする。章の図の一覧が同じ(maps/index.json)なら図は読み直さない
 const mapCache = {};
 async function loadChapter(i) {
   const c = chapters[i];
   const [r, cands, batches] = await Promise.all([
-    fetch(c.route).then(r => r.json()).then(g => L.buildRoute(g, c.distance_km)),
+    getRoute(i),
     fetch(c.candidates).then(r => r.json()),
     Promise.all((c.story_batches || []).map(u => fetch(u).then(r => r.json()))),
   ]);
@@ -427,6 +542,7 @@ async function loadChapter(i) {
 async function main() {
   [state, chapters] = await Promise.all([store.load(), fetch('chapters.json').then(r => r.json())]);
   if (!state) { state = fresh(); await store.save(state); }
+  state.diary ||= {}; // 旅日記より前の記録
   bind();
   render(); // 最初に、いま歩いている章を読む
   if (!DEV) importFromGoogle(true);

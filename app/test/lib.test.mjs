@@ -100,8 +100,12 @@ test('期間のまとめ: 通過した地名', () => {
 
 test('書き出し→読み込みで元に戻る・おかしいファイルは断る', () => {
   const state = { settings: { strideCm: 72, startDate: '2026-12-01', speedLog: [{ from: '2026-12-03', mult: 2 }], sourceFamily: 'google-wearables' },
-    days: { '2026-12-01': { steps: 8123, fetchedAt: 1765000000000, src: 'google' }, '2026-12-02': { steps: 0, fetchedAt: 1765100000000, src: 'dev' } } };
+    days: { '2026-12-01': { steps: 8123, fetchedAt: 1765000000000, src: 'google' }, '2026-12-02': { steps: 0, fetchedAt: 1765100000000, src: 'dev' } },
+    diary: { '2026-12-01': { text: '朝、川ぞいを歩いた。\n夜は鍋。', at: 1765000000001 } } };
   assert.deepEqual(L.importJson(L.exportJson(state)), state);
+  const { diary, ...old } = state; // 旅日記の無い前の書き出しも読める
+  assert.deepEqual(L.importJson(L.exportJson(old)).diary, {});
+  assert.throws(() => L.importJson(L.exportJson({ ...state, diary: { '2026-12-01': { text: 3 } } })));
   assert.throws(() => L.importJson('{"app":"other"}'));
   assert.throws(() => L.importJson(L.exportJson({ ...state, days: { '2026-12-01': { steps: -1 } } })));
   assert.throws(() => L.importJson(L.exportJson({ ...state, settings: { ...state.settings, strideCm: 0 } })));
@@ -393,4 +397,61 @@ test('本番のデータ(data/chapter2): 地点の km、深川は3回、名産�
   assert.deepEqual(chapters.map(c => c.id), ['chapter1', 'chapter2']);
   const cards = chapters[1].story_batches.flatMap(u => L.storiesFromBatch(read(new URL(u, new URL('../', import.meta.url))), cands));
   assert.ok(cards.length > 300 && cards.every(c => c.body && c.sources.length && cands.some(x => x.name === c.place && x.visit === c.visit)), `${cards.length} 件`);
+});
+
+// ---- 旅日記 ----
+test('旅日記: 漢数字・和暦・里', () => {
+  assert.equal(L.kanjiNum(7820), '七千八百二十');
+  assert.equal(L.kanjiNum(12345), '一万二千三百四十五');
+  assert.equal(L.kanjiNum(10000), '一万');
+  assert.equal(L.kanjiNum(1010), '千十');
+  assert.equal(L.kanjiDigits('寛政12年閏4月19日'), '寛政十二年閏四月十九日');
+  assert.equal(L.warekiOf('2026-12-13'), '令和八年十二月十三日');
+  assert.equal(L.warekiOf('2019-05-01'), '令和元年五月一日');
+  assert.equal(L.weekdayOf('2026-12-13'), '日');
+  assert.equal(L.riText(5.5), '一里半ほど');
+  assert.equal(L.riText(7.9), '二里ほど');
+  assert.equal(L.riText(1.1), '十町ほど');
+  assert.equal(L.riText(0), '');
+});
+
+test('旅日記: その日の道のり・忠敬の一行(本番の蝦夷地編)', () => {
+  const g = JSON.parse(readFileSync(new URL('../../data/chapter1/route.geojson', import.meta.url), 'utf8'));
+  const r = L.buildRoute(g, 3225);
+  const by = n => r.places.find(p => p.name === n);
+  // 大沢(宿)の少し先から、古河(宿)の少し先まで
+  const t = L.dayTrip(r, by('大沢').at + 0.5, by('古河').at + 0.5);
+  assert.equal(t.from.name, '大沢');
+  assert.equal(t.to.name, '古河');
+  assert.equal(t.stay.name, '古河');
+  assert.ok(t.passed.some(p => p.name === '栗橋'));
+  assert.equal(L.tripTitle(t), '大沢より古河へ');
+  const line = L.tadatakaLine(t);
+  assert.equal(line.text, '忠敬、古河城下に泊まる');
+  assert.equal(line.when, by('古河').wareki);
+  assert.match(line.note, /宿/);
+  // 歩かなかった日
+  const still = L.dayTrip(r, by('古河').at + 0.5, by('古河').at + 0.5);
+  assert.equal(L.tripTitle(still), '古河にとどまる');
+  assert.equal(still.stay, null);
+  // 章が変わった日: 出発から
+  const first = L.dayTrip(r, -3, 12);
+  assert.ok(first.newChapter);
+  assert.equal(first.from.kind, '出発');
+  // 推定の日付の通過点は「ごろ」
+  const est = r.places.find(p => p.kind === '通過点' && p.date_certainty !== '日記どおり');
+  assert.match(L.tadatakaLine({ stay: null, to: est }).when, /ごろ$/);
+});
+
+test('旅日記: 船で渡った日の見出し', () => {
+  const t = L.dayTrip(br, 15, 25); // 20km で船(歩かず30kmへ)、さらに5km
+  assert.equal(t.ferries.length, 1);
+  assert.match(L.tripTitle(t), /より船で/);
+});
+
+test('旅日記: 巻物に出す日は、歩いた日と書いた日(古い順)', () => {
+  const state = { settings: { ...L.DEFAULT_SETTINGS, startDate: '2026-12-02' },
+    days: { '2026-12-02': { steps: 5000 }, '2026-12-03': { steps: 0 }, '2026-12-04': { steps: 100 } },
+    diary: { '2026-12-01': { text: '旅の支度' }, '2026-12-03': { text: '雨で歩かず' }, '2026-12-05': { text: '' }, '2026-12-09': { text: 'まだ来ない日' } } };
+  assert.deepEqual(L.diaryDays(state, '2026-12-05'), ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04']);
 });

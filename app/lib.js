@@ -268,8 +268,79 @@ export function whereAmI(route, walked) {
   return { pos, walked: w, done: walked >= wt, last, next, toNext: next ? walkBetween(route, pos, next.at) : 0, remaining: wt - w, ferry };
 }
 
+// ---- 旅日記 ----
+// その日の道のり。a, b はこの章で歩いた距離(その日の始まりと終わり。章をまたいだ日は a が負)。
+// from は朝いた所、to は夕方いた所(どちらも最後に通った地点)、passed はその日に通った地点、stay はその日に着いた最後の宿場
+export function dayTrip(route, a, b) {
+  const wt = route.walkTotal ?? route.total, clamp = x => Math.min(Math.max(x, 0), wt);
+  const pa = walkToPos(route, clamp(a)), pb = walkToPos(route, clamp(b)), eps = 1e-9;
+  const at = p => route.places.filter(x => x.at <= p + eps).at(-1) || route.places[0];
+  const passed = route.places.filter(p => p.at > pa + eps && p.at <= pb + eps);
+  return {
+    from: a < 0 ? route.places[0] : at(pa), to: at(pb), passed, km: Math.max(0, b - a), newChapter: a < 0 && b >= 0,
+    stay: [...passed].reverse().find(p => p.kind === '宿泊地' || p.kind === '終点') || null,
+    ferries: (route.boats || []).filter(x => x.toAt > pa + eps && x.toAt <= pb + eps),
+  };
+}
+
+// 日記の見出し: 「大沢より古河へ」。歩かなかった日は「古河にとどまる」
+export function tripTitle(trip) {
+  if (trip.km < 0.05) return `${trip.to.name}にとどまる`;
+  if (trip.from === trip.to) return `${trip.to.name}のあたりを歩く`;
+  return `${trip.from.name}より${trip.ferries.length ? '船で' : ''}${trip.to.name}へ`;
+}
+
+// 忠敬の一行: その日に着いた宿場(無ければ夕方いた所)を、忠敬がいつ・どうしたか。日付が推定の所は「ごろ」
+export function tadatakaLine(trip) {
+  const p = trip.stay || trip.to;
+  if (!p) return null;
+  const approx = p.date_certainty && p.date_certainty !== '日記どおり';
+  const verb = { 宿泊地: 'に泊まる', 終点: 'に帰り着く', 出発: 'を発つ' }[p.kind] || 'を通る';
+  return { when: p.wareki ? `${p.wareki}${approx ? 'ごろ' : ''}` : '', text: `忠敬、${p.old_name || p.name}${verb}`, note: p.note || '', place: p };
+}
+
+// 漢数字(縦書き用)。7820 → 七千八百二十、12345 → 一万二千三百四十五
+export function kanjiNum(n) {
+  n = Math.round(n);
+  if (n === 0) return '〇';
+  const d = '〇一二三四五六七八九';
+  const small = x => {
+    let s = '';
+    for (const [u, c] of [[1000, '千'], [100, '百'], [10, '十']]) { const q = Math.floor(x / u); x %= u; if (q) s += (q === 1 ? '' : d[q]) + c; }
+    return s + (x ? d[x] : '');
+  };
+  const oku = Math.floor(n / 1e8), man = Math.floor(n / 1e4) % 1e4, rest = n % 1e4;
+  return (oku ? small(oku) + '億' : '') + (man ? small(man) + '万' : '') + (rest ? small(rest) : '');
+}
+export const kanjiDigits = str => String(str).replace(/\d+/g, m => kanjiNum(Number(m)));
+
+// 日付を和暦の漢数字で(令和八年十二月十三日)。令和より前は西暦
+export function warekiOf(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  const year = key >= '2019-05-01' ? `令和${y === 2019 ? '元' : kanjiNum(y - 2018)}` : kanjiNum(y);
+  return `${year}年${kanjiNum(m)}月${kanjiNum(d)}日`;
+}
+export const weekdayOf = key => '日月火水木金土'[parseDay(key).getDay()];
+
+// 距離を昔の道のりで(一里 = 約3.93km、一町 = 約109m)。「一里半ほど」「十町ほど」
+export const RI_KM = 3.9273;
+export function riText(km) {
+  if (km < 0.05) return '';
+  if (km < RI_KM * 0.75) return `${kanjiNum(Math.max(5, Math.round(km / (RI_KM / 36) / 5) * 5))}町ほど`;
+  const half = Math.round(km / RI_KM * 2) / 2;
+  return `${kanjiNum(Math.floor(half))}里${half % 1 ? '半' : ''}ほど`;
+}
+
+// 巻物に出す日: 旅の始まり〜今日で歩いた日か日記を書いた日(日記だけの日は始まりの前でも出す)。古い順
+export function diaryDays(state, today) {
+  const keys = new Set(Object.keys(state.diary || {}).filter(k => k <= today && state.diary[k]?.text));
+  for (const k of Object.keys(state.days)) if (k >= state.settings.startDate && k <= today && state.days[k].steps > 0) keys.add(k);
+  return [...keys].sort();
+}
+
 // ---- 書き出し・読み込み ----
 export const SOURCES = ['all-sources', 'google-wearables', 'google-sources'];
+export const DIARY_MAX = 4000; // 1日の日記の字数の上限
 export const DEFAULT_SETTINGS = { strideCm: 70, startDate: null, speedLog: [], sourceFamily: 'all-sources' };
 export function exportJson(state) {
   return JSON.stringify({ app: 'ino-walk', version: 1, exportedAt: new Date().toISOString(), ...state }, null, 1);
@@ -288,5 +359,10 @@ export function importJson(text) {
     if (!/^\d{4}-\d\d-\d\d$/.test(k) || !Number.isFinite(d.steps) || d.steps < 0) throw new Error(`${k} の歩数がおかしい`);
     days[k] = { steps: d.steps, fetchedAt: Number(d.fetchedAt) || 0, src: String(d.src || '') };
   }
-  return { settings: { strideCm: s.strideCm, startDate: s.startDate, speedLog: s.speedLog.map(e => ({ from: e.from, mult: e.mult })), sourceFamily: s.sourceFamily || 'all-sources' }, days };
+  const diary = {}; // 旅日記(無い古いファイルは空)
+  for (const [k, d] of Object.entries(o.diary || {})) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(k) || typeof d?.text !== 'string') throw new Error(`${k} の日記がおかしい`);
+    if (d.text.trim()) diary[k] = { text: d.text.slice(0, DIARY_MAX), at: Number(d.at) || 0 };
+  }
+  return { settings: { strideCm: s.strideCm, startDate: s.startDate, speedLog: s.speedLog.map(e => ({ from: e.from, mult: e.mult })), sourceFamily: s.sourceFamily || 'all-sources' }, days, diary };
 }

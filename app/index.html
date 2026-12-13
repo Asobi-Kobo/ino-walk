@@ -64,6 +64,20 @@
     <p class="meta" id="nextSub"></p>
   </section>
 
+  <section class="panel diary" aria-label="旅日記">
+    <div class="head"><h2>旅日記</h2><button type="button" class="btn ghost slim" id="scrollBtn">巻物で読む</button></div>
+    <div class="day-nav">
+      <button type="button" id="diaryPrev" aria-label="前の日">‹</button>
+      <span id="diaryDate"></span>
+      <button type="button" id="diaryNext" aria-label="次の日">›</button>
+    </div>
+    <p class="trip-title" id="tripTitle"></p>
+    <p class="meta" id="tripMeta"></p>
+    <p class="tada" id="tripTada"></p>
+    <textarea id="diaryText" rows="4" maxlength="4000" aria-label="この日の日記" placeholder="きょうの自分は、どこで何をしたか。ひとこと書き残す"></textarea>
+    <p class="meta" id="diaryMsg" role="status" aria-live="polite">日記はこの端末の中だけにしまいます</p>
+  </section>
+
   <section class="stories" id="stories" aria-label="名産とエピソード"></section>
 
   <section class="panel" aria-label="期間の進み">
@@ -132,6 +146,13 @@
   <h2 id="dlgTitle"></h2>
   <p id="dlgBody"></p>
   <div id="dlgSrc"></div>
+</dialog>
+
+<dialog id="scrollDlg" class="scroll-dlg" aria-labelledby="scrollTitle">
+  <form method="dialog"><button class="close" aria-label="閉じる">×</button></form>
+  <h2 id="scrollTitle">旅日記</h2>
+  <div class="emaki" id="emaki" tabindex="0" aria-label="旅日記の巻物(右が古い日、左が新しい日)"></div>
+  <p class="meta">右から左へ、古い日から新しい日へ。指で横に送れます。日を押すと、その日を書き直せます。</p>
 </dialog>
 
 <script type="module" src="app.js"></script>
