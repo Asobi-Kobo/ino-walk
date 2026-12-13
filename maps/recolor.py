@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter
 
 ROOT = Path(__file__).resolve().parent.parent
 MAPS = ROOT / 'maps'
@@ -34,6 +34,7 @@ SEA_EDGE = np.array([84, 112, 126], np.float32) / 255   # 岸のすぐきわ
 OUTSIDE = np.array([230, 216, 186], np.float32) / 255   # どの国の多角形にも入らない陸
 MUTE = 0.3      # 国の色を和紙の色に寄せる割合(0=元の色のまま)
 DESAT = 0.25     # 国の色のあざやかさを落とす割合
+FILL_KM = 4      # 国の形と海岸がずれた所を、近くの国で埋める距離
 
 merc = lambda lat: math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
 
@@ -64,8 +65,9 @@ def smoothstep(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def provinces(meta, cfg, size):
-    # 国の多角形を、色の層と国の番号の層に描く(後のものが上書き)
+def provinces(meta, cfg, size, land=None):
+    # 国の形を、色の層と国の番号の層に描く(後のものが上書き)。
+    # provinces_real.json(本当の市区町村界から作った形)は polygons、provinces.json(大まかな形)は polygon。
     b, (W, H) = meta['bounds'], size
     X = lambda lon: (lon - b['west']) / (b['east'] - b['west']) * W
     Y = lambda lat: (merc(b['north']) - merc(lat)) / (merc(b['north']) - merc(b['south'])) * H
@@ -73,9 +75,54 @@ def provinces(meta, cfg, size):
     d = ImageDraw.Draw(ids)
     cols = []
     for k, p in enumerate(cfg['provinces']):
-        d.polygon([(X(lo), Y(la)) for lo, la in p['polygon']], fill=k)
+        for rings in p.get('polygons') or [[p['polygon']]]:
+            d.polygon([(X(lo), Y(la)) for lo, la in rings[0]], fill=k)
+            for hole in rings[1:]:
+                d.polygon([(X(lo), Y(la)) for lo, la in hole], fill=-1)
         cols.append(oldcolor(hexrgb(p['color'])))
-    return np.asarray(ids, np.int32), cols
+    ids = np.asarray(ids, np.int32)
+    if land is not None and cfg.get('polygons_from_municipalities'):
+        # 市区町村界(縮尺 100万分の1)と陸地マスクの海岸のずれ: 近く(FILL_KM 以内)の陸は、いちばん近い国で埋める
+        miss = (ids < 0) & (land > 0.5)
+        if miss.any() and (ids >= 0).any():
+            dist, (iy, ix) = distance_transform_edt(ids < 0, return_indices=True)
+            near = miss & (dist * meta['meters_per_pixel_at_center'] < FILL_KM * 1000)
+            ids = ids.copy()
+            ids[near] = ids[iy[near], ix[near]]
+    return ids, cols
+
+
+def rough_edges(cfg):
+    return [p['polygon'] + p['polygon'][:1] for p in cfg['provinces']]
+
+
+def lines(meta, size, polylines, width, dash=None):
+    # 経度・緯度の折れ線を、図の画素に描く(dash=(線, すき間) の画素数で破線に)
+    b, (W, H) = meta['bounds'], size
+    X = lambda lon: (lon - b['west']) / (b['east'] - b['west']) * W
+    Y = lambda lat: (merc(b['north']) - merc(lat)) / (merc(b['north']) - merc(b['south'])) * H
+    im = Image.new('L', size, 0)
+    d = ImageDraw.Draw(im)
+    w = max(1, round(width))
+    for pl in polylines:
+        pts = [(X(lo), Y(la)) for lo, la in pl]
+        if not dash:
+            d.line(pts, fill=255, width=w, joint='curve')
+            continue
+        on, off = dash
+        t = 0.0  # 破線の位置(線の長さにそって続ける)
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            seg = math.hypot(x1 - x0, y1 - y0)
+            u = 0.0
+            while u < seg:
+                ph = t % (on + off)
+                step = min(seg - u, (on - ph) if ph < on else (on + off - ph))
+                if ph < on:
+                    a, c = u / seg, (u + step) / seg
+                    d.line([(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a), (x0 + (x1 - x0) * c, y0 + (y1 - y0) * c)], fill=255, width=w)
+                u += step
+                t += step
+    return np.asarray(im)
 
 
 def recolor(painted, meta, cfg):
@@ -97,9 +144,15 @@ def recolor(painted, meta, cfg):
     r_fine = 10 * s
     near = mblur(Y, land, r_fine) * land + mblur(Y, sea, r_fine) * sea
     fine = np.clip(Y / np.maximum(near, 1e-3), 0.25, 1.15)
+    if cfg.get('borders') and cfg.get('rough'):
+        # AI が大まかな形(provinces.json)の境に描いた破線を消す(本当の国境は、あとで描き直す)
+        old = lines(meta, (W, H), rough_edges(cfg['rough']), 16 * s)
+        erase = blur((old > 0).astype(np.float32), 1.5 * s) * (mask > 0.5)
+    else:
+        erase = None
 
     # 陸: 国の色
-    ids, cols = provinces(meta, cfg, (W, H))
+    ids, cols = provinces(meta, cfg, (W, H), mask)
     base = np.zeros((H, W, 3), np.float32) + OUTSIDE
     for k, c in enumerate(cols):
         base[ids == k] = c
@@ -130,11 +183,22 @@ def recolor(painted, meta, cfg):
     seac = seac * (1 - 0.6 * g_edge[..., None]) + SEA_EDGE * (0.6 * g_edge[..., None])
     sea_fine = fine ** 0.6  # 海は塗りのむらを弱めに
 
+    if erase is not None:
+        # 暗い所だけ持ち上げる(紙のむらは残す)。山の中は等高線を消すと白い筋になるので、平地だけ
+        e = erase * (1 - t[..., 0])
+        fine = fine * (1 - e) + np.maximum(fine, 0.97) * e
     a = land[..., None]
     col = landc * a * fine[..., None] + seac * (1 - a) * sea_fine[..., None]
     # 濃い線は、色のついた黒でなく墨の色へ
     k = smoothstep(0.82, 0.45, fine)[..., None] * 0.7
     col = col * (1 - k) + INK * k * (0.6 + 0.4 * fine[..., None])
+    if cfg.get('borders'):
+        # 本当の国境を、墨の細い破線で描く
+        dash = lines(meta, (W, H), cfg['borders'], 2.4 * s, dash=(7 * s, 5 * s))
+        rng = np.random.default_rng(1)  # 筆のかすれ(濃さのむら)
+        streak = 0.75 + 0.25 * np.clip(gaussian_filter(rng.standard_normal((H, W)).astype(np.float32), 3 * s) * 6, -1, 1)
+        da = blur(dash.astype(np.float32) / 255, 0.6 * s)[..., None] * (0.8 * streak * land)[..., None]
+        col = col * (1 - da) + INK * da
     return np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8)
 
 
@@ -155,9 +219,12 @@ def to_app(arr, meta, out, soft_px=None):
 
 def main():
     out = Path(sys.argv[1])
-    only = set(sys.argv[2:])
+    only = set(a for a in sys.argv[2:] if not a.startswith('--'))
     out.mkdir(parents=True, exist_ok=True)
-    cfg = json.loads((MAPS / 'chapter1' / 'provinces.json').read_text(encoding='utf8'))
+    real = MAPS / 'chapter1' / 'provinces_real.json'  # あれば本当の形(make_provinces.py)を使う
+    cfg = json.loads((real if real.exists() and '--rough' not in sys.argv else MAPS / 'chapter1' / 'provinces.json').read_text(encoding='utf8'))
+    cfg['polygons_from_municipalities'] = 'polygons' in cfg['provinces'][0]
+    cfg['rough'] = json.loads((MAPS / 'chapter1' / 'provinces.json').read_text(encoding='utf8'))
     cfg_small = json.loads((MAPS / 'chapter1' / 'provinces_small.json').read_text(encoding='utf8'))
     index = json.loads((APP / 'index.json').read_text(encoding='utf8'))
     for level, files in index.items():
