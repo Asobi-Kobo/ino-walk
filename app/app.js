@@ -167,7 +167,7 @@ async function renderMap(w) {
   // 札は出発・終点・宿泊地(泊数の多い順)。画面で重なる札は出さない(拡大した図でだけ出る)
   const [fx, fy] = toPx(m, here), inside = L.inBounds(m, here); // 絵のある図の枠でなく、並べた1枚の地図の中なら人形を出す(枠の間は下に敷いた中図・小図の上に出る)
   // 人形と今いる所の地名はいちばん先に場所を取り、札がかぶらないようにする
-  const placeName = w.last ? w.last.name : route.places[0].name, nameH = placeName.length * 18 + 6;
+  const placeName = w.last ? w.last.name : route.places[0].name, nameH = placeName.length * 15 + 6;
   const tagged = L.pickLabels([{ here: true, sx: fx / u, sy: fy / u + 4, h: 70, prio: Infinity },
     { here: true, sx: fx / u + 34, sy: fy / u - 50 + nameH, h: nameH, prio: Infinity }, ...route.places
     .filter(p => p.kind !== '通過点')
@@ -217,7 +217,7 @@ async function renderMap(w) {
   el.textContent = placeName; // 旅人の右に、地名だけを筆で縦に書く
   el.setAttribute('aria-label', `いまここ ${placeName}`);
   el.style.left = `${fx / m.width * 100}%`;
-  el.style.top = `${(fy - 50 * u) / m.height * 100}%`;
+  el.style.top = `${(fy - 46 * u) / m.height * 100}%`;
   inner.appendChild(el);
   // 今いる所を真ん中に
   box.scrollLeft = fx / u - box.clientWidth / 2;

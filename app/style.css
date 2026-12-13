@@ -43,9 +43,9 @@ button, select, input { font: inherit; color: inherit; }
 /* 船の区間(歩数を使わず渡る)の札 */
 .ship { position: absolute; transform: translate(-50%, -120%); white-space: nowrap; pointer-events: none; padding: 1px 6px; border-radius: 8px; background: #2f6f9a; color: #fff; font-size: 11px; line-height: 1.4; }
 button.tag { cursor: pointer; pointer-events: auto; font-weight: 400; }
-/* 今いる所: 旅人の右に、地名だけを墨の筆字で縦に書く(和紙色のふちで地図から浮かせる) */
-.here { position: absolute; transform: translateX(24px); writing-mode: vertical-rl; white-space: nowrap; line-height: 1; pointer-events: none; z-index: 2;
-  font-family: var(--brush); font-size: 17px; letter-spacing: .04em; color: #1f1a15;
+/* 今いる所: 旅人の右に、地名だけを朱の筆字で縦に書く(和紙色のふちで地図から浮かせる) */
+.here { position: absolute; transform: translateX(22px); writing-mode: vertical-rl; white-space: nowrap; line-height: 1; pointer-events: none; z-index: 2;
+  font-family: var(--brush); font-size: 14px; letter-spacing: .04em; color: #b8321c;
   text-shadow: 0 0 2px #fbf4e2, 0 0 3px #fbf4e2, 0 0 5px #fbf4e2, 0 0 8px rgba(251,244,226,.9); }
 /* 旅人はゆっくり明滅する(動きを減らす設定の人には動かさない) */
 .walker { animation: flicker 2.8s ease-in-out infinite; }
