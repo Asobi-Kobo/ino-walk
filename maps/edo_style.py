@@ -666,7 +666,8 @@ def main():
                     shutil.copy(x, out / x.name)
         info = {}
         for name in todo:  # 1回目: 高さを復元し、山を置くます目を決める
-            painted = next(p for p in MAPS.glob(f'chapter*/{level}/{name}_painted.png'))
+            # 絵の場所の目印。塗った絵(*_painted.png)の色は使わないので、塗っていない枠(本州の大図・埋め枠)は陸地マスクで探す
+            painted = next(p for p in MAPS.glob(f'chapter*/{level}/{name}_landmask.png'))
             meta = json.loads((painted.parent / f'{name}.json').read_text(encoding='utf8'))
             W, H = meta['width'], meta['height']
             ter = terrain(painted, meta, (W, H), 2048 / W, level)

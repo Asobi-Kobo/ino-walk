@@ -398,6 +398,165 @@
     "姉別",
     "西別"
    ]
+  },
+  {
+   "id": "large-056",
+   "region": "本州",
+   "fill": true,
+   "west": 139.05,
+   "east": 139.95,
+   "south": 40.775317,
+   "north": 41.33,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-057",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 139.05,
+   "east": 139.95,
+   "south": 41.33,
+   "north": 41.88,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-058",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 139.05,
+   "east": 139.95,
+   "south": 41.88,
+   "north": 42.425306,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-059",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 139.05,
+   "east": 139.95,
+   "south": 42.425306,
+   "north": 42.96591,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-060",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 142.65,
+   "east": 143.55,
+   "south": 41.33,
+   "north": 41.88,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-061",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 142.65,
+   "east": 143.55,
+   "south": 42.96591,
+   "north": 43.501805,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-062",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 143.55,
+   "east": 144.45,
+   "south": 41.33,
+   "north": 41.88,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-063",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 143.55,
+   "east": 144.45,
+   "south": 41.88,
+   "north": 42.425306,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-064",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 144.45,
+   "east": 145.35,
+   "south": 43.501805,
+   "north": 44.032985,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-065",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 145.35,
+   "east": 146.25,
+   "south": 42.425306,
+   "north": 42.96591,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-066",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 145.35,
+   "east": 146.25,
+   "south": 42.96591,
+   "north": 43.501805,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "large-067",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 145.35,
+   "east": 146.25,
+   "south": 43.501805,
+   "north": 44.032985,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
   }
- ]
+ ],
+ "fill_frames": [
+  "large-056",
+  "large-057",
+  "large-058",
+  "large-059",
+  "large-060",
+  "large-061",
+  "large-062",
+  "large-063",
+  "large-064",
+  "large-065",
+  "large-066",
+  "large-067"
+ ],
+ "fill_note": "道は通らないが、今いる所を真ん中にした画面の窓に入る所を、下の段の絵でなく本物の絵にするために足した枠(fill: true)。maps/chapter1/fill_frames.py で決めた。frames.mjs で作り直すと消えるので、そのときは fill_frames.py をもう一度実行する"
 }

@@ -152,6 +152,75 @@
     "姉別",
     "西別"
    ]
+  },
+  {
+   "id": "mid-015",
+   "region": "本州",
+   "fill": true,
+   "west": 142.639453,
+   "east": 145.639453,
+   "south": 39.652111,
+   "north": 41.699643,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "mid-016",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 145.639453,
+   "east": 148.639453,
+   "south": 41.699643,
+   "north": 43.684001,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "mid-017",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 142.639453,
+   "east": 145.639453,
+   "south": 43.684001,
+   "north": 45.604828,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
+  },
+  {
+   "id": "mid-018",
+   "region": "本州",
+   "fill": true,
+   "west": 136.680469,
+   "east": 139.680469,
+   "south": 39.282268,
+   "north": 41.340947,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": [],
+   "overlap_px": 128
+  },
+  {
+   "id": "mid-019",
+   "region": "蝦夷地",
+   "fill": true,
+   "west": 145.639453,
+   "east": 148.639453,
+   "south": 43.684001,
+   "north": 45.604828,
+   "km_on_route": 0,
+   "first_km": null,
+   "stays": []
   }
- ]
+ ],
+ "fill_frames": [
+  "mid-015",
+  "mid-016",
+  "mid-017",
+  "mid-018",
+  "mid-019"
+ ],
+ "fill_note": "道は通らないが、今いる所を真ん中にした画面の窓に入る所を、下の段の絵でなく本物の絵にするために足した枠(fill: true)。maps/chapter1/fill_frames.py で決めた。frames.mjs で作り直すと消えるので、そのときは fill_frames.py をもう一度実行する"
 }

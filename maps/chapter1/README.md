@@ -51,3 +51,12 @@ python -X utf8 maps/chapter1/paint_flash.py --selftest     # API を呼ばない
 
 ## 出典
 国土地理院の標高タイル(dem_png)とベクトルタイル(experimental_bvmap の river・waterarea)を加工して作成しました。利用規約は `proto/README.md` を見てください。
+
+## 本州の大図と埋め枠(2026-12-20〜)
+- 本州の大図 large-001〜013(第1次・第2次で同じ枠)と、画面のふちまで本物の絵にする埋め枠(大図 large-056〜067、中図 mid-015〜019。`fill: true`)は、Gemini で塗らない。下絵・陸地マスクだけ作り、仕上げは `maps/edo_style.py` がプログラムで描く(今の水墨の絵もすべてこの描き方。塗った絵の色は使っていない)。費用はかからない。
+- 埋め枠の決め方: `python3 -X utf8 maps/chapter1/fill_frames.py`(道の点から、アプリの画面の窓の四隅までを調べる)。
+- 下絵を作る(国土地理院のタイルを読むので、ネットにつながる所で):
+```sh
+proto/.venv/Scripts/python -X utf8 maps/chapter1/make_maps.py --missing   # まだ陸地マスクが無い枠を全部。guide は作らない
+```
+- 仕上げ: `python3 -X utf8 maps/edo_style.py <出力フォルダ>` を全部の図で実行し(町の名前の置き場所が、同じ段の全部の図で決まるため)、出力を `app/maps` に写す。筆字は `maps/fonts/YujiSyuku-Regular.ttf`(Google Fonts、OFL。git に入れない)。

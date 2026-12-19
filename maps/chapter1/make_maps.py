@@ -58,7 +58,7 @@ def water_polys(m, z):
     return out
 
 
-def build(kind, fr, out_dir):
+def build(kind, fr, out_dir, guide=True):
     base = mb.MAPS[kind]
     z, rz = base["dem_z"], base["river_z"]
     wx0, wx1 = mb.lon2x(fr["west"], z), mb.lon2x(fr["east"], z)
@@ -123,13 +123,14 @@ def build(kind, fr, out_dir):
     ImageDraw.Draw(framed).rectangle([0, 0, W - 1, H - 1], outline=0, width=2)  # 外枠(試作と同じ太さ)
     framed.save(os.path.join(out_dir, f"{name}.png"), optimize=True)
     Image.fromarray(np.where(mask, 255, 0).astype(np.uint8)).save(os.path.join(out_dir, f"{name}_landmask.png"), optimize=True)
-    color = np.where(mask[..., None], np.array(LAND_RGB, np.float32), np.array(SEA_RGB, np.float32))
-    guide = (color * (np.asarray(lines, np.float32)[..., None] / 255)).round().astype(np.uint8)
-    Image.fromarray(guide, "RGB").save(os.path.join(out_dir, f"{name}_guide.png"), optimize=True)
+    if guide:
+        color = np.where(mask[..., None], np.array(LAND_RGB, np.float32), np.array(SEA_RGB, np.float32))
+        g = (color * (np.asarray(lines, np.float32)[..., None] / 255)).round().astype(np.uint8)
+        Image.fromarray(g, "RGB").save(os.path.join(out_dir, f"{name}_guide.png"), optimize=True)
 
     meta = {
-        "name": name, "title": f"{'大図' if kind == 'large' else '中図'} {name}({fr.get('chapter_label', '蝦夷地編')})", "image": f"{name}.png",
-        "landmask": f"{name}_landmask.png", "guide": f"{name}_guide.png", "width": W, "height": H,
+        "name": name, "title": f"{'大図' if kind == 'large' else '中図'} {name}({fr.get('chapter_label', fr['region'] + ('・埋め枠' if fr.get('fill') else ''))})", "image": f"{name}.png",
+        "landmask": f"{name}_landmask.png", **({"guide": f"{name}_guide.png"} if guide else {}), "width": W, "height": H,
         "projection": "EPSG:3857 Web Mercator(緯線・経線はまっすぐ。経度は横に比例、緯度はメルカトル)",
         "bounds": {b: fr[b] for b in ("west", "east", "south", "north")},
         "to_pixel": "x = (lon - west) / (east - west) * width;  y = (merc(north) - merc(lat)) / (merc(north) - merc(south)) * height;  merc(lat) = ln(tan(pi/4 + lat_rad/2))",
@@ -194,12 +195,24 @@ def selfcheck():
 
 
 if __name__ == "__main__":
-    want = set(sys.argv[1:])
+    # 引数なし: 蝦夷地の大図と中図(はじめに作ったもの)。枠の id を渡せば、その枠だけ(本州・埋め枠も)。
+    # --missing: 第1次・第2次の枠の json にあって、まだ下絵(陸地マスク)が無い枠を全部(本州の大図 large-001〜013、埋め枠など)。
+    #            塗り(Gemini)はしないので、塗る担当への guide は作らない。仕上げは maps/edo_style.py がプログラムで描く。
+    args = sys.argv[1:]
+    missing = "--missing" in args
+    want = set(a for a in args if not a.startswith("--"))
+    done = lambda kind, fid: any(os.path.exists(os.path.join(ROOT, "maps", ch, kind, f"{fid}_landmask.png")) for ch in ("chapter1", "chapter2"))
     for kind, kd in KINDS.items():
         out_dir = os.path.join(HERE, kind)
         os.makedirs(out_dir, exist_ok=True)
         frames = json.load(open(os.path.join(ROOT, "data", "chapter1", kd["frames"]), encoding="utf-8"))["frames"]
         for fr in frames:
-            if (fr["region"] == "蝦夷地" or kind == "mid") and (not want or fr["id"] in want):  # 本州は中図だけ
+            if missing:
+                if not done(kind, fr["id"]):
+                    build(kind, fr, out_dir, guide=False)
+            elif want:
+                if fr["id"] in want:
+                    build(kind, fr, out_dir)
+            elif fr["region"] == "蝦夷地" and not fr.get("fill") or kind == "mid" and not fr.get("fill"):  # 本州は中図だけ
                 build(kind, fr, out_dir)
     selfcheck()
