@@ -371,7 +371,9 @@ function placeTiles(mo, level, frameW, frameH) {
     const under = (metas[lv] || []).filter(m => m.bounds.east > b.west && m.bounds.west < b.east && m.bounds.north > b.south && m.bounds.south < b.north)
       .map(meta => ({ meta, left: (meta.bounds.west - b.west) * kx, top: (merc(b.north) - merc(meta.bounds.north)) * ky,
         width: (meta.bounds.east - meta.bounds.west) * kx, height: (merc(meta.bounds.north) - merc(meta.bounds.south)) * ky }));
-    under.forEach((r, i) => add(r, dir(r.meta) + (r.meta.soft || r.meta.image), 'tile under', '', lv === 'mid' ? featherMask(under, i, 90, mo) : {}));
+    // 中図はくっきりした絵をそのまま敷く(大図の無い本州では、これが道のまわりの地図になる。ぼかした下地を3倍以上に伸ばすと、ピンボケに見えるため)。
+    // 小図は海などの広い地を敷くだけなので、ぼかした下地のまま
+    under.forEach((r, i) => add(r, dir(r.meta) + (lv === 'mid' ? r.meta.image : r.meta.soft || r.meta.image), 'tile under', '', lv === 'mid' ? featherMask(under, i, 90, mo) : {}));
   }
 }
 const UNDER = { large: ['mid', 'small'], mid: ['small'], small: [] };
