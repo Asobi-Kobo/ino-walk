@@ -19,9 +19,10 @@
     "title": "石鳥谷のリンゴとリンドウ",
     "era": "現在",
     "sub": "南部杜氏の里のもうひとつの特産",
-    "body": "今は花巻市石鳥谷町となっている石鳥谷では、日本酒に加え、リンゴやリンドウも特産です。リンドウは秋に青みがかった紫色の花をつける草花で、切り花にして出荷されます。",
+    "body": "いまは花巻市に含まれる石鳥谷では、日本酒に加えて、リンゴとリンドウも特産として知られています。花巻市はリンドウを中心に花づくりを広げていて、秋はリンゴの収穫がいちばん忙しい季節です。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/石鳥谷町"
+     "https://ja.wikipedia.org/wiki/石鳥谷町",
+     "https://www.city.hanamaki.iwate.jp/business/norinchikusan/1008482/1002377.html"
     ],
     "checked": "合っている"
    },
@@ -83,9 +84,11 @@
    "episode": {
     "title": "北上の鬼剣舞",
     "sub": "地元に根づく伝統芸能",
-    "body": "鬼柳を含む北上市のあたりに伝わる伝統芸能が鬼剣舞(おにけんばい)です。地元では剣舞のことを「けんべぇ」とも言います。夏祭りや北上・みちのく芸能まつりの舞台で演じられるのはもちろん、小・中学校の運動会で踊ることもあるほど、人々の暮らしに深く溶けこんでいます。",
+    "body": "鬼柳がある北上市には、鬼剣舞(おにけんばい)という民俗芸能が受け継がれています。仏の化身とされる鬼のような面をつけ、勇ましく踊るのが見どころです。市内では12の団体が活動していて、そのうち2団体は国の重要無形民俗文化財です。令和4年(2022)には「風流踊」のひとつとして、ユネスコ無形文化遺産にも登録されました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/鬼剣舞"
+     "https://ja.wikipedia.org/wiki/鬼剣舞",
+     "https://www.city.kitakami.iwate.jp/foreignsite/Japanese/tourismandspecialty/12533.html",
+     "https://www.city.kitakami.iwate.jp/life/soshikikarasagasu/bunkazaika/bunkazaigakari/1/23996.html"
     ],
     "checked": "直した"
    }
@@ -265,9 +268,10 @@
    "episode": {
     "title": "白鳥の来る伊豆沼・内沼",
     "sub": "ラムサール条約に登録された湿地",
-    "body": "栗原市と登米市の境にまたがる伊豆沼・内沼は、宮城県でいちばん大きな淡水の沼で、築館と同じ栗原市にあります。ラムサール条約の登録湿地でもあり、水草が群生して、水鳥や魚にとって暮らしやすい環境が保たれています。冬になると、たくさんのハクチョウが飛来します。",
+    "body": "伊豆沼・内沼は、築館と同じ栗原市から登米市にかけて広がる、宮城県でいちばん大きな淡水の沼です。1985年にラムサール条約の湿地に登録されました。水深が浅く、ハスやマコモなどの水草が豊かです。冬でも凍りにくいため、オオハクチョウやマガンが越冬にやって来ます。",
     "sources": [
-     "https://visit-kurihara.travel/spots/16"
+     "https://visit-kurihara.travel/spots/16",
+     "https://www.env.go.jp/nature/ramsar/conv/ramsarleaflet/15_Izu-numa_and_Uchi-numa.pdf"
     ],
     "checked": "直した"
    },
@@ -308,7 +312,7 @@
    "episode": {
     "title": "高清水互市",
     "sub": "江戸時代の末から続く春と秋の市",
-    "body": "江戸時代の終わりごろ、火災や飢饉に苦しむ人々を助けるために高清水で始まったのが「互市(たがいち)」です。今でも3月と10月の、毎年29日と30日に開かれ、牟良左喜(むらさき)神社のお祭りに合わせて、竹細工や木工品といった暮らしの道具や農作物を並べる露店が20ほど出ます。ただし、忠敬がこの地を通った寛政12年(1800)には、互市はまだありませんでした。",
+    "body": "高清水の「互市(たがいち)」は、江戸時代の末に、火事や飢えで弱った人々を助けようと始まった市です。いまも毎年3月と10月に、29日と30日の2日間開かれます。時期は牟良左喜(むらさき)神社のお祭りに合わせてあり、高清水中学校の通りには、竹細工や木工品といった暮らしの道具や農作物を売る店がおよそ20並びます。",
     "sources": [
      "https://visit-kurihara.travel/spots/127"
     ],
@@ -327,9 +331,12 @@
     "title": "大崎の米と大豆",
     "era": "現在",
     "sub": "銘柄米が生まれた土地",
-    "body": "古川がある大崎市は米づくりが盛んで、ササニシキ、ひとめぼれ、そして大崎市が独自に生んだブランド米の「ささ結」といった銘柄米のふるさとです。大豆にも力を入れており、北海道に次いで全国2位という宮城県の生産量のうち、およそ3分の1を大崎市が占めています。",
+    "body": "古川がある大崎市には宮城県の古川農業試験場があり、「ササニシキ」や「ひとめぼれ」はここで生まれました。同じ試験場の東北194号のうち、大崎市が認証したものが新しい銘柄米「ささ結」です。大豆づくりも盛んで、宮城県の大豆は北海道に次ぐ全国2位。令和6年産では大崎市が県内1位で、県のおよそ2割を占めました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/大崎市"
+     "https://ja.wikipedia.org/wiki/大崎市",
+     "https://www.pref.miyagi.jp/documents/18402/722704_1.pdf",
+     "https://www.city.osaki.miyagi.jp/material/files/group/20/sasaou2021tirashi.pdf",
+     "https://www.maff.go.jp/tohoku/tiiki/miyagi/photo/attach/pdf/maffnavimiyagi-5.pdf"
     ],
     "checked": "合っている"
    },
@@ -439,10 +446,11 @@
    },
    "then": {
     "title": "忠敬の時代",
-    "body": "江戸時代の仙台は、外様大名である伊達家の仙台藩(表高62万石)が城を構える城下町でした。その領地は、今でいう宮城県のすべてと岩手県の南部、それに福島県新地町にまで広がっていました。忠敬たちはこの城下で2晩を過ごしています。",
+    "body": "忠敬が訪れたころの仙台は、仙台藩の城下町でした。藩を治めたのは外様大名の伊達家で、表向きの石高は62万石。藩の土地は、いまの宮城県全体に加え、岩手県の南のほうや福島県の新地町にもおよんでいました。一行はこの城下に2晩とまっています。",
     "sources": [
      "https://ja.wikipedia.org/wiki/仙台藩",
-     "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=167"
+     "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=167",
+     "https://www.pref.miyagi.jp/soshiki/bunkazai/tobitiryouezu.html"
     ]
    },
    "now": {
@@ -495,7 +503,7 @@
     "title": "柴田町のゆずと味噌",
     "era": "現在",
     "sub": "稲作と花の町の特産品",
-    "body": "船迫がある柴田町は気候がおだやかで、米づくりのほか花の栽培もさかんです。特産品としては、ゆずやゆず酒、味噌、漬物、それに菊やシクラメンなどがあげられています。",
+    "body": "船迫がある柴田町は暖かく、宮城県のなかでは雪が少ない土地です。田んぼの米づくりに加えて花の栽培にも力を入れています。町の特産品として、ゆずとゆず酒、味噌、漬物、菊、シクラメンなどが紹介されています。",
     "sources": [
      "https://www.pref.miyagi.jp/documents/23612/19shibata.pdf"
     ],
@@ -506,7 +514,8 @@
     "sub": "船岡の桜の名所",
     "body": "船迫のある柴田町では、船岡城址公園と、白石川の堤に沿って続く「一目千本桜」が桜の名所になっています。桜が咲くころには、大勢の観光客でにぎわいます。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/柴田町"
+     "https://ja.wikipedia.org/wiki/柴田町",
+     "https://www.town.shibata.miyagi.jp/index.cfm/88,26967,202,418,html"
     ],
     "checked": "直した"
    },
@@ -607,10 +616,12 @@
    "specialty": {
     "title": "福島の桃と梨",
     "era": "現在",
-    "sub": "梨の生産は市区町村別で日本一",
-    "body": "福島市は農業産出額が福島県で最も多い市で、瀬上もその中にあります。特に有名なのが桃と梨で、桃の生産量は全国でも指折り、梨の生産量は市区町村別で見ると日本一をほこります。地元の品種「萱場梨」も名物のひとつです。",
+    "sub": "果物の産出額が県内一の福島市の名物",
+    "body": "瀬上がある福島市は、果物の産出額が福島県でいちばん多い市で、その額は100億円を超えます。なかでも盛んなのが桃づくりで、産出額は全国でも上位に入ります。梨も名物のひとつです。市の北西部にある萱場地区では、明治時代から「萱場梨」が育てられ、地区の名物になっています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/福島市"
+     "https://ja.wikipedia.org/wiki/福島市",
+     "https://www.maff.go.jp/tohoku/tiiki/hukusima/attach/pdf/index-6.pdf",
+     "https://www.pref.fukushima.lg.jp/sec/16005e/cir-hamanakaaizu-naka42.html"
     ],
     "checked": "合っている"
    },
@@ -712,9 +723,12 @@
    "episode": {
     "title": "須賀川の松明あかし",
     "sub": "400年以上続く火祭り",
-    "body": "「松明あかし」は須賀川市で毎年11月第2土曜日に行われる火祭りで、日本三大火祭りの一つともいわれます。由来は1589年。伊達政宗から降伏を迫られた須賀川城を守るため、人々が松明を持って十日山に集まったという出来事です。",
+    "body": "須賀川市で毎年11月の第2土曜日に開かれる「松明あかし」は、日本三大火祭りのひとつに数えられています。もとになったのは、天正17年(1589)に須賀川城をめぐって起きた戦いです。伊達政宗の軍に攻められた城を守ろうと、人々が松明をかかげて集まったこと、そしてこの戦いで命を落とした人たちの霊をなぐさめたことが始まりと伝えられています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/松明あかし"
+     "https://ja.wikipedia.org/wiki/松明あかし",
+     "https://www.pref.fukushima.lg.jp/site/tourokukun-room/tourokukun-20171111.html",
+     "https://www.tohokukanko.jp/attractions/detail_1006260.html",
+     "https://www.tohokukanko.jp/festivals/detail_10039.html"
     ],
     "checked": "直した"
    },
@@ -868,10 +882,12 @@
    "specialty": {
     "title": "白美人ねぎ",
     "era": "現在",
-    "sub": "大田原市の軟白ネギ",
-    "body": "大田原市は栃木県でいちばん多く米をとる市で、佐久山もその中にあります。この市を中心に育てられる軟白ネギの「白美人ねぎ」は、おいしさが市場でも高く評価されています。",
+    "sub": "那須連山の水で育つ大田原市のネギ",
+    "body": "佐久山がある大田原市は、那須野ヶ原に田んぼが広がり、米の生産高は県内でも上位です。ネギづくりも盛んで、その代表が「那須の白美人ねぎ」。那須連山の伏流水で育ち、名前どおり白くきめ細やかです。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/大田原市"
+     "https://ja.wikipedia.org/wiki/大田原市",
+     "https://www.maff.go.jp/j/shokusan/biomass/b_sangyo_toshi/attach/pdf/210106_4-7.pdf",
+     "https://www.city.ohtawara.tochigi.jp/docs/2013082780935/"
     ],
     "checked": "合っている"
    },
@@ -992,12 +1008,14 @@
    "date": "1800-12-04",
    "diary": false,
    "specialty": {
-    "title": "下野市のウコンとホウレン草",
+    "title": "下野市のかんぴょうとホウレン草",
     "era": "現在",
     "sub": "かんぴょうだけではない特産",
-    "body": "下野市はかんぴょうで有名ですが、ウコンやホウレン草、タマネギも石橋のあるこの市の特産品です。",
+    "body": "石橋のある下野市は、かんぴょうの生産量が日本一です。冬に甘みを増すちぢみほうれん草や、たまねぎもこの市の特産品です。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/下野市"
+     "https://ja.wikipedia.org/wiki/下野市",
+     "https://www.city.shimotsuke.lg.jp/manage/contents/upload/5d2e6672006c4.pdf",
+     "https://www.city.shimotsuke.lg.jp/manage/contents/upload/58218c387ed35.pdf"
     ],
     "checked": "合っている"
    },
@@ -1114,12 +1132,13 @@
    "date": "1800-12-06",
    "diary": false,
    "specialty": {
-    "title": "杉戸の丸系八つ頭と早生次郎柿",
+    "title": "杉戸の丸系八つ頭",
     "era": "現在",
     "sub": "町の農産物",
-    "body": "杉戸町で作られているのは、米・キュウリ・ナス・ネギのほか、里芋の一種である「丸系八つ頭」、そして「早生次郎」という柿などです。",
+    "body": "杉戸町は、深谷市とともに「丸系八つ頭」づくりの中心になっている町です。さといもの仲間で、埼玉県で生まれた系統です。丸くて大きく、さといもよりホクホクしています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/杉戸町"
+     "https://ja.wikipedia.org/wiki/杉戸町",
+     "https://www.pref.saitama.lg.jp/a0904/yasai/marukeiyatsugashira.html"
     ],
     "checked": "合っている"
    },
@@ -1142,10 +1161,13 @@
    "specialty": {
     "title": "越谷のくわいと越谷だるま",
     "era": "現在",
-    "sub": "県内1位のくわい",
-    "body": "大沢のある越谷市は、埼玉県でくわいの生産量がいちばん多い市です。ネギや小松菜もつくられているほか、工芸品では越谷だるま・越谷雛人形・越谷甲冑が、地域ブランドでは「こしがや鴨ネギ鍋」が知られています。",
+    "sub": "埼玉県のくわいの主な産地",
+    "body": "大沢がある越谷市は、埼玉県でくわいがとれる主な産地のひとつで、くわいは昔からの特産品です。越谷ねぎや小松菜も育てられています。手しごとの品では越谷だるま・越谷ひな人形・越谷甲冑などが名高く、越谷ねぎと鴨を合わせたご当地の味「こしがや鴨ネギ鍋」もあります。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/越谷市"
+     "https://ja.wikipedia.org/wiki/越谷市",
+     "https://www.pref.saitama.lg.jp/saitama-wassyoi/know/recommend/item/yasai12.html",
+     "https://www.pref.saitama.lg.jp/b0901/sai-kuwai-rekisi.html",
+     "https://www.seikatsu-guide.com/info/11/11222/2/"
     ],
     "checked": "合っている"
    },
@@ -1200,10 +1222,11 @@
    "specialty": {
     "title": "亀戸の久寿餅",
     "era": "現在",
-    "sub": "和菓子で唯一の発酵食品",
-    "body": "亀戸天神社(江東区)の門前の名物といえば、くず餅(久寿餅)です。関東風のくず餅は小麦のでんぷんを発酵させてつくるため、「和菓子でただ一つの発酵食品」と呼ばれることもあります。",
+    "sub": "発酵させた小麦でんぷんで作る門前の名物",
+    "body": "亀戸天神社(江東区)のまわりには、いまも久寿餅(くず餅)の店が何軒かあります。関東の久寿餅は、長い時間をかけて発酵させた小麦のでんぷんが原料です。江戸時代の後期に生まれたとされ、寺社の参道で売られる名物でした。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/くず餅"
+     "https://ja.wikipedia.org/wiki/くず餅",
+     "https://alic.go.jp/joho-s/joho07_002929.html"
     ],
     "checked": "合っている"
    },

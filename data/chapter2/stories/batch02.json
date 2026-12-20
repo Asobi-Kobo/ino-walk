@@ -205,16 +205,19 @@
    },
    "then": {
     "title": "東海道の宿場町、戸塚宿",
-    "body": "江戸時代の1604年、旧東海道に宿場町の戸塚宿が開かれました。現在の戸塚区の中心は、この宿場があった場所です。",
+    "body": "旧東海道の戸塚宿は、慶長9年(1604)に宿場として開かれました。いまもこの宿場のあたりが、戸塚区のにぎやかな中心になっています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/戸塚区"
+     "https://ja.wikipedia.org/wiki/戸塚区",
+     "https://www.city.yokohama.lg.jp/totsuka/shokai/gaiyo/rekisiwalk/totukasyuku.html"
     ]
    },
    "now": {
     "title": "戸塚区のいま",
-    "body": "戸塚区は、横浜市にある18の行政区のひとつです。区名の「塚」の字は、旧字体で書かれる場合もあります。",
+    "body": "横浜市にある18の区のひとつが戸塚区です。昭和14年(1939)、鎌倉郡の戸塚町と7つの村が横浜市に加わって生まれました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/戸塚区"
+     "https://ja.wikipedia.org/wiki/戸塚区",
+     "https://www.city.yokohama.lg.jp/totsuka/shokai/gaiyo/history.html",
+     "https://www.city.yokohama.lg.jp/city-info/yokohamashi/gaiyo/kiroku/shiseikiroku2025.files/0238_20260106.pdf"
     ]
    }
   },
@@ -246,9 +249,11 @@
    },
    "now": {
     "title": "川崎宿のいま",
-    "body": "川崎宿は東海道五十三次のうち2番目にあたる宿場で、武蔵国橘樹郡の川崎領にありました。",
+    "body": "品川宿の次の宿場だった川崎宿。宿場のあった川崎区本町には今、「東海道かわさき宿交流館」があり、宿場の歴史を伝えています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/川崎宿"
+     "https://ja.wikipedia.org/wiki/川崎宿",
+     "https://www.city.kawasaki.jp/kawasaki/category/123-9-2-3-0-0-0-0-0-0.html",
+     "https://www.city.kawasaki.jp/kawasaki/page/0000188841.html"
     ]
    },
    "then": {
@@ -292,10 +297,11 @@
    "specialty": {
     "title": "亀戸の久寿餅",
     "era": "現在",
-    "sub": "和菓子で唯一の発酵食品",
-    "body": "亀戸天神社(江東区)の門前の名物といえば、くず餅(久寿餅)です。関東風のくず餅は小麦のでんぷんを発酵させてつくるため、「和菓子でただ一つの発酵食品」と呼ばれることもあります。",
+    "sub": "発酵させた小麦でんぷんで作る門前の名物",
+    "body": "亀戸天神社(江東区)のまわりには、いまも久寿餅(くず餅)の店が何軒かあります。関東の久寿餅は、長い時間をかけて発酵させた小麦のでんぷんが原料です。江戸時代の後期に生まれたとされ、寺社の参道で売られる名物でした。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/くず餅"
+     "https://ja.wikipedia.org/wiki/くず餅",
+     "https://alic.go.jp/joho-s/joho07_002929.html"
     ],
     "checked": "合っている"
    },
@@ -338,10 +344,13 @@
    "specialty": {
     "title": "船橋のナシ",
     "era": "現在",
-    "sub": "栽培技術の先進地",
-    "body": "船橋市の特産といえばナシで、栽培の技術が進んだ土地として知られます。小松菜も名産品のひとつです。ホンビノス貝は21世紀に入ってからとれ始めた貝で、これも名産品に加わっています。",
+    "sub": "贈り物に選ばれる大玉のナシ",
+    "body": "船橋市はナシの産地で、贈り物向けの大きくて質のよい実が育ちます。千葉なし味自慢コンテストの最高位、農林水産大臣賞にも何度も選ばれました。小松菜や、三番瀬でとれるホンビノス貝も名産です。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/船橋市"
+     "https://ja.wikipedia.org/wiki/船橋市",
+     "https://www.city.funabashi.lg.jp/jigyou/nousuisan/001/p110002.html",
+     "https://www.city.funabashi.lg.jp/funabashistyle/jp/topics/p077236.html",
+     "https://www.city.funabashi.lg.jp/jigyou/nousuisan/001/p001278.html"
     ],
     "checked": "合っている"
    },
@@ -381,9 +390,11 @@
    },
    "now": {
     "title": "花見川区のいま",
-    "body": "花見川区は千葉市にある行政区のひとつで、大規模に宅地が造られた住宅地区です。花見川サイクリングロードや花見川千本桜緑地など、花見川の周りは桜の名所になっています。",
+    "body": "花見川区は千葉市にある区のひとつで、花見川団地やさつきが丘団地など、大きな住宅団地がいくつも造られてきました。花見川の岸には歩く人と自転車のための道が通り、春には花見川千本桜緑地などで桜がみごとに咲きます。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/花見川区"
+     "https://ja.wikipedia.org/wiki/花見川区",
+     "https://www.city.chiba.jp/hanamigawa/somu/hanamigawa.html",
+     "https://www.city.chiba.jp/hanamigawa/somu/hanamigawaku/gaiyo/documents/hanamigawakarute202601.pdf"
     ]
    },
    "then": {
@@ -908,9 +919,11 @@
    },
    "now": {
     "title": "御宿町のいま",
-    "body": "千葉県の南部にある御宿町は、夷隅郡に属しています。海岸一帯は南房総国定公園の一部です。",
+    "body": "千葉県の南東にある御宿町は、夷隅郡に入る町です。海辺は南房総国定公園の一部になっています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/御宿町"
+     "https://ja.wikipedia.org/wiki/御宿町",
+     "https://www.pref.chiba.lg.jp/kc-isumi/kanko/kanko.html",
+     "https://www.pref.chiba.lg.jp/shizen/kouen/shizenkouen/chiba.html"
     ]
    },
    "then": {
@@ -948,10 +961,11 @@
     "checked": "合っている"
    },
    "then": {
-    "title": "大多喜藩の領地",
-    "body": "江戸時代、市域の大半は大多喜藩の領地でした。本多氏が国替えになったあとは、大多喜藩や苅谷藩、旗本領、諸藩の飛地などに細かく分かれました。",
+    "title": "大多喜城主の新田開発",
+    "body": "江戸時代のはじめ、小浜のあるいすみ市域では、大多喜城主の本多忠朝が国吉原や万喜原で新田を開かせました。年貢などをしばらく免除すると約束して、開発を後押ししています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/いすみ市"
+     "https://ja.wikipedia.org/wiki/いすみ市",
+     "https://www.city.isumi.lg.jp/gyosei/about_isumi/4224.html"
     ]
    },
    "now": {
@@ -1033,9 +1047,10 @@
    },
    "now": {
     "title": "山武市のいま",
-    "body": "山武市は千葉県東部の市で、都市雇用圏でいうと東京都市圏に属しています。",
+    "body": "山武市は千葉県東部、九十九里浜のなかほどにある市です。平成18年(2006)3月、成東町・山武町・蓮沼村・松尾町が合併して生まれました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/山武市"
+     "https://ja.wikipedia.org/wiki/山武市",
+     "https://www.e-stat.go.jp/municipalities/cities/absorption-separation-of-municipalities/12237"
     ]
    },
    "then": {
@@ -1196,10 +1211,11 @@
     "checked": "合っている"
    },
    "then": {
-    "title": "天領と旗本領に分けて治められた鹿島",
-    "body": "1614年、里見忠義が倉吉藩へ減転封されると、鹿島は天領や旗本の知行地、守山藩の飛び地といった形に分けて治められました。",
+    "title": "旗本領・神領・天領が入りまじった鹿島",
+    "body": "館山藩の里見氏、ついで土井氏が治めた鹿島郡は、寛永9年(1632)に分けられました。その後は旗本領や鹿島神宮の領地、天領が入りまじっていました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/鹿嶋市"
+     "https://ja.wikipedia.org/wiki/鹿嶋市",
+     "https://city.kashima.ibaraki.jp/site/bunkazai/50051.html"
     ]
    },
    "now": {

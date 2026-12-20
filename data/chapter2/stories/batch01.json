@@ -72,9 +72,11 @@
    },
    "now": {
     "title": "川崎宿のいま",
-    "body": "川崎宿は東海道五十三次のうち2番目にあたる宿場で、武蔵国橘樹郡の川崎領にありました。",
+    "body": "品川宿の次の宿場だった川崎宿。宿場のあった川崎区本町には今、「東海道かわさき宿交流館」があり、宿場の歴史を伝えています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/川崎宿"
+     "https://ja.wikipedia.org/wiki/川崎宿",
+     "https://www.city.kawasaki.jp/kawasaki/category/123-9-2-3-0-0-0-0-0-0.html",
+     "https://www.city.kawasaki.jp/kawasaki/page/0000188841.html"
     ]
    }
   },
@@ -597,10 +599,11 @@
     "checked": "合っている"
    },
    "then": {
-    "title": "湯戸が連なる湯治場",
-    "body": "江戸時代の熱海温泉では、「大湯」のまわりに、湯を引く権利を持つ特別な宿が27戸ほど並んでいました。この宿を「湯戸」と呼び、それらが集まって湯治場ができていました。",
+    "title": "大湯の湯を分けた湯戸",
+    "body": "江戸時代の熱海では、源泉「大湯」から木の樋で湯を引く権利を、27軒の宿（湯店）が持っていました。こうした宿は「湯戸」と呼ばれ、将軍家に湯を届ける「汲湯」の役目も務めました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/熱海市"
+     "https://ja.wikipedia.org/wiki/熱海市",
+     "https://www.tosyokan.pref.shizuoka.jp/assets/izu_rekishi_higashiizu.pdf"
     ]
    },
    "now": {
@@ -834,9 +837,10 @@
    },
    "now": {
     "title": "河津町のいま",
-    "body": "伊豆半島の南部にある河津町は、静岡県賀茂郡の町で、伊豆東海岸都市圏の一つに数えられています。",
+    "body": "静岡県賀茂郡の河津町は、伊豆半島の東側で南の端に近い町です。早咲きの河津桜の原木が、今も町内の田中にあります。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/河津町"
+     "https://ja.wikipedia.org/wiki/河津町",
+     "https://www.town.kawazu.shizuoka.jp/gyousei/gaiyou/"
     ]
    }
   },
@@ -870,9 +874,11 @@
    },
    "then": {
     "title": "風待ち湊として栄えた下田",
-    "body": "江戸と大坂を結ぶ船や東・西廻りの航路の船が、風待ちの港として、江戸時代の下田は栄えました。「伊豆の下田に長居はおよし、縞の財布が空になる」という唄まで生まれました。",
+    "body": "江戸時代の船は帆に風を受けて進むので、風向きが悪いと港で待つしかありませんでした。下田は江戸を行き来する船の風待ち港として栄え、「出船入船三千艘」といわれるほどにぎわいました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/下田市"
+     "https://ja.wikipedia.org/wiki/下田市",
+     "https://www.city.shimoda.shizuoka.jp/file/第１章 下田市の歴史的風致形成の背景.pdf",
+     "https://city.shimoda.shizuoka.jp/file/02 【下田市概要】.pdf"
     ]
    },
    "now": {

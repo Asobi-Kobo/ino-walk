@@ -143,12 +143,14 @@
    "date": "1800-10-09",
    "diary": true,
    "specialty": {
-    "title": "えりもの松川かれい「王蝶」",
+    "title": "えりもの松川かれい「王鰈」",
     "era": "現在",
-    "sub": "活〆で届けるえりも産の白身の高級魚",
-    "body": "白身の高級魚として知られる松川カレイを、えりも漁協は活〆にし、「王蝶(おうちょう)」というブランドで出荷しています。肉厚の身にほどよく脂がのり、甘みとコリコリとした歯ごたえが楽しめます。刺身はもちろん、煮付けやムニエルにしてもおいしいと好評です。",
+    "sub": "えりも以西の太平洋でとれる白身の高級魚",
+    "body": "マツカワ（松川カレイ）のうち、函館市からえりも町にかけての太平洋沿岸で揚がった35cm以上の大きなものは、「王鰈(おうちょう)」と名づけられています。身が厚く、ほどよく脂がのっていて、しっかりした歯ごたえと甘みが味わえます。いちばんのおすすめは刺身やお寿司です。",
     "sources": [
-     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/えりも産・活〆松川かれい（王蝶）/"
+     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/えりも産・活〆松川かれい（王蝶）/",
+     "https://www.hro.or.jp/hro/topics/rensai/syoku/post-25.html",
+     "https://www.hkd.mlit.go.jp/mr/tiiki_sinkou/tn6s9g00000029lk-att/matsukawa_program.pdf"
     ],
     "checked": "合っている"
    },
@@ -175,9 +177,12 @@
     "title": "えりもの春ウニ",
     "era": "現在",
     "sub": "「ガンゼ」と呼ばれるエゾバフンウニ",
-    "body": "えりも町で主に水揚げされるのはエゾバフンウニで、地元では「ガンゼ」とも呼ばれます。北海道有数のウニの漁場であるえりも沖で海藻をたっぷり食べて育つため、身がぎっしりと詰まり、磯の香りと甘さが人気です。春うにを楽しむ催しとして、「えりもうに祭り」が例年4月下旬に行われてきました。",
+    "body": "えりも町でおもに水揚げされるウニはエゾバフンウニで、町では「ガンゼ」の名でも通っています。えりも沖はウニのよい漁場で、海藻をたっぷり食べたウニは身がよく詰まり、甘みと磯の香りが自慢です。旬は1月から5月。4月下旬ごろには、日高昆布で育った春うにを目当てに人が並ぶ「えりも うに祭り」が開かれてきました。",
     "sources": [
-     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/テスト/"
+     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/テスト/",
+     "https://www.town.erimo.lg.jp/kankou/pr/k9mfea00000009kl.html",
+     "https://www.town.erimo.lg.jp/kankou/event/k9mfea0000000968.html",
+     "https://www.jf-erimo.or.jp/erimo"
     ],
     "checked": "合っている"
    },
@@ -200,10 +205,13 @@
    "specialty": {
     "title": "えりものトキシラズ",
     "era": "現在",
-    "sub": "5月〜7月上旬に揚がる脂ののった鮭",
-    "body": "えりもの沖で5月から7月上旬にかけて定置網にかかるのが、トキ鮭(トキシラズ)です。白子や卵がまだ育ちきっていないので、身に脂がたっぷりのっています。本来の季節から外れた時期に姿を見せることから「時知らず」の名がつきました。とれる量が少ない貴重な鮭で、塩焼き、刺身、バター焼きなどで味わいます。",
+    "sub": "初夏の定置網で揚がる脂ののった鮭",
+    "body": "えりもの海で初夏に定置網にかかるのが、トキ鮭(トキシラズ)です。正体はまだ成熟しきっていないシロザケで、秋にとれる鮭とくらべて脂がたっぷりあるのが持ち味です。産卵の季節から外れた時期にとれることから「時知らず」と呼ばれます。数が少なく、値打ちの高い鮭として大切にされています。",
     "sources": [
-     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/えりも産冷凍トキ鮭（トキシラズ）/"
+     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/えりも産冷凍トキ鮭（トキシラズ）/",
+     "https://www.furusato-tax.jp/product/detail/01609/6072953",
+     "https://www.hro.or.jp/upload/41502/ima929.pdf",
+     "https://ja.wikipedia.org/wiki/サケ"
     ],
     "checked": "合っている"
    },
@@ -287,9 +295,10 @@
     "title": "浦河の「切り込み」",
     "era": "現在",
     "sub": "浦河沖の魚を塩と糀で漬けた発酵食品",
-    "body": "すぐに傷んでしまう生の魚を、塩と糀に漬けて長もちするようにした発酵食品が「切り込み(塩糀漬け)」です。浦河では浦河沖でとれた新鮮な魚で一つずつ手づくりされ、お酒のつまみやご飯のおともとして食べられています。",
+    "body": "とれたての魚は長くもちません。そこで塩と糀に漬けこみ、発酵させて保存がきくようにしたのが「切り込み(塩糀漬け)」で、北日本に伝わる海の幸の食べ方です。浦河では浦河沖で上がった新しい魚でこしらえ、お酒のつまみにも、ご飯のおかずにも喜ばれています。",
     "sources": [
-     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/切り込み/"
+     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/切り込み/",
+     "https://furunavi.jp/product_detail.aspx?pid=501374"
     ],
     "checked": "合っている"
    },
@@ -313,12 +322,14 @@
    "date": "1800-10-14",
    "diary": false,
    "specialty": {
-    "title": "浦河の陸上養殖「蝦夷あわび」",
+    "title": "浦河の水槽育ち「蝦夷あわび」",
     "era": "現在",
-    "sub": "完全閉鎖式の陸上養殖で育てたアワビの缶詰",
-    "body": "荻伏がある浦河町では、外から完全に仕切られた陸上の施設で蝦夷あわびを養殖しています。このアワビを使った缶詰も作られていて、白ワイン煮やバターソテー、オリーブオイルとガーリックで仕立てたアヒージョなどの味があります。",
+    "sub": "水温を管理した水槽で一年中育てるアワビ",
+    "body": "荻伏がある浦河町では、蝦夷あわびを水槽で養殖しています。アワビがよく育つ15〜20℃の水温に保たれているため、季節を問わず一年中育てられます。このアワビは、アヒージョ味や白ワイン煮味、バターソテー風といった味つけの加工品にもなっています。",
     "sources": [
-     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/蝦夷あわび缶/"
+     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/蝦夷あわび缶/",
+     "https://www.furusato-tax.jp/product/detail/01607/6937263",
+     "https://furunavi.jp/product_detail.aspx?pid=771995"
     ],
     "checked": "合っている"
    },
@@ -342,10 +353,13 @@
     "title": "元祖三石羊羹",
     "era": "現在",
     "sub": "十勝産小豆の自家製餡で練り上げたこしあんの羊羹",
-    "body": "十勝産の小豆から店でつくったこしあんを、添加物なしで練り上げた羊羹が、三石の本町の菓子店がつくる「元祖三石羊羹」です。やさしい甘さと、なめらかな口あたりが魅力。町では昆布を使ったお菓子として、三石昆布もなかや三石昆布羊羹も売られています。",
+    "body": "「元祖三石羊羹」は、三石のある新ひだか町で明治43年から続く菓子店、八木菓子舗の手づくりの羊羹です。十勝産の小豆から店で餡をこしらえ、昔ながらの、甘さをひかえめにしたこしあんに練り上げます。材料は砂糖と小豆、寒天だけです。",
     "sources": [
      "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/元祖三石羊羹/",
-     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/三石昆布羊羹（小豆餡・白餡）/"
+     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/三石昆布羊羹（小豆餡・白餡）/",
+     "https://www.furusato-tax.jp/product/detail/01610/4645833",
+     "https://furunavi.jp/product_detail.aspx?pid=668327",
+     "https://furunavi.jp/product_detail.aspx?pid=407744"
     ],
     "checked": "合っている"
    },
@@ -395,13 +409,16 @@
    "date": "1800-10-16",
    "diary": true,
    "specialty": {
-    "title": "日高町のタコとたこ飯",
+    "title": "日高町のタコ",
     "era": "現在",
-    "sub": "道内トップクラスの漁獲高を誇るタコ",
-    "body": "厚賀がある日高町は、北海道の中でも指折りのタコの漁獲量を誇ります。とれたタコは町の飲食店で味わえるだけでなく、「タコロッケ」(たこ焼きにそっくりなコロッケ)や、炊き込みご飯の「たこ飯」(タコのうま味がしみたご飯)にもなっています。",
+    "sub": "厚賀の浜で揚がる地元のタコ",
+    "body": "厚賀がある日高町の海では、タコ漁が盛んです。地元の漁協にはタコ漁にたずさわる漁師がたくさんいて、タコの赤ちゃんを育てて海に放す取り組みも行われています。厚賀で揚がったタコは刺身用として町内でも売られ、ししゃもと並ぶ地元自慢の海の幸です。",
     "sources": [
      "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/タコ/",
-     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/たこ飯/"
+     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/たこ飯/",
+     "https://www.jfa.maff.go.jp/j/bousai/hamaplan/hokkaido_area/attach/pdf/hokkaido_area-176.pdf",
+     "https://www.arukikata.co.jp/web/article/item/3001182/",
+     "https://www.furusato-tax.jp/city/info/01601"
     ],
     "checked": "合っている"
    },
@@ -422,13 +439,14 @@
    "date": "1800-10-16",
    "diary": true,
    "specialty": {
-    "title": "元祖 日高ジンギスカンと「馬舞米」",
+    "title": "門別産のブランド米「馬舞米」",
     "era": "現在",
-    "sub": "やわらかいラム肉のジンギスカンと優駿の里のお米",
-    "body": "門別がある日高町の富川では、5mmの厚さに切ったやわらかなラム肉を、独自のたれにじっくり漬けたものが「元祖 日高ジンギスカン」として売られています。JAもんべつが出すお米(ななつぼし)の名前は「馬舞米」。北海道弁で「おいしいよ」という意味の言葉に、元気な馬が空を舞う姿を重ねて名づけられました。",
+    "sub": "日高山脈の水で育つ門別のななつぼし",
+    "body": "門別でとれたななつぼしの中から、よいものを選び抜いた地域ブランド米が「馬舞米」です。日高山脈から流れてくる清らかな水に、おだやかな気候と肥えた土。門別の田んぼのこうした恵みが、このお米を育てています。日高町のふるさと納税のお礼の品にもなっています。",
     "sources": [
      "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/元祖　日高ジンギスカン/",
-     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/馬舞米/"
+     "https://hokkaido-hidaka-kankonavi.com/local-specialty/product/馬舞米/",
+     "https://www.furusato-tax.jp/feature/detail/01601/10769"
     ],
     "checked": "合っている"
    },
@@ -455,7 +473,7 @@
     "title": "鵡川シシャモを守る漁",
     "era": "現在",
     "sub": "遡上のピークの前に漁を打ち切る資源管理",
-    "body": "シシャモは繊細な魚で、およそ1か月の漁期のあいだにも体つきが変わっていきます。鵡川漁協はその変化に合わせて干し具合を調整し、選び抜いたものだけを出しています。大切な資源を残していくために、河川の美化や人工ふ化を進め、道立の研究機関とも連携して、遡上がピークになると予測した日の前日で漁を終えています。",
+    "body": "鵡川のシシャモは、漁が行われるおよそ1か月のうちにも、魚の体つきが少しずつ変わっていく繊細な魚です。鵡川漁協では、そのときどきの魚に合う加減で干し上げ、出来のよいものだけを選んでいます。資源を次の世代へ残すため、川を守る活動や人工ふ化にも力を入れています。さらに道の研究機関と協力して遡上が最も多くなる日を予測し、その前の日で漁をやめるようにしています。",
     "sources": [
      "https://www.pref.hokkaido.lg.jp/sr/gid/gok028.html"
     ],
@@ -786,7 +804,7 @@
     "title": "道の駅とようらの冬の活ホタテ・活カキ",
     "era": "現在",
     "sub": "噴火湾ぞいの道の駅の直売",
-    "body": "噴火湾に面した「道の駅とようら」では、町でとれた野菜や海産物の加工品が売られています。春から夏にかけては豊浦産のいちごが、冬になると水槽の中の活カキや活ホタテが売り場に並びます。豊浦の名産であるいちごとホタテは、持ち帰りでも味わえます。",
+    "body": "噴火湾に面した「道の駅とようら」では、町の畑でとれた野菜や、海の幸を加工した品が買えます。春から夏は地元豊浦のいちご、冬は水槽で生かしたままのホタテやカキが売り場に並びます。テイクアウトでは、豊浦いちごのジャムを練りこんだ「豊浦いちごソフトクリーム」が味わえます。",
     "sources": [
      "https://www.gutabi.jp/event/detail/2906"
     ],
@@ -885,10 +903,12 @@
    "specialty": {
     "title": "八雲の木彫り熊",
     "era": "現在(大正13年から)",
-    "sub": "北海道の郷土玩具「木彫りの熊」の発祥地",
-    "body": "北海道の郷土玩具として知られる「木彫りの熊」は、八雲町が発祥です。スイスで土産として売られていた木彫り熊を尾張徳川家の徳川義親が購入し、八雲の農民の副業にと持ち帰りました。こうして第1号が作られたのが大正13年(1924)のことです。八雲の木彫り熊は、盛り上がった肩から毛が放射状に流れる「菊型毛」が見分けるポイントです。",
+    "sub": "北海道の木彫り熊が生まれた町",
+    "body": "北海道の木彫り熊は、八雲町で生まれました。尾張徳川家19代当主の徳川義親は、大正10〜11年(1921〜22)のヨーロッパ旅行の途中、スイスで木彫り熊などの農民の手仕事の土産物を目にします。冬の農閑期に八雲でも作れば農家の収入になり、苦しい村の立て直しにも役立つと考えて、見本を買って帰りました。それを手本に酪農家の伊藤政雄が彫った北海道で最初の木彫り熊が、大正13年(1924)の品評会に出されています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/八雲町"
+     "https://ja.wikipedia.org/wiki/八雲町",
+     "https://www.town.yakumo.lg.jp/soshiki/kyoudo/content0573.html",
+     "https://www.town.yakumo.lg.jp/site/furusato/furusato-project-kiboriguma.html"
     ],
     "checked": "合っている"
    },

@@ -59,10 +59,12 @@
    "specialty": {
     "title": "大洗のあんこう鍋",
     "era": "現在",
-    "sub": "大洗の冬の名物料理",
-    "body": "大洗町の特産はアンコウやシラス、ハマグリなどの農水産物で、冬になるとあんこう鍋が名物料理として味わわれます。また、水戸藩の時代から食べられてきたアンコウの伝統料理には「共酢」もあります。",
+    "sub": "冬に味わう大洗のあんこう料理",
+    "body": "大洗町の特産物には、ハマグリやしらす干し、あんこう料理などがあり、海の幸が中心です。寒い季節はあんこうの出番で、茨城ではあんこう鍋のほか、肝を混ぜた酢味噌でいただく「共酢」も郷土料理として親しまれています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/大洗町"
+     "https://ja.wikipedia.org/wiki/大洗町",
+     "https://www.pref.ibaraki.jp/somu/shichoson/gyosei/gaikyo/documents/34oarai_4.pdf",
+     "https://www.pref.ibaraki.jp/bugai/koho/kenmin/syun/20261216.html"
     ],
     "checked": "合っている"
    },
@@ -118,10 +120,11 @@
     "checked": "合っている"
    },
    "then": {
-    "title": "水戸徳川家の支配下",
-    "body": "1602年、佐竹氏が秋田藩へ移り、この地は水戸徳川家が治めることになりました。",
+    "title": "水戸藩の領地に",
+    "body": "慶長7年(1602)に佐竹義宣が秋田へ移されたあと、江戸時代のこの地は水戸藩の領地になりました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/東海村"
+     "https://ja.wikipedia.org/wiki/東海村",
+     "https://www.vill.tokai.ibaraki.jp/material/files/group/24/5acd63cb5f080.pdf"
     ]
    },
    "now": {
@@ -358,17 +361,23 @@
     "checked": "合っている"
    },
    "then": {
-    "title": "磐城平藩領から幕領へ",
-    "body": "江戸時代のはじめ、富岡は磐城平藩の領地でした。ところが延享4年に井上氏が藩主となると、富岡をふくむ楢葉郡は平藩の領地から切り離されて幕府の直轄地となり、小名浜代官所が治めることになりました。",
+    "title": "磐城平藩と小名浜の代官所",
+    "body": "江戸時代のはじめ、富岡をふくむ楢葉郡は磐城平藩の領地でした。延享4年(1747)に井上氏が平藩の藩主として移ってくると、内藤氏の時代の領地のうち4万7千石ほどが幕府の直轄地に変わり、小名浜に幕府の代官所が置かれました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/富岡町"
+     "https://ja.wikipedia.org/wiki/富岡町",
+     "https://www.city.iwaki.lg.jp/www/contents/1001000004062/simple/iwaki-history.pdf",
+     "https://www.city.iwaki.lg.jp/www/contents/1646901654494/files/2.pdf",
+     "https://kotobank.jp/word/富岡町-105815"
     ]
    },
    "now": {
     "title": "富岡町のいま",
-    "body": "福島県の浜通りにある富岡町は、双葉郡の町です。2011年に起きた福島第一原子力発電所の事故のため、町の北東部はいまも帰還困難区域のままで、人が立ち入ることは制限されています。",
+    "body": "小浜がある富岡町は、福島県浜通りの中ほどの町です。2011年の福島第一原子力発電所の事故で避難指示が出され、多くの地域では2017年と2023年に解けました。いまも一部は帰還困難区域で、自由には入れません。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/富岡町"
+     "https://ja.wikipedia.org/wiki/富岡町",
+     "https://www.tomioka-town.jp/soshiki/somu/6605.html",
+     "https://www.reconstruction.go.jp/files/user/topics/main-cat1/sub-cat1-4/saiseikyoten/tomioka_tokuteikikankyojuukuikifukkosaiseikeikaku.pdf",
+     "https://www.pref.fukushima.lg.jp/site/portal/26-7.html"
     ]
    }
   },
@@ -409,9 +418,10 @@
    },
    "now": {
     "title": "浪江町のいま",
-    "body": "福島県浜通りの双葉郡にある浪江町。町の東部にある請戸漁港は、福島県でいちばん東に位置する場所です。",
+    "body": "福島県浜通りの双葉郡にある浪江町。町の東部の海辺にある請戸漁港は2021年に復旧し、これで県内の漁港すべての復旧がそろいました。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/浪江町"
+     "https://ja.wikipedia.org/wiki/浪江町",
+     "https://www.pref.fukushima.lg.jp/uploaded/attachment/760579.pdf"
     ]
    }
   },
@@ -714,10 +724,11 @@
     "checked": "合っている"
    },
    "then": {
-    "title": "伊達政宗が再建した五大堂",
-    "body": "慶長9年、仙台藩祖の伊達政宗が五大堂を建て直しました。",
+    "title": "伊達政宗が建てた今の五大堂",
+    "body": "慶長9年(1604)、仙台藩祖の伊達政宗が今の五大堂を建てました。お堂には、その年の12月6日の日付を記した棟札が残っています。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/松島町"
+     "https://ja.wikipedia.org/wiki/松島町",
+     "https://www.pref.miyagi.jp/soshiki/bunkazai/03godaidou.html"
     ]
    },
    "now": {
@@ -756,9 +767,11 @@
    },
    "now": {
     "title": "東松島市のいま",
-    "body": "宮城県の中部にある東松島市は、石巻市や女川町とともに石巻広域圏をつくっている自治体です。",
+    "body": "宮城県の東部にある東松島市は、石巻市・女川町とともに石巻広域圏をつくる市で、圏域の西のはしにあります。",
     "sources": [
-     "https://ja.wikipedia.org/wiki/東松島市"
+     "https://ja.wikipedia.org/wiki/東松島市",
+     "https://www.pref.miyagi.jp/documents/48563/12-higashimatsushima.pdf",
+     "https://www.pref.miyagi.jp/documents/23503/42_isinomakikouiki_r070424.pdf"
     ]
    },
    "then": {
