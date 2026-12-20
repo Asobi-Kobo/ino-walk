@@ -1,0 +1,15 @@
+{
+ "name": "mid-019",
+ "title": "中図 mid-019(蝦夷地・埋め枠)",
+ "width": 2048,
+ "height": 1843,
+ "bounds": {
+  "west": 145.639453,
+  "east": 148.639453,
+  "south": 43.684001,
+  "north": 45.604828
+ },
+ "meters_per_pixel_at_center": 116.0,
+ "image": "mid-019.webp",
+ "soft": "mid-019.soft.webp"
+}

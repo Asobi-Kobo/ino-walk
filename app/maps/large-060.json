@@ -1,0 +1,14 @@
+{
+ "name": "large-060",
+ "title": "大図 large-060(蝦夷地・埋め枠)",
+ "width": 2048,
+ "height": 1674,
+ "bounds": {
+  "west": 142.65,
+  "east": 143.55,
+  "south": 41.33,
+  "north": 41.88
+ },
+ "meters_per_pixel_at_center": 36.6,
+ "image": "large-060.webp"
+}

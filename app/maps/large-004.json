@@ -1,0 +1,14 @@
+{
+ "name": "large-004",
+ "title": "大図 large-004(本州)",
+ "width": 2048,
+ "height": 1674,
+ "bounds": {
+  "west": 139.95,
+  "east": 140.85,
+  "south": 36.762721,
+  "north": 37.349723
+ },
+ "meters_per_pixel_at_center": 39.0,
+ "image": "large-004.webp"
+}

@@ -1,0 +1,14 @@
+{
+ "name": "large-057",
+ "title": "大図 large-057(蝦夷地・埋め枠)",
+ "width": 2048,
+ "height": 1674,
+ "bounds": {
+  "west": 139.05,
+  "east": 139.95,
+  "south": 41.33,
+  "north": 41.88
+ },
+ "meters_per_pixel_at_center": 36.6,
+ "image": "large-057.webp"
+}

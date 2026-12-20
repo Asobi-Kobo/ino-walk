@@ -1,0 +1,15 @@
+{
+ "name": "mid-015",
+ "title": "中図 mid-015(本州・埋め枠)",
+ "width": 2048,
+ "height": 1843,
+ "bounds": {
+  "west": 142.639453,
+  "east": 145.639453,
+  "south": 39.652111,
+  "north": 41.699643
+ },
+ "meters_per_pixel_at_center": 123.7,
+ "image": "mid-015.webp",
+ "soft": "mid-015.soft.webp"
+}

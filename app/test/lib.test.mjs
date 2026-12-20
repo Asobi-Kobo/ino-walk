@@ -186,9 +186,9 @@ test('今いる所の図: 入っている図のうちいちばん細かい図、
   const index = read('../maps/index.json');
   const metas = Object.fromEntries(Object.entries(index).map(([lv, files]) => [lv, files.map(f => read(`../maps/${f}`))]));
   const best = ll => { const r = L.bestMap(metas, ll); return r.meta && `${r.level}:${r.meta.name || 'small'}`; };
-  // 本州の中図(mid-001〜003)も塗れたら一覧に入るので、千住の期待値もデータから決める
-  const senju = [139.80, 35.75], senjuMid = metas.mid.find(m => L.inBounds(m, senju));
-  assert.equal(best(senju), senjuMid ? `mid:${senjuMid.name}` : 'small:small', '千住: 塗った本州の中図、無ければ小図');
+  // 本州の大図(large-001〜013)も一覧に入ったので、千住はいちばん細かい大図
+  assert.equal(best([139.80, 35.75]), 'large:large-001', '千住: 本州の大図');
+  assert.equal(best([139.88, 36.55]), 'large:large-002', '宇都宮: 本州の大図');
   assert.equal(best([140.43, 41.68]), 'large:large-014', '木古内');
   assert.equal(best([140.60, 42.20]), 'large:large-015', '別の大図(森のあたり)');
   for (const lon of [137, 139.64, 141.5, 142.63, 142.65]) {
@@ -202,7 +202,7 @@ test('今いる所の図: 入っている図のうちいちばん細かい図、
   assert.equal(best(far), farLarge ? `large:${farLarge.name}` : 'mid:mid-005', '絵のある大図が無ければ中図(根室)');
   assert.equal(best([100, 10]), 'small:small', 'どれにも入らない');
   assert.equal(L.bestMap({}, [140, 41]).level, 'small', '図がまだ読めていない');
-  assert.ok(!L.inBounds(metas.large[0], [139.8, 35.75]));
+  assert.ok(!L.inBounds(metas.large.find(m => m.name === 'large-014'), [139.8, 35.75]));
   // 自分で大図を選んだとき: 入る図が無ければ、いちばん近い大図
   const center = m => [(m.bounds.west + m.bounds.east) / 2, (m.bounds.south + m.bounds.north) / 2];
   const pt = [146.5, 41.0]; // どの大図にも入らない海の上
@@ -210,8 +210,8 @@ test('今いる所の図: 入っている図のうちいちばん細かい図、
   const nearest = [...metas.large].sort((a, b) => L.haversineKm(center(a), pt) - L.haversineKm(center(b), pt))[0];
   assert.equal(L.mapIn(metas, 'large', pt).name, nearest.name, 'いちばん近い大図');
   assert.equal(L.mapIn(metas, 'large', [140.43, 41.68]).name, 'large-014');
-  // 一覧の図は、塗った絵があるものだけ
-  for (const f of [...index.mid, ...index.large]) assert.ok(['chapter1', 'chapter2'].some(ch => existsSync(new URL(`../../maps/${ch}/${f.split('-')[0]}/${f.replace('.json', '_painted.png')}`, import.meta.url))), f);
+  // 一覧の図は、下絵(陸地マスク)があるものだけ。仕上げは maps/edo_style.py がプログラムで描く(本州の大図・埋め枠は Gemini で塗っていない)
+  for (const f of [...index.mid, ...index.large]) assert.ok(['chapter1', 'chapter2'].some(ch => existsSync(new URL(`../../maps/${ch}/${f.split('-')[0]}/${f.replace('.json', '_landmask.png')}`, import.meta.url))), f);
 });
 
 test('大図を並べて1枚にする: 隣の図と境目がぴったり合う', () => {
@@ -247,12 +247,30 @@ test('大図を並べて1枚にする: 隣の図と境目がぴったり合う',
 test('大図を選んだとき、図の枠の間でも並べた地図の中なら現在地を出せる', () => {
   const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
   const large = read('../maps/index.json').large.map(f => read(`../maps/${f}`)), mo = L.mosaic(large);
-  // 第1章の本州(宇都宮・仙台の北)や第2章の仙台湾あたりは、大図の枠が無い(絵が未作成)が、並べた地図の外ではない
-  for (const ll of [[139.88, 36.55], [140.88, 38.31], [141.0, 38.29]]) {
+  // 道から離れた沖(三陸沖・常磐沖)は大図の枠が無いが、並べた地図の外ではない
+  for (const ll of [[143, 38], [144, 40]]) {
     assert.ok(!large.some(m => L.inBounds(m, ll)), `${ll} はどの大図の枠にも入らない`);
     assert.ok(L.inBounds(mo, ll), `${ll} は並べた地図の中`);
   }
   assert.ok(!L.inBounds(mo, [100, 10]), '遠い所は並べた地図の外');
+});
+
+test('道のどこでも、今いる所を真ん中にした大図の画面の四隅まで大図の絵がある', () => {
+  const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+  const large = read('../maps/index.json').large.map(f => read(`../maps/${f}`));
+  const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+  const lat = m => (2 * Math.atan(Math.exp(m)) - Math.PI / 2) * 180 / Math.PI;
+  const f = large[0], W = f.bounds.east - f.bounds.west, H = merc(f.bounds.north) - merc(f.bounds.south);
+  for (const ch of ['chapter1', 'chapter2']) {
+    const geo = read(`../../data/${ch}/route.geojson`);
+    const pts = geo.features.flatMap(x => x.geometry.type === 'LineString' ? x.geometry.coordinates : x.geometry.type === 'MultiLineString' ? x.geometry.coordinates.flat() : []);
+    for (const [lon, la] of pts.filter((_, i) => i % 7 === 0)) {
+      for (const dx of [-0.5, 0, 0.5]) for (const dy of [-0.5, 0, 0.5]) {
+        const ll = [lon + dx * W, lat(merc(la) + dy * H)];
+        assert.ok(large.some(m => L.inBounds(m, ll)), `${ch} ${lon},${la} の画面の ${dx},${dy} に大図が無い`);
+      }
+    }
+  }
 });
 
 test('名産・エピソードの下書き(batch01)をカードにする', () => {
