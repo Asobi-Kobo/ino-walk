@@ -1,0 +1,44 @@
+{
+  "name": "mid-018",
+  "title": "中図 mid-018(本州・埋め枠)",
+  "image": "mid-018.png",
+  "landmask": "mid-018_landmask.png",
+  "width": 2048,
+  "height": 1843,
+  "projection": "EPSG:3857 Web Mercator(緯線・経線はまっすぐ。経度は横に比例、緯度はメルカトル)",
+  "bounds": {
+    "west": 136.680469,
+    "east": 139.680469,
+    "south": 39.282268,
+    "north": 41.340947
+  },
+  "to_pixel": "x = (lon - west) / (east - west) * width;  y = (merc(north) - merc(lat)) / (merc(north) - merc(south)) * height;  merc(lat) = ln(tan(pi/4 + lat_rad/2))",
+  "to_lonlat": "lon = west + x / width * (east - west);  lat = degrees(2*atan(exp(m)) - pi/2),  m = merc(north) - y / height * (merc(north) - merc(south))",
+  "meters_per_pixel_at_center": 124.3,
+  "lines": {
+    "coast_px": 2.5,
+    "river_px": 1.3,
+    "contour_px": 0.7,
+    "contour_levels_m": [
+      200,
+      400,
+      600,
+      800,
+      1000,
+      1200,
+      1400,
+      1600,
+      1800,
+      2000
+    ],
+    "index_contour_every_m": 1000
+  },
+  "water": "海 = 標高タイルのデータなし。湖 = ベクトルタイルの水域のうち標高のある所(幅約300m未満の川の水域は除く)。海岸線の線は湖岸も描く",
+  "stays": [],
+  "overlap_px": 128,
+  "sources": {
+    "dem": "国土地理院 標高タイル dem_png z10",
+    "river": "国土地理院 ベクトルタイル experimental_bvmap river z9",
+    "water": "国土地理院 ベクトルタイル experimental_bvmap waterarea z9"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "large-010",
+  "title": "大図 large-010(本州)",
+  "image": "large-010.png",
+  "landmask": "large-010_landmask.png",
+  "width": 2048,
+  "height": 1674,
+  "projection": "EPSG:3857 Web Mercator(緯線・経線はまっすぐ。経度は横に比例、緯度はメルカトル)",
+  "bounds": {
+    "west": 140.85,
+    "east": 141.75,
+    "south": 39.651956,
+    "north": 40.215965
+  },
+  "to_pixel": "x = (lon - west) / (east - west) * width;  y = (merc(north) - merc(lat)) / (merc(north) - merc(south)) * height;  merc(lat) = ln(tan(pi/4 + lat_rad/2))",
+  "to_lonlat": "lon = west + x / width * (east - west);  lat = degrees(2*atan(exp(m)) - pi/2),  m = merc(north) - y / height * (merc(north) - merc(south))",
+  "meters_per_pixel_at_center": 37.5,
+  "lines": {
+    "coast_px": 3.0,
+    "river_px": 1.6,
+    "contour_px": 0.7,
+    "contour_levels_m": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000,
+      1100,
+      1200,
+      1300,
+      1400,
+      1500
+    ],
+    "index_contour_every_m": 500
+  },
+  "water": "海 = 標高タイルのデータなし。湖 = ベクトルタイルの水域のうち標高のある所(幅約300m未満の川の水域は除く)。海岸線の線は湖岸も描く",
+  "stays": [
+    "盛岡",
+    "沼宮内"
+  ],
+  "sources": {
+    "dem": "国土地理院 標高タイル dem_png z12",
+    "river": "国土地理院 ベクトルタイル experimental_bvmap river z11",
+    "water": "国土地理院 ベクトルタイル experimental_bvmap waterarea z11"
+  }
+}
