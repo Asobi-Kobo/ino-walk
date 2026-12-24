@@ -99,6 +99,17 @@ export function pickLabels(items, w = 24) {
   return kept;
 }
 
+// 地図の名前を押す: 指(地図の位置 left/top も)が slop px より動いていたら、地図を動かしたとみなす
+export const isTap = (down, up, slop = 10) =>
+  Math.hypot(up.x - down.x, up.y - down.y) <= slop && Math.hypot(up.left - down.left, up.top - down.top) <= slop;
+// rects: [{ hit, text }](どちらも left/top/width/height)。押した点を押せる範囲 hit に含む名前のうち、字 text にいちばん近いもの
+export function nearestName({ x, y }, rects) {
+  const gap = r => Math.hypot(Math.max(r.left - x, 0, x - r.left - r.width), Math.max(r.top - y, 0, y - r.top - r.height));
+  const mid = r => Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y);
+  return rects.filter(r => !gap(r.hit))
+    .sort((a, b) => gap(a.text) - gap(b.text) || mid(a.text) - mid(b.text))[0] || null;
+}
+
 // 名産・エピソードの下書き(data/chapter1/stories/batchNN.json)をカードの形にする。
 // item.index は candidates の何番目か(1から)。地名が合えば、その候補地の visit(何回目に通ったか)を付ける。中身(body)の無い話は出さない。
 // then / now は、札を押したときのシートの「忠敬の時代(江戸後期)」と「現在」の面

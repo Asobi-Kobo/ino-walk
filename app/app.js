@@ -274,7 +274,8 @@ async function renderMap(w) {
     ${route.boats.map(b => `<polyline points="${pts(L.lineBetween(route, b.fromAt, b.toAt))}" fill="none" stroke="#2f6f9a" stroke-width="${3 * u}" stroke-dasharray="${2 * u} ${5 * u}" stroke-linecap="round"/>`).join('')}
     ${tagged.map(({ x, y }) => { return `<circle cx="${x}" cy="${y}" r="${3.5 * u}" fill="#c8402a" stroke="#2b2118" stroke-width="${u}"/>`; }).join('')}
     ${inside ? `<g transform="translate(${fx} ${fy}) scale(${1.5 * u})"><g class="walker">${FIGURE}</g></g>` : ''}`;
-  inner.querySelectorAll('.tag, .here, .ship').forEach(e => e.remove());
+  inner.querySelectorAll('.tag, .here, .ship, .name').forEach(e => e.remove());
+  if (name === 'large') placeNames(m); // 名前の字は大図の絵にだけ描いてある
   for (const { p, x, y } of tagged) {
     const el = document.createElement('button');
     el.type = 'button';
@@ -315,6 +316,54 @@ async function renderMap(w) {
   // 今いる所を真ん中に
   box.scrollLeft = fx / u - box.clientWidth / 2;
   box.scrollTop = fy / u - box.clientHeight / 2;
+}
+
+// 地図の絵に描かれた名前(城・神社・山・川・町)を押せるようにする。字の位置は、描くたびに書き出される boxes から読む。
+// 字は小さいので、押せる範囲は広げる。赤い札(上に重なる)が先に拾う
+let names = []; // { name, kind, body, sources, boxes: [{tile, box}] }
+let down = null; // 指を置いた所と、そのときの地図の位置(動かしたかを見る)
+const at = e => ({ x: e.clientX, y: e.clientY, left: $('map').scrollLeft, top: $('map').scrollTop });
+function placeNames(mo) {
+  for (const n of names) {
+    const hit = n.boxes.map(b => ({ b, t: mo.tiles.find(t => t.meta.image.split('.')[0] === b.tile) })).find(x => x.t);
+    if (!hit) continue;
+    const { t } = hit, [x, y, w, h] = hit.b.box;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'name';
+    el.setAttribute('aria-label', `${n.name}(${n.kind})の忠敬の時代`);
+    const px = $('mapInner').clientWidth / mo.width; // 絵の 1px が画面で何 px か
+    el.style.left = `${(t.left + (x + w / 2) * t.width) / mo.width * 100}%`;
+    el.style.top = `${(t.top + (y + h / 2) * t.height) / mo.height * 100}%`;
+    el.style.setProperty('--tw', `${w * t.width * px}px`);
+    el.style.setProperty('--th', `${h * t.height * px}px`);
+    el.note = n;
+    el.onclick = e => {
+      if (e.detail === 0) return openNote(n); // キーボードや読み上げから
+      if (!down || !L.isTap(down, at(e))) return; // 地図を動かした
+      // 押せる範囲が重なる所は、指にいちばん近い字の名前
+      const rects = [...$('mapInner').querySelectorAll('.name')].map(b => {
+        const r = b.getBoundingClientRect(), s = b.style;
+        const tw = parseFloat(s.getPropertyValue('--tw')), th = parseFloat(s.getPropertyValue('--th'));
+        return { note: b.note, hit: r, text: { left: r.left + (r.width - tw) / 2, top: r.top + (r.height - th) / 2, width: tw, height: th } };
+      });
+      openNote(L.nearestName({ x: e.clientX, y: e.clientY }, rects)?.note || n);
+    };
+    $('mapInner').appendChild(el);
+  }
+}
+// 名前を押したとき: 赤い札と同じシートに「忠敬の時代」だけを出す
+function openNote(n) {
+  $('placeKind').textContent = n.kind;
+  $('placeName2').textContent = n.name;
+  document.querySelectorAll('#placeDlg [data-side]').forEach(b => {
+    b.hidden = b.dataset.side !== 'then';
+    b.setAttribute('aria-pressed', b.dataset.side === 'then');
+    b.onclick = null;
+  });
+  $('placeSide').replaceChildren(block('', n.body, n.sources.map(s => s.url)));
+  $('placeOthers').replaceChildren();
+  $('placeDlg').showModal();
 }
 
 // 図の四辺のなじませ(rects は上に重なる順。0 番がいちばん上)。下の図に覆われている辺は、重なりの幅ぶん下の図に溶かす。
@@ -406,7 +455,7 @@ function openPlace(p) {
     $('placeSide').replaceChildren(x ? block(x.title, x.body, x.sources)
       : block('', side === 'then' ? '忠敬が通ったころ(江戸後期)のこの土地の話は、準備中です。' : 'この土地の今の話は、準備中です。'));
   };
-  document.querySelectorAll('#placeDlg [data-side]').forEach(b => b.onclick = () => show(b.dataset.side));
+  document.querySelectorAll('#placeDlg [data-side]').forEach(b => { b.hidden = false; b.onclick = () => show(b.dataset.side); });
   show('then');
   $('placeOthers').replaceChildren(...sheet.others.map(x => block(`${x.kind}: ${x.title}`, x.body, x.sources)));
   $('placeDlg').showModal();
@@ -417,7 +466,15 @@ const FIGURE = `<image href="walker.png" x="-16" y="-38" width="32" height="42"/
 // ---- 操作 ----
 async function update(fn) { fn(state.settings); await store.save(state); render(); }
 
+// 名前の一覧(位置)と説明文。読めなくても地図は使える(名前が押せないだけ)
+async function loadNames() {
+  const get = u => fetch(u).then(r => r.json());
+  const [{ places }, boxes, { notes }] = await Promise.all(['../data/places_detail.json', '../data/places_detail_boxes.json', '../data/place_notes.json'].map(get));
+  names = places.filter(p => notes[p.name] && boxes[p.name]).map(p => ({ ...notes[p.name], name: p.name, kind: p.kind, boxes: boxes[p.name] }));
+}
+
 function bind() {
+  $('map').addEventListener('pointerdown', e => { down = at(e); }, true);
   $('importBtn').onclick = () => DEV ? importMissing(devFetcher, 'dev').catch(e => say(e.message)) : importFromGoogle(false);
   document.querySelectorAll('.tabs .chip').forEach(b => b.onclick = () => {
     mapName = b.dataset.map;
@@ -546,6 +603,7 @@ async function main() {
   if (!state) { state = fresh(); await store.save(state); }
   state.diary ||= {}; // 旅日記より前の記録
   bind();
+  await loadNames().catch(e => console.warn('地図の名前を読めませんでした', e));
   render(); // 最初に、いま歩いている章を読む
   if (!DEV) importFromGoogle(true);
   else say('開発用: 「歩数を取り込む」で仮の歩数を入れます');

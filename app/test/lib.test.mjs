@@ -481,3 +481,31 @@ test('旅日記: 巻物に出す日は、歩いた日と書いた日(古い順)'
     diary: { '2026-12-01': { text: '旅の支度' }, '2026-12-03': { text: '雨で歩かず' }, '2026-12-05': { text: '' }, '2026-12-09': { text: 'まだ来ない日' } } };
   assert.deepEqual(L.diaryDays(state, '2026-12-05'), ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04']);
 });
+
+test('地図の名前: 指や地図が動いていたら開かない', () => {
+  const down = { x: 100, y: 200, left: 50, top: 60 };
+  assert.ok(L.isTap(down, { x: 104, y: 203, left: 50, top: 60 }));
+  assert.ok(!L.isTap(down, { x: 100, y: 230, left: 50, top: 60 }), '指が動いた');
+  assert.ok(!L.isTap(down, { x: 100, y: 200, left: 90, top: 60 }), '地図が動いた');
+});
+
+test('地図の名前: 押せる範囲が重なる所は、指に近い字の名前', () => {
+  const r = (id, x) => ({ id, hit: { left: x - 22, top: 0, width: 44, height: 44 }, text: { left: x - 6, top: 7, width: 12, height: 30 } });
+  const rects = [r('a', 100), r('b', 113)];
+  assert.equal(L.nearestName({ x: 101, y: 20 }, rects).id, 'a');
+  assert.equal(L.nearestName({ x: 112, y: 20 }, rects).id, 'b');
+  assert.equal(L.nearestName({ x: 80, y: 20 }, rects).id, 'a');
+  assert.equal(L.nearestName({ x: 300, y: 20 }, rects), null);
+});
+
+test('地図の名前: 図にある名前すべてに、出典つきの文がある', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
+  const { places } = read('places_detail'), { notes } = read('place_notes');
+  for (const p of places) {
+    const n = notes[p.name];
+    assert.ok(n, `${p.name} の文が無い`);
+    assert.ok(n.body.length >= 90 && n.body.length <= 150, `${p.name}: ${n.body.length}字`);
+    assert.ok(n.sources.length && n.sources.every(s => /^https?:\/\//.test(s.url) && s.checked), `${p.name} の出典`);
+    if (n.missing) assert.match(n.body, /記録.*見つかっていません/, p.name);
+  }
+});
