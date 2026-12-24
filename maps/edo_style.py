@@ -10,6 +10,7 @@
 #
 # 使い方: python3 -X utf8 maps/edo_style.py <出力フォルダ> [図のid ...]
 #   出力は app/maps と同じ形。元の絵・app/maps は書きかえない。
+#   --detail=light|full: 大図に描き込みを足す(edo_detail.py。いまは仙台のあたりの見本だけ)
 import json
 import math
 import shutil
@@ -266,7 +267,7 @@ def big_peaks(peaks, icon_css, mx, scale=1.0):
     return out
 
 
-def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), big_scale=1.0, rtree=None):
+def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), big_scale=1.0, rtree=None, vary=None):
     # 山の記号を描く。後ろ(北)の山から先に描き、手前の山が重なる
     W, H = size
     x0, y0, mx, my = world(meta, W, H)
@@ -289,8 +290,13 @@ def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), b
             cands.append((py, px, k, seed, None))
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for py, px, k, seed, big_ in sorted(cands, key=lambda c: c[:4]):  # 上(北)から順に。下の山ほど手前
+        ratio = 0.52 + 0.25 * ((seed % 100) / 100)
+        if vary and not big_:  # 描き込み: 大きさ・高さ・形を変える
+            v = vary(x0 + px * mx, y0 - py * my, k, seed)
+            if v:
+                k, ratio, seed = v
         w = w_px * k
-        h = w * (big_[0] if big_ else (0.52 + 0.25 * ((seed % 100) / 100)))
+        h = w * (big_[0] if big_ else ratio)
         icon, (ax, ay) = mountain_icon(w, h, seed, fuji=bool(big_ and big_[1]), line_px=px_per_css * (1.4 if big_ else 0.8))
         paste_clip(layer, icon, px - ax, py - ay)
     return np.asarray(layer, np.float32) / 255
@@ -502,10 +508,10 @@ def draw_brush(meta, size, items, level, px_per_css, ss=2):
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     if not items:
         return np.asarray(layer, np.float32) / 255
-    fs = BRUSH_CSS[level]
     k = px_per_css * ss
-    font = ImageFont.truetype(str(FONT), max(8, round(fs * k)))
-    for name, X, Y, side in items:
+    for item in items:  # (名前, X, Y, 左右[, 字の大きさ, しるしを打つか, 字の色])
+        name, X, Y, side, fs, mark, color = item if len(item) > 4 else (*item, BRUSH_CSS[level], True, (28, 24, 20))
+        font = ImageFont.truetype(str(FONT), max(8, round(fs * k)))
         bw, bh = brush_box(name, fs)
         px, py = (X - x0) / mx, (y0 - Y) / my
         if not (-(bw + 8) * px_per_css < px < W + (bw + 8) * px_per_css and -bh * px_per_css < py < H + bh * px_per_css):
@@ -529,10 +535,12 @@ def draw_brush(meta, size, items, level, px_per_css, ss=2):
         ring = Image.new('L', (PW, PH), 0)
         ImageDraw.Draw(ring).ellipse([ox - r, oy - r, ox + r, oy + r], outline=255, width=max(1, round(0.7 * k)))
         mk, ring = np.asarray(mk, np.float32) / 255, np.asarray(ring, np.float32) / 255
+        if not mark:
+            mk, ring = mk * 0, ring * 0
         halo = np.maximum(halo * 0.72, mk)
         ink = np.clip(t + ring, 0, 1)
         paper = np.array([240, 230, 205], np.float32)
-        sumi = np.array([28, 24, 20], np.float32)
+        sumi = np.array(color, np.float32)
         a = ink + halo * (1 - ink)
         col = (sumi * ink[..., None] + paper * (halo * (1 - ink))[..., None]) / np.maximum(a, 1e-4)[..., None]
         im = Image.fromarray(np.clip(np.dstack([col, a * 255]), 0, 255).astype(np.uint8), 'RGBA')
@@ -579,7 +587,7 @@ def draw_towns(meta, size, towns_, level, px_per_css, ss=2):
 
 
 
-def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=(), rtree=None, towns_=(), brush_=()):
+def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=(), rtree=None, towns_=(), brush_=(), detail=None):
     W, H = meta['width'], meta['height']
     s = 2048 / W
     px_per_css = W / (SCREEN_W * ZOOM[level])
@@ -608,6 +616,9 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
     a = land[..., None]
     col = landc * a + seac * (1 - a)
 
+    if detail:  # 田と小さな川(国境・海岸線より下)
+        col = detail.ground(col, meta, land)
+
     # 国境: 墨の細い線
     if cfg.get('borders'):
         bd = lines(meta, (W, H), cfg['borders'], 1.0 * px_per_css)
@@ -627,9 +638,13 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
         col = col * (1 - rc) + RIV_CORE * rc
     # 山の記号
     if mcells:
-        icons = draw_mountains(meta, (W, H), mcells, px_per_css, icon_size(level), mpeaks, {'small': 1.0, 'mid': 1.1, 'large': 1.9}[level], rtree)
+        icons = draw_mountains(meta, (W, H), mcells, px_per_css, icon_size(level), mpeaks, {'small': 1.0, 'mid': 1.1, 'large': 1.9}[level], rtree,
+                               detail.vary if detail else None)
         ia = icons[..., 3:4]
         col = col * (1 - ia) + icons[..., :3] * ia
+    if detail:
+        col = detail.things(col, meta)
+        brush_ = list(brush_) + detail.labels
     plain = np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8)  # 札なし(ぼかした下敷き用)
     # 町の名前(筆で直接書く、札なし)
     if brush_:
@@ -648,6 +663,7 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
 def main():
     out = Path(sys.argv[1])
     only = set(a for a in sys.argv[2:] if not a.startswith('--'))
+    variant = next((a.split('=')[1] for a in sys.argv[2:] if a.startswith('--detail=')), None)
     out.mkdir(parents=True, exist_ok=True)
     cache = out / '.cells'
     cache.mkdir(exist_ok=True)
@@ -700,11 +716,16 @@ def main():
         towns_, tboxes = place_towns(level, mpc, rects, 4 if level == 'small' else 60)
         brush_ = place_brush(level, mpc, rects, tboxes)
         print(level, '札', len(towns_), '筆', len(brush_), flush=True)
+        detail = None
+        if variant and level == 'large' and todo:
+            from edo_detail import Plan
+            detail = Plan(variant, {n: info[n] for n in todo}, rivs, tboxes, brush_, mpc)
+            print('描き込み: 名前 %d、名前どうしの重なり %d、赤い札との重なり %d' % detail.check(), flush=True)
         for name in todo:  # 2回目: 描く
             painted, meta = info[name]
             mf = cache / f'{name}.m.npy'
             arr, plain = render(painted, meta, cfg_small if level == 'small' else cfg, level,
-                         mcells if mf.exists() else None, np.load(mf) if mf.exists() else None, mpeaks, rivs, rtree, towns_, brush_)
+                         mcells if mf.exists() else None, np.load(mf) if mf.exists() else None, mpeaks, rivs, rtree, towns_, brush_, detail)
             to_app(arr, meta, out, {'mid': 700, 'small': 1400}.get(level), plain)
             print('描いた', name, flush=True)
     (out / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf8')
