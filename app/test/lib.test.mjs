@@ -498,12 +498,15 @@ test('地図の名前: 押せる範囲が重なる所は、指に近い字の名
   assert.equal(L.nearestName({ x: 300, y: 20 }, rects), null);
 });
 
-test('地図の名前: 図にある名前すべてに、出典つきの文がある', () => {
+test('地図の名前: 仙台の文はどれも地図の名前に結べて、出典がある', () => {
   const read = f => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
   const { places } = read('places_detail'), { notes } = read('place_notes');
-  for (const p of places) {
-    const n = notes[p.name];
-    assert.ok(n, `${p.name} の文が無い`);
+  assert.equal(Object.keys(notes).length, 26);
+  for (const [name, n] of Object.entries(notes)) {
+    const same = places.filter(p => p.name === name);
+    assert.equal(same.length, 1, `${name}: 地図の名前が ${same.length} 件`);
+    const [p] = same;
+    assert.ok(p.lon > 140.5 && p.lon < 141.45 && p.lat > 37.95 && p.lat < 38.6, `${name} が仙台の外`);
     assert.ok(n.body.length >= 90 && n.body.length <= 150, `${p.name}: ${n.body.length}字`);
     assert.ok(n.sources.length && n.sources.every(s => /^https?:\/\//.test(s.url) && s.checked), `${p.name} の出典`);
     if (n.missing) assert.match(n.body, /記録.*見つかっていません/, p.name);

@@ -10,7 +10,7 @@
 #
 # 使い方: python3 -X utf8 maps/edo_style.py <出力フォルダ> [図のid ...]
 #   出力は app/maps と同じ形。元の絵・app/maps は書きかえない。
-#   --detail: 大図に描き込みを足す(edo_detail.py。いまは仙台のあたりの見本だけ)
+#   --detail: 大図に描き込みを足す(edo_detail.py・edo_names.py。全部の大図を一度に指定して描く)
 import json
 import math
 import shutil
@@ -557,15 +557,21 @@ def draw_towns(meta, size, towns_, level, px_per_css, ss=2):
     fs = TOWN_CSS[level]
     font = ImageFont.truetype(str(FONT), max(8, round(fs * px_per_css * ss)))
     k = px_per_css * ss
-    for name, X, Y, side in towns_:
+    for name, X, Y, side, *at in towns_:  # at: 描き込みで決めた (字の枠(世界の座標), 字の大きさ)
+        if at:
+            box, fs = at
+            font = ImageFont.truetype(str(FONT), max(8, round(fs * k)))
         bw, bh = town_box(name, fs)
         px, py = (X - x0) / mx, (y0 - Y) / my
-        if not (-(bw + 10) * px_per_css < px < W + (bw + 10) * px_per_css and -bh * px_per_css < py < H + bh * px_per_css):
+        reach = bw + bh + 10  # 札はしるしの上下左右のどこにもなる
+        if not (-reach * px_per_css < px < W + reach * px_per_css and -reach * px_per_css < py < H + reach * px_per_css):
             continue
         # しるし(墨の輪に朱の点)と札を、ss 倍の小さな画像に描いて重ねる
         r = 2.4 * k
         lw = max(1, round(0.8 * k))
         PW, PH = int(2 * ((bw + 5) * k + r)) + 8, int(2 * (0.7 * bh * k + r)) + 8  # しるしを真ん中に、札が入る大きさ
+        if at:
+            PW = PH = int(2 * (reach * k + r)) + 8
         im = Image.new('RGBA', (PW, PH), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         ox, oy = PW / 2, PH / 2  # しるしの位置(パッチの中心)
@@ -573,6 +579,8 @@ def draw_towns(meta, size, towns_, level, px_per_css, ss=2):
         d.ellipse([ox - 0.45 * r, oy - 0.45 * r, ox + 0.45 * r, oy + 0.45 * r], fill=SHU + (255,))
         l = ox + side * 4 * k - (bw * k if side < 0 else 0)
         t = oy - 0.7 * bh * k
+        if at:
+            l, t = ox + (box[0] - X) / mx / px_per_css * k, oy - (box[3] - Y) / my / px_per_css * k
         d.rectangle([l, t, l + bw * k, t + bh * k], fill=(248, 242, 226, 238), outline=(46, 38, 30, 230), width=max(1, round(0.7 * k)))
         pad = 0.3 * fs * k
         cy = t + pad
@@ -644,7 +652,7 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
         col = col * (1 - ia) + icons[..., :3] * ia
     if detail:
         col = detail.things(col, meta)
-        brush_, towns_ = detail.brush + detail.labels, detail.towns
+        brush_, towns_ = detail.brush, detail.towns
     plain = np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8)  # 札なし(ぼかした下敷き用)
     # 町の名前(筆で直接書く、札なし)
     if brush_:
@@ -719,9 +727,12 @@ def main():
         detail = None
         if detailed and level == 'large' and todo:
             from edo_detail import Plan
-            detail = Plan({n: info[n] for n in todo}, rivs, brush_, towns_, mpc)
-            print('描き込み: 名前 %d、名前どうしの重なり %d、赤い札との重なり %d' % detail.check(), flush=True)
-            detail.export([json.loads((p.parent / f'{n}.json').read_text(encoding='utf8')) for n, (p, _) in info.items()])
+            detail = Plan(rivs, mpc)
+            r = detail.names.check()
+            print('描き込み: 名前 %d、すき間の超過 %d、海岸線 %d、赤い札 %d、名前どうし %d、海に置いた %d、すき間の最大 %.1fpx'
+                  % (r['names'], len(r['far']), len(r['coast']), len(r['tag']), len(r['pair']), len(r['sea']), r['max_gap']), flush=True)
+            assert not (r['far'] or r['coast'] or r['tag'] or r['pair']), r
+            detail.names.export()
         for name in todo:  # 2回目: 描く
             painted, meta = info[name]
             mf = cache / f'{name}.m.npy'
