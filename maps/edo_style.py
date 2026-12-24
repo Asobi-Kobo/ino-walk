@@ -10,7 +10,7 @@
 #
 # 使い方: python3 -X utf8 maps/edo_style.py <出力フォルダ> [図のid ...]
 #   出力は app/maps と同じ形。元の絵・app/maps は書きかえない。
-#   --detail=light|full: 大図に描き込みを足す(edo_detail.py。いまは仙台のあたりの見本だけ)
+#   --detail: 大図に描き込みを足す(edo_detail.py。いまは仙台のあたりの見本だけ)
 import json
 import math
 import shutil
@@ -644,7 +644,7 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
         col = col * (1 - ia) + icons[..., :3] * ia
     if detail:
         col = detail.things(col, meta)
-        brush_ = list(brush_) + detail.labels
+        brush_, towns_ = detail.brush + detail.labels, detail.towns
     plain = np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8)  # 札なし(ぼかした下敷き用)
     # 町の名前(筆で直接書く、札なし)
     if brush_:
@@ -663,7 +663,7 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
 def main():
     out = Path(sys.argv[1])
     only = set(a for a in sys.argv[2:] if not a.startswith('--'))
-    variant = next((a.split('=')[1] for a in sys.argv[2:] if a.startswith('--detail=')), None)
+    detailed = '--detail' in sys.argv[2:]
     out.mkdir(parents=True, exist_ok=True)
     cache = out / '.cells'
     cache.mkdir(exist_ok=True)
@@ -717,10 +717,11 @@ def main():
         brush_ = place_brush(level, mpc, rects, tboxes)
         print(level, '札', len(towns_), '筆', len(brush_), flush=True)
         detail = None
-        if variant and level == 'large' and todo:
+        if detailed and level == 'large' and todo:
             from edo_detail import Plan
-            detail = Plan(variant, {n: info[n] for n in todo}, rivs, tboxes, brush_, mpc)
+            detail = Plan({n: info[n] for n in todo}, rivs, brush_, towns_, mpc)
             print('描き込み: 名前 %d、名前どうしの重なり %d、赤い札との重なり %d' % detail.check(), flush=True)
+            detail.export([json.loads((p.parent / f'{n}.json').read_text(encoding='utf8')) for n, (p, _) in info.items()])
         for name in todo:  # 2回目: 描く
             painted, meta = info[name]
             mf = cache / f'{name}.m.npy'

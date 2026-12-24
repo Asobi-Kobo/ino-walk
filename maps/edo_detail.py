@@ -1,8 +1,9 @@
-# 大図の描き込みの見本(仙台のあたりだけ)。edo_style.py から --detail=light|full で呼ぶ。
+# 大図の描き込みの見本(仙台のあたりだけ)。edo_style.py から --detail で呼ぶ。
 #
 #  - 飾り: 宿場の家並み、街道の松並木、舟と波、山の大きさと形の変化
-#  - 資料で確かめたもの: 城・神社・山・町・川の名前、田の広がり(出典は docs/detail-sources.md)
+#  - 資料で確かめたもの: 城・神社・山・町・川の名前(data/places_detail.json)、田の広がり(出典は docs/detail-sources.md)
 #  場所はすべて世界の座標(メルカトルの m)で1回だけ決めて、各図に描く。図の境目で位置がずれない。
+#  名前の字が図のどこを占めるかは data/places_detail_boxes.json に書き出す。
 import io
 import json
 import math
@@ -11,7 +12,7 @@ import urllib.request
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import distance_transform_edt, maximum_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filter
 from scipy.spatial import cKDTree
 
 import edo_style as E
@@ -19,35 +20,18 @@ from recolor import MAPS, blur
 
 BBOX = (140.50, 37.95, 141.45, 38.60)  # 描き込む範囲(西, 南, 東, 北)。全国に広げるときはここを外す
 
-# (名前, 経度, 緯度)
-CASTLES = [('仙台城', 140.85616, 38.25248), ('白石城', 140.6171, 38.0026)]
-SHRINES = [('鹽竈社', 141.0133, 38.3186), ('竹駒社', 140.86233, 38.10500)]  # 「神社」ではなく当時ふうの「社」
-TOWNS = [('亘理', 140.86792, 38.04426), ('村田', 140.72070, 38.11875), ('増田', 140.88779, 38.16594),
-         ('富谷', 140.89000, 38.40000), ('利府', 140.97168, 38.32655), ('高城', 141.06035, 38.38828),
-         ('小野', 141.16219, 38.40425)]
-# (名前, 経度, 緯度, 絵の幅(CSS px), こぶの並び[(ずれ x, ずれ y, 大きさ)])
-PEAKS = [('船形山', 140.61997, 38.45548, 42, [(0, 0, 1)]),
-         ('泉ヶ岳', 140.70881, 38.41219, 34, [(0, 0, 1)]),
-         ('七ツ森', 140.83000, 38.41000, 12, [(-9, 2, .9), (0, -3, 1.15), (8, 3, .85), (1, 5, .75)]),
-         ('太白山', 140.80222, 38.23500, 15, [(0, 0, 1)])]
-# 川の名前を書く所の目安(いちばん近い川の水に寄せる。近くに水が無ければ書かない)
-RIVER_LABELS = [('阿武隈川', 140.84, 38.04), ('白石川', 140.74, 38.05), ('名取川', 140.78, 38.20),
-                ('広瀬川', 140.80, 38.27), ('七北田川', 140.91, 38.32), ('吉田川', 141.00, 38.45),
-                ('鳴瀬川', 141.13, 38.44)]
-# 宿場の家並みを描く所(奥州街道の宿場と、浜の町)
-HOUSES = [(140.622787, 38.001869), (140.730865, 38.049351), (140.786255, 38.075478), (140.796066, 38.092003),
-          (140.870193, 38.104275), (140.88779, 38.16594), (140.887634, 38.234409), (140.873123, 38.256832),
+DATA = MAPS.parent / 'data'
+PLACES = json.loads((DATA / 'places_detail.json').read_text(encoding='utf8'))['places']
+BOXES = DATA / 'places_detail_boxes.json'
+
+# 宿場の家並みを描く所(奥州街道の宿場と、浜の町)。近すぎる所は先に書いたほうだけに描く
+HOUSES = [(140.873123, 38.256832), (140.622787, 38.001869), (140.730865, 38.049351), (140.786255, 38.075478),
+          (140.796066, 38.092003), (140.870193, 38.104275), (140.88779, 38.16594), (140.887634, 38.234409),
           (140.88327, 38.340435), (140.89, 38.40), (140.888458, 38.44323), (141.02197, 38.31436),
           (141.053864, 38.366158)]
 
-P = {  # ひかえめ / しっかり
-    'light': dict(paddy=.30, tick=.35, pine_step=15, pine_both=False, houses=3, boats=4, wave=(34, .35),
-                  vary=.45, rivers={'阿武隈川', '名取川', '鳴瀬川'}, towns={'亘理', '利府', '富谷', '村田'},
-                  peaks={'船形山', '泉ヶ岳', '七ツ森'}),
-    'full': dict(paddy=.55, tick=.60, pine_step=8, pine_both=True, houses=7, boats=11, wave=(22, .55),
-                 vary=.75, rivers={n for n, *_ in RIVER_LABELS}, towns={n for n, *_ in TOWNS},
-                 peaks={n for n, *_ in PEAKS}),
-}
+# 描き込みの濃さ(オーナーが「しっかり」に決めた)
+PADDY, TICK, PINE_STEP, BOATS, WAVE_STEP, WAVE_ALPHA, VARY = .55, .60, 8, 11, 22, .55, .75
 
 PAPER = (240, 230, 205)
 SUMI = (38, 32, 26)
@@ -62,7 +46,7 @@ def inside(X, Y):
 
 
 # ---- 明治期の低湿地(地理院タイル): 田と川 ----
-def swale():
+def swale(mpc):
     cache = MAPS / 'cache' / 'swale'
     cache.mkdir(parents=True, exist_ok=True)
     xy = lambda X, Y: (int((X + HALF) / (2 * HALF) * 2 ** Z), int((HALF - Y) / (2 * HALF) * 2 ** Z))
@@ -84,15 +68,18 @@ def swale():
                 have[y - y0, x - x0] = True
                 im.paste(Image.open(io.BytesIO(f.read_bytes())).convert('RGBA'), ((x - x0) * 256, (y - y0) * 256))
     a = np.asarray(im, np.int16)
-    is_ = lambda c: Image.fromarray(((np.abs(a[..., :3] - c).max(-1) < 8) & (a[..., 3] > 200)).astype(np.uint8) * 255)
+    is_ = lambda c: (np.abs(a[..., :3] - c).max(-1) < 8) & (a[..., 3] > 200)
     ppm = 256 * 2 ** Z / (2 * HALF)  # 1m あたりのタイル画素
     origin = (x0 * 256, y0 * 256)
     # 資料の範囲の端で田が四角く切れないように、タイルの無い所へ向けて薄くする(1枚の約半分の幅)
     edge = distance_transform_edt(np.pad(np.kron(have, np.ones((16, 16))), 1))[1:-1, 1:-1]
     fade = Image.fromarray((np.clip(edge / 9, 0, 1) * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR)
-    paddy = is_((251, 247, 176))
-    paddy = Image.fromarray((np.asarray(paddy, np.uint16) * np.asarray(fade, np.uint16) // 255).astype(np.uint8))
-    return {'paddy': paddy, 'water': is_((147, 200, 254)), 'ppm': ppm, 'origin': origin}
+    # 調査の切れ目はタイルの中にもある(タイルの透明は「調査していない」と区別できない)。
+    # 田の広がりそのものをぼかして、なだらかなふちにする。まわりに田の少ない所(資料の無い側)には描かない
+    soft = gaussian_filter(is_((251, 247, 176)).astype(np.float32), 3 * mpc * ppm)
+    paddy = E.smoothstep(0.2, 0.75, soft) * (np.asarray(fade, np.float32) / 255)
+    img = lambda m: Image.fromarray((m * 255).astype(np.uint8))
+    return {'paddy': img(paddy), 'water': img(is_((147, 200, 254))), 'ppm': ppm, 'origin': origin}
 
 
 def sample(sw, key, meta):
@@ -185,17 +172,45 @@ def dot(k):
     return sprite(4, 4, paint, k=k)
 
 
+# ---- 赤い札と、名前の字が占める範囲(世界の座標: 左, 下, 右, 上) ----
+def red_tags(mpc):
+    # app.js が札を出すのは、道の地点のうち通過点でない所(第1次・第2次の両方)。
+    # 大きさは style.css の .tag(縦書き 15px、足元の 7px 上)。幅 360 の画面では地図に対して札が大きくなるので、その分を見込む
+    s = mpc * 390 / 360
+    out = []
+    for f in DATA.glob('chapter*/route.geojson'):
+        for ft in json.loads(f.read_text(encoding='utf8'))['features']:
+            p = ft['properties']
+            if ft['geometry']['type'] == 'Point' and p.get('kind') != '通過点':
+                X, Y = E.merc(*ft['geometry']['coordinates'])
+                top = 7 + len(p['name']) * 15.75 + 14
+                out.append((X - 14 * s, Y + 6 * s, X + 14 * s, Y + top * s))
+                out.append((X - 5 * s, Y - 5 * s, X + 5 * s, Y + 5 * s))  # 地点の丸
+    return out
+
+
+def brush_rect(name, X, Y, side, fs, mpc):
+    bw, bh = E.brush_box(name, fs)
+    l = X + side * 2.5 * mpc - (bw * mpc if side < 0 else 0)
+    return (l, Y - .35 * bh * mpc, l + bw * mpc, Y + .65 * bh * mpc)
+
+
+def town_rect(name, X, Y, side, mpc):
+    bw, bh = E.town_box(name, E.TOWN_CSS['large'])
+    l = X + side * 4 * mpc - (bw * mpc if side < 0 else 0)
+    return (l, Y - .3 * bh * mpc, l + bw * mpc, Y + .7 * bh * mpc)
+
+
 # ---- 置き場所を決める ----
 def overlap(a, boxes):
     return any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3] for b in boxes)
 
 
 class Plan:
-    def __init__(self, variant, metas, rivs, reserved_towns, reserved_brush, mpc):
-        self.v = v = P[variant]
+    def __init__(self, metas, rivs, brush, towns, mpc):
         self.mpc = mpc  # CSS 1px あたりの m
         self.k = next(iter(metas.values()))[1]['width'] / (E.SCREEN_W * E.ZOOM['large'])  # CSS 1px あたりの図の画素
-        self.sw = swale()
+        self.sw = swale(mpc)
         self.masks = []
         for painted, meta in metas.values():
             W, H = meta['width'], meta['height']
@@ -203,8 +218,9 @@ class Plan:
             self.masks.append((E.world(meta, W, H), m, distance_transform_edt(m), distance_transform_edt(~m)))
         self.sprites = []  # (Y, X, 絵, 足元の位置(絵の中の割合))
         self.labels = []   # edo_style.draw_brush に渡す
+        self.placed = {}   # 名前 → 字が占める範囲
         self.boxes = []    # 置いた物の範囲(世界の座標)
-        route = json.loads((MAPS.parent / 'data' / 'chapter1' / 'route.geojson').read_text(encoding='utf8'))
+        route = json.loads((DATA / 'chapter1' / 'route.geojson').read_text(encoding='utf8'))
         lines = [f['geometry'] for f in route['features'] if f['geometry']['type'] == 'LineString']
         pts = []
         for g in lines:
@@ -214,43 +230,62 @@ class Plan:
             pts.append(np.stack([np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1])], 1))
         self.road = pts
         allroute = np.concatenate(pts)
-        for f in (MAPS.parent / 'data').glob('chapter*/route.geojson'):
+        for f in DATA.glob('chapter*/route.geojson'):
             for ft in json.loads(f.read_text(encoding='utf8'))['features']:
                 if ft['geometry']['type'] == 'LineString':
                     allroute = np.concatenate([allroute, [E.merc(*c) for c in ft['geometry']['coordinates']]])
         self.route = cKDTree(allroute)
         self.rivers = cKDTree(np.concatenate([Q for _, Q, _ in rivs]))
-        # 赤い札の範囲(app.js の札: 縦書き 15px、足元の 7px 上)。どちらの章の札もよける
-        tags = []
-        for f in (MAPS.parent / 'data').glob('chapter*/candidates.json'):
-            for c in json.loads(f.read_text(encoding='utf8')):
-                X, Y = E.merc(c['lon'], c['lat'])
-                if c['kind'] != '通過点' and inside(X, Y):
-                    h = len(c['name']) * 16 + 12
-                    tags.append((X - 13 * mpc, Y + 5 * mpc, X + 13 * mpc, Y + (h + 9) * mpc))
-                    tags.append((X - 6 * mpc, Y - 6 * mpc, X + 6 * mpc, Y + 6 * mpc))
-        self.tags = tags
+        self.tags = red_tags(mpc)
         # 旅人が地点にいるときに右に出る地名(app.js の .here: 右へ 22px、足元の 46px 上から縦書き)。名前だけがよける
         self.here = []
-        for f in (MAPS.parent / 'data').glob('chapter*/candidates.json'):
+        for f in DATA.glob('chapter*/candidates.json'):
             for c in json.loads(f.read_text(encoding='utf8')):
                 X, Y = E.merc(c['lon'], c['lat'])
                 if inside(X, Y):
                     self.here.append((X + 14 * mpc, Y + (46 - len(c['name']) * 15 - 6) * mpc, X + 30 * mpc, Y + 46 * mpc))
-        self.boxes += tags + list(reserved_towns)
-        for name, X, Y, side in reserved_brush:
-            bw, bh = E.brush_box(name, E.BRUSH_CSS['large'])
-            l = X + side * 2.5 * mpc - (bw * mpc if side < 0 else 0)
-            self.boxes.append((l, Y - .35 * bh * mpc, l + bw * mpc, Y + .65 * bh * mpc))
-            self.boxes.append((X - 2.5 * mpc, Y - 2.5 * mpc, X + 2.5 * mpc, Y + 2.5 * mpc))
+        self.boxes += self.tags
+        later = self._base_names(brush, towns)
         self._castles_shrines()
-        self._peaks(v)
-        self._town_labels(v)
-        self._river_labels(v)
-        self._houses(v)
-        self._pines(v)
-        self._boats(v)
-        self._waves(v)
+        for name, X, Y, fs in later:  # 札に隠れる元の町の名前は、空いた所へ置き直す
+            self.label(name, X, Y, fs, mark=True, route_gap=2)
+        self._peaks()
+        self._town_labels()
+        self._river_labels()
+        self._houses()
+        self._pines()
+        self._boats()
+        self._waves()
+        hidden = [p['name'] for p in PLACES if p['name'] not in self.placed and p['kind'] != '川']
+        print('  名前が置けない(空きが無いので書かない、川を除く):', '、'.join(hidden))
+
+    def _base_names(self, brush, towns):
+        # 元の地図にある町の名前(札 towns と筆字 brush)。範囲の中で赤い札に重なるものだけ動かす。
+        # places_detail.json にある名前は、位置をそちらから取る
+        data = {p['name']: E.merc(p['lon'], p['lat']) for p in PLACES}
+        m = self.mpc
+        self.towns, self.brush, later = [], [], []
+        for name, X, Y, side in towns:
+            X, Y = data.get(name, (X, Y))
+            if inside(X, Y) and overlap(town_rect(name, X, Y, side, m), self.tags):
+                side = next((s for s in (1, -1) if not overlap(town_rect(name, X, Y, s, m), self.tags)), 0)
+                if not side:
+                    later.append((name, X, Y, E.BRUSH_CSS['large']))
+                    continue
+            self.towns.append((name, X, Y, side))
+            self.placed[name] = town_rect(name, X, Y, side, m)
+            self.boxes.append(self.placed[name])
+            self.boxes.append((X - 3 * m, Y - 3 * m, X + 3 * m, Y + 3 * m))
+        for name, X, Y, side in brush:
+            X, Y = data.get(name, (X, Y))
+            box = brush_rect(name, X, Y, side, E.BRUSH_CSS['large'], m)
+            if inside(X, Y) and overlap(box, self.tags):
+                later.append((name, X, Y, E.BRUSH_CSS['large']))
+                continue
+            self.brush.append((name, X, Y, side))
+            self.placed[name] = box
+            self.boxes += [box, (X - 2.5 * m, Y - 2.5 * m, X + 2.5 * m, Y + 2.5 * m)]
+        return later
 
     def land(self, X, Y):
         # (陸か, 海岸までの CSS px)。どの図にも入らない所は None
@@ -271,13 +306,15 @@ class Plan:
             self.boxes.append(box)
         return True
 
-    def label(self, name, X, Y, fs, mark=False, color=SUMI, gap=2.5, route_gap=4):
+    def label(self, name, X, Y, fs, mark=False, color=SUMI, gap=2.5, route_gap=4, reach=30):
         m = self.mpc
         bw, bh = E.brush_box(name, fs)
         # 近い所から順に、左右・上下にずらして空いた所を探す
-        # ずらすのは 15px まで(それより離れると、どこの名前か分からない)
-        spots = sorted(((g, side, dy) for g in (0, 4, 8) for side in (1, -1) for dy in (0, -6, 6, -12, 12, -15, 15)
-                        if g + abs(dy) <= 15), key=lambda s: s[0] + abs(s[2]))
+        # ずらすのは reach(CSS px)まで(それより離れると、どこの名前か分からない)。
+        # しるし・城・社・山の絵がある名前は 30px、しるしの無い川は 15px
+        steps = range(0, reach + 1, 3)
+        spots = sorted(((g, side, dy) for g in steps for side in (1, -1) for d in steps for dy in ((d, -d) if d else (0,))
+                        if g + d <= reach), key=lambda s: s[0] + abs(s[2]))
         # 旅人の地名はそこにいる間だけ出るので、禁止はせず、重なる面積がいちばん小さい所を選ぶ
         area = lambda a, b: max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
         best = None
@@ -292,88 +329,93 @@ class Plan:
             if best is None or cover < best[0]:
                 best = (cover, X + side * (g - 2.5) * m, yy, side, box)
         if best is None or best[0] > .25 * area(best[4], best[4]):
-            print('  名前が置けない(空きが無いので書かない):', name)
             return False
         _, lx, ly, side, box = best
         self.labels.append((name, lx, ly, side, fs, False, color))
+        self.placed[name] = box
         self.boxes.append(box)
         if mark:  # 町のしるしは、字をずらしても本当の場所に打つ
             self.put(X, Y, dot(self.k), (.5, .5), free=True)
         return True
 
+    def _of(self, kind):
+        return [(p, *E.merc(p['lon'], p['lat'])) for p in PLACES if p['kind'] == kind]
+
     def _castles_shrines(self):
         # 名前の字は町や川より先に場所を取る
-        for name, lon, lat in CASTLES:
-            X, Y = E.merc(lon, lat)
+        for p, X, Y in self._of('城'):
             self.put(X, Y, castle(self.k), (.5, .7), free=True)
-            self.label(name, X, Y, 10.5, gap=9)
-        for name, lon, lat in SHRINES:
-            X, Y = E.merc(lon, lat)
+            self.label(p['name'], X, Y, 10.5, gap=9)
+        for p, X, Y in self._of('神社'):
             self.put(X, Y, shrine(self.k), (.5, .7), free=True)
-            self.label(name, X, Y, 9.5, gap=7.5)
+            self.label(p['name'], X, Y, 9.5, gap=7.5)
 
-    def _peaks(self, v):
+    def _peaks(self):
         m = self.mpc
-        for name, lon, lat, w, humps in PEAKS:
-            if name not in v['peaks']:
-                continue
-            X, Y = E.merc(lon, lat)
+        for p, X, Y in self._of('山'):
+            name, w, humps = p['name'], p['width'], p['humps']  # 絵の幅(CSS px)と、こぶの並び[ずれ x, ずれ y, 大きさ]
             for n, (dx, dy, s) in enumerate(humps):
                 wp = w * s * self.k
                 icon, (ax, ay) = E.mountain_icon(wp, wp * (.85 if name == '太白山' else .62), 1000 + n + len(name), line_px=self.k * 1.1)
                 self.put(X + dx * m, Y - (w * .2 + dy) * m, icon, (ax / icon.width, ay / icon.height), free=True)
             self.label(name, X, Y, 10.5, gap=w * (1.0 if len(humps) > 1 else .5))
 
-    def _town_labels(self, v):
-        for name, lon, lat in TOWNS:
-            if name in v['towns']:
-                self.label(name, *E.merc(lon, lat), 10.5, mark=True, route_gap=2)
+    def _town_labels(self):
+        for p, X, Y in self._of('町'):
+            if p['name'] not in self.placed:  # 元の地図に名前がある町は、もう置いてある
+                self.label(p['name'], X, Y, 10.5, mark=True, route_gap=2)
 
-    def _river_labels(self, v):
-        x0, y0 = E.merc(BBOX[0], BBOX[3])
+    def _river_labels(self):
         ys, xs = np.nonzero(np.asarray(self.sw['water']))
         ox, oy = self.sw['origin']
         water = np.stack([(xs + ox) / self.sw['ppm'] - HALF, HALF - (ys + oy) / self.sw['ppm']], 1)
         pts = np.concatenate([water, self.rivers.data])
         tree = cKDTree(pts)
-        for name, lon, lat in RIVER_LABELS:
-            if name not in v['rivers']:
-                continue
-            X, Y = E.merc(lon, lat)
+        for p, X, Y in self._of('川'):
+            # 緯度経度は名前を書く所の目安。いちばん近い川の水に寄せ、札で空きが無ければ 4km 以内の別の水辺を試す
             d, i = tree.query((X, Y))
             if d > 3000:
-                print('  川の水が近くに無いので書かない:', name)
+                print('  川の水が近くに無いので書かない:', p['name'])
                 continue
-            self.label(name, *pts[i], 9.5, color=(30, 70, 92), gap=3, route_gap=3)
+            near = sorted(tree.query_ball_point(pts[i], 4000), key=lambda j: math.dist(pts[j], pts[i]))
+            if not any(self.label(p['name'], *pts[j], 9.5, color=(30, 70, 92), gap=3, route_gap=3, reach=15)
+                       for j in near[::max(1, len(near) // 40)]):
+                print('  名前が置けない(空きが無いので書かない):', p['name'])
 
-    def _houses(self, v):
+    def _houses(self):
+        # 宿場の周りに、ひとかたまりだけ。道からいちばん離れる向きの片側に寄せる
         m = self.mpc
+        used = []
         for n, (lon, lat) in enumerate(HOUSES):
             X, Y = E.merc(lon, lat)
+            if any(math.hypot(X - a, Y - b) < 24 * m for a, b in used):
+                continue
+            around = [(X + 11 * m * math.cos(t * math.pi / 4), Y + 11 * m * math.sin(t * math.pi / 4)) for t in range(8)]
+            around = [c for c in around if (ld := self.land(*c)) and ld[0] and ld[1] > 3]
+            if not around:
+                continue
+            cx, cy = max(around, key=lambda c: self.route.query(c)[0])
             done = 0
-            for t in range(60):  # 町のまわりに、近い所から詰めて置く
-                if done >= v['houses']:
-                    break
-                r = 8 + 13 * t / 60
-                a = E.hash01(n, t, 7) * 2 * math.pi
-                x, y = X + r * m * math.cos(a), Y + r * .7 * m * math.sin(a)
+            for t, (dx, dy) in enumerate(((0, 0), (6.5, 0), (-6.5, 0), (3, 5.5), (-3, -5.5))):
+                x, y = cx + dx * m, cy + dy * m
                 ld = self.land(x, y)
-                if ld and ld[0] and ld[1] > 3 and self.route.query((x, y))[0] > 3.5 * m:
+                if ld and ld[0] and ld[1] > 3 and self.route.query((x, y))[0] > 5 * m:
                     done += self.put(x, y, house(self.k, n * 100 + t), under_tag=True)
+            if done:
+                used.append((X, Y))
 
-    def _pines(self, v):
-        m, step = self.mpc, v['pine_step']
+    def _pines(self):
+        m = self.mpc
         used = []
         for li, q in enumerate(self.road):
             tangent = np.gradient(q, axis=0)
             tangent /= np.linalg.norm(tangent, axis=1)[:, None] + 1e-9
-            for i in range(0, len(q), step):
+            for i in range(0, len(q), PINE_STEP):
                 X, Y = q[i]
                 if not inside(X, Y):
                     continue
                 n = np.array([-tangent[i, 1], tangent[i, 0]])
-                sides = (1, -1) if v['pine_both'] else ((1,) if (i // step) % 2 else (-1,))
-                for s in sides:
+                for s in (1, -1):
                     x, y = q[i] + n * s * 5.2 * m
                     ld = self.land(x, y)
                     if not (ld and ld[0] and ld[1] > 2) or self.route.query((x, y))[0] < 4.4 * m:
@@ -392,7 +434,7 @@ class Plan:
             for i in range(math.floor(x0 / s), math.ceil(x1 / s)):
                 yield i, j, (i + E.hash01(i, j, k0)) * s, (j + E.hash01(i, j, k0 + 1)) * s
 
-    def _boats(self, v):
+    def _boats(self):
         cands = []
         for i, j, X, Y in self._grid(17, 40):
             ld = self.land(X, Y)
@@ -400,16 +442,15 @@ class Plan:
                 cands.append((E.hash01(i, j, 42), X, Y, i * 1000 + j))
         done, placed = 0, []
         for _, X, Y, seed in sorted(cands):
-            if done >= v['boats']:
+            if done >= BOATS:
                 break
             if all(math.hypot(X - a, Y - b) > 30 * self.mpc for a, b in placed) and self.put(X, Y, boat(self.k, seed), (.5, .75)):
                 placed.append((X, Y))
                 done += 1
 
-    def _waves(self, v):
-        step, alpha = v['wave']
-        img = wave(self.k, alpha)
-        for i, j, X, Y in self._grid(step, 50):
+    def _waves(self):
+        img = wave(self.k, WAVE_ALPHA)
+        for i, j, X, Y in self._grid(WAVE_STEP, 50):
             ld = self.land(X, Y)
             if ld and not ld[0] and ld[1] > 8:
                 self.put(X, Y, img, (.5, .5), reserve=False)
@@ -419,9 +460,8 @@ class Plan:
         # 山の大きさと高さを変える: (大きさ, 高さ/幅, 形の番号)。範囲の外はそのまま
         if not inside(X, Y):
             return None
-        a = self.v['vary']
-        return (k * (1 + a * (E.hash01(seed, 11) - .45)),
-                .58 + a * .5 * (E.hash01(seed, 12) - .4),
+        return (k * (1 + VARY * (E.hash01(seed, 11) - .45)),
+                .58 + VARY * .5 * (E.hash01(seed, 12) - .4),
                 int(E.hash01(seed, 13) * 1e6))
 
     def ground(self, col, meta, land):
@@ -436,15 +476,15 @@ class Plan:
         fade = 10 * self.mpc  # 範囲のふちは、なだらかに消す
         area = (np.clip(np.minimum(xs - bx0, bx1 - xs) / fade, 0, 1)[None, :] *
                 np.clip(np.minimum(ys - by0, by1 - ys) / fade, 0, 1)[:, None])
-        paddy = blur(sample(self.sw, 'paddy', meta), .5 * k) * land * area
-        a = (paddy * self.v['paddy'])[..., None]
+        paddy = blur(sample(self.sw, 'paddy', meta), 1.0 * k) * land * area
+        a = (paddy * PADDY)[..., None]
         col = col * (1 - a) + np.array([208, 196, 112], np.float32) / 255 * a
         s = 3.6 * k * mx
         XX = xs[None, :] / s
         YY = ys[:, None] / s
         row = np.floor(YY)
         tick = (np.abs(YY % 1 - .5) < .09) & (np.abs((XX + .5 * (row % 2)) % 1 - .5) < .24)
-        a = (tick * np.clip(paddy * 2 - .5, 0, 1) * self.v['tick'])[..., None]
+        a = (tick * np.clip(paddy * 2 - .5, 0, 1) * TICK)[..., None]
         col = col * (1 - a) + np.array([92, 108, 52], np.float32) / 255 * a
         water = sample(self.sw, 'water', meta)
         water = np.clip(maximum_filter(water, size=max(3, int(.8 * k))) * 1.5, 0, 1)
@@ -467,13 +507,26 @@ class Plan:
         return col * (1 - a[..., 3:4]) + a[..., :3] * a[..., 3:4]
 
     def check(self):
-        # 名前どうし・名前と赤い札の重なりの数
-        boxes = []
-        for name, X, Y, side, fs, *_ in self.labels:
-            bw, bh = E.brush_box(name, fs)
-            l = X + side * 2.5 * self.mpc - (bw * self.mpc if side < 0 else 0)
-            boxes.append((l, Y - .35 * bh * self.mpc, l + bw * self.mpc, Y + .65 * bh * self.mpc))
+        # 範囲の中の名前(元の町の名前もふくむ): 名前どうし・名前と赤い札の重なりがあれば止める
+        boxes = [b for b in self.placed.values() if inside((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)]
         pair = sum(overlap(a, boxes[i + 1:]) for i, a in enumerate(boxes))
         tag = sum(overlap(a, self.tags) for a in boxes)
         assert not pair and not tag, f'名前の重なり: 名前どうし {pair}、赤い札 {tag}'
         return len(boxes), pair, tag
+
+    def export(self, metas):
+        # 名前の字が各図で占める範囲。図の左上を (0, 0)、幅と高さを 1 とした割合 [x, y, w, h]
+        out = {}
+        for p in PLACES:
+            box = self.placed.get(p['name'])
+            if not box:
+                continue
+            out[p['name']] = []
+            for meta in metas:
+                x0, y0, mx, my = E.world(meta, meta['width'], meta['height'])
+                W, H = mx * meta['width'], my * meta['height']
+                x, y, w, h = (box[0] - x0) / W, (y0 - box[3]) / H, (box[2] - box[0]) / W, (box[3] - box[1]) / H
+                if x < 1 and y < 1 and x + w > 0 and y + h > 0:
+                    out[p['name']].append({'tile': meta['name'], 'box': [round(float(v), 5) for v in (x, y, w, h)]})
+        body = ',\n'.join(f'  {json.dumps(n, ensure_ascii=False)}: {json.dumps(v)}' for n, v in out.items())
+        BOXES.write_text('{\n' + body + '\n}\n', encoding='utf8', newline='\n')
