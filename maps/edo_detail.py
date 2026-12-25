@@ -19,6 +19,7 @@ from scipy.spatial import cKDTree
 import edo_names as N
 import edo_places as P
 import edo_style as E
+import old_coast
 from recolor import MAPS, blur
 
 # 描き込みの濃さ(オーナーが「しっかり」に決めた)
@@ -72,6 +73,7 @@ def swale(bounds, mpc):
         at = slice((y - y0) * 256, (y - y0 + 1) * 256), slice((x - x0) * 256, (x - x0 + 1) * 256)
         for out, c in ((paddy, (251, 247, 176)), (water, (147, 200, 254))):
             out[at] = (np.abs(a[..., :3] - c).max(-1) < 8) & (a[..., 3] > 200)
+    water &= ~old_coast.draw(old_coast.SPEC['dry'], x0 * 256 + .5, y0 * 256 + .5, 1, water.shape[::-1], Z)  # 江戸後期に無かった水路
     ppm = 256 * 2 ** Z / (2 * HALF)  # 1m あたりのタイル画素
     # 資料の範囲の端で田が四角く切れないように、タイルの無い所へ向けて薄くする(1枚の約半分の幅)
     edge = distance_transform_edt(np.pad(np.kron(have, np.ones((16, 16))), 1))[1:-1, 1:-1]

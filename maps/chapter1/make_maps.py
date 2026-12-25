@@ -77,8 +77,10 @@ def build(kind, fr, out_dir, guide=True):
     dem = dem[np.ix_(ys, xs)]
     ground = ~np.isnan(dem)  # 標高がある = 海でない(湖も含む)
     mpp = 2 * math.pi * 6378137 / (256 * 2 ** z) / k * math.cos(math.radians((fr["north"] + fr["south"]) / 2))
-    # 現代の埋め立て地を海に戻す(maps/old_coast.json にある枠だけ)
-    ground = old_coast.fix(fr["id"], ground, (np.arange(PW) + 0.5) / k + px0, (np.arange(PH) + 0.5) / k + py0, z, mpp, mb.fetch)
+    # 現代の埋め立て・干拓・掘り込みを戻す(maps/old_coast.json の範囲にかかる枠だけ)
+    old_lake = dry = np.zeros_like(ground)
+    if old_coast.touches(fr):
+        ground, old_lake, dry = old_coast.fix(ground, (np.arange(PW) + 0.5) / k + px0, (np.arange(PH) + 0.5) / k + py0, z)
 
     # 湖: 水域の多角形 ∩ 標高のある所。細い川は開く処理(opening)で消す
     wimg = Image.new("L", (PW, PH), 0)
@@ -90,7 +92,7 @@ def build(kind, fr, out_dir, guide=True):
         for h in holes:
             wd.polygon([((x - wpx0) * wk, (y - wpy0) * wk) for x, y in h], fill=0)
     r = max(1, round(KINDS[kind]["lake_min_m"] / 2 / mpp))
-    lake = ndimage.binary_opening((np.asarray(wimg) > 0) & ground, structure=np.ones((2 * r + 1, 2 * r + 1), bool))
+    lake = ndimage.binary_opening((np.asarray(wimg) > 0) & ground & ~dry | old_lake & ground, structure=np.ones((2 * r + 1, 2 * r + 1), bool))
     land = ground & ~lake
 
     landf = ndimage.gaussian_filter(land.astype(np.float32), base["smooth"])
@@ -143,7 +145,7 @@ def build(kind, fr, out_dir, guide=True):
         "lines": {"coast_px": base["coast_w"], "river_px": base["river_w"], "contour_px": base["contour_w"],
                   "contour_levels_m": base["levels"], "index_contour_every_m": base["index_every"]},
         "water": "海 = 標高タイルのデータなし。湖 = ベクトルタイルの水域のうち標高のある所(幅約300m未満の川の水域は除く)。海岸線の線は湖岸も描く",
-        **({"coast": old_coast.NOTE} if fr["id"] in old_coast.SPEC else {}),
+        **({"coast": old_coast.NOTE} if old_coast.touches(fr) else {}),
         "stays": fr["stays"],
         **({"overlap_px": fr["overlap_px"]} if "overlap_px" in fr else {}),
         "sources": {"dem": f"国土地理院 標高タイル dem_png z{z}", "river": f"国土地理院 ベクトルタイル experimental_bvmap river z{rz}",
@@ -203,9 +205,11 @@ if __name__ == "__main__":
     # 引数なし: 蝦夷地の大図と中図(はじめに作ったもの)。枠の id を渡せば、その枠だけ(本州・埋め枠も)。
     # --missing: 第1次・第2次の枠の json にあって、まだ下絵(陸地マスク)が無い枠を全部(本州の大図 large-001〜013、埋め枠など)。
     #            塗り(Gemini)はしないので、塗る担当への guide は作らない。仕上げは maps/edo_style.py がプログラムで描く。
+    # --no-guide: id を渡した枠でも guide を作らない(--missing で作った枠を作り直すとき)。
     args = sys.argv[1:]
     missing = "--missing" in args
     want = set(a for a in args if not a.startswith("--"))
+    guide = "--no-guide" not in args
     done = lambda kind, fid: any(os.path.exists(os.path.join(ROOT, "maps", ch, kind, f"{fid}_landmask.png")) for ch in ("chapter1", "chapter2"))
     for kind, kd in KINDS.items():
         out_dir = os.path.join(HERE, kind)
@@ -217,7 +221,7 @@ if __name__ == "__main__":
                     build(kind, fr, out_dir, guide=False)
             elif want:
                 if fr["id"] in want:
-                    build(kind, fr, out_dir)
+                    build(kind, fr, out_dir, guide)
             elif fr["region"] == "蝦夷地" and not fr.get("fill") or kind == "mid" and not fr.get("fill"):  # 本州は中図だけ
                 build(kind, fr, out_dir)
     selfcheck()
