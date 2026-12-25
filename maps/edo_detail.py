@@ -191,6 +191,10 @@ def dot(k):
 
 
 # ---- 置き場所を決める ----
+# 岸の線にかかるしるしのうち、自動で離すと自分か隣の名前が置けなくなるもの。ずらす向き(右, 上)を CSS px で決めておく(0, 0 は岸にかかったまま)
+ASHORE = {'箱根社': (0, 0), '大洗磯前社': (0, 0), '安房社': (2.3, -1), '那珂湊': (0, 4.5)}
+
+
 class Plan:
     def __init__(self, rivs, mpc):
         self.mpc = mpc  # CSS 1px あたりの m
@@ -250,6 +254,14 @@ class Plan:
         for p in ps:  # 道の線の下になる町の点は、線の脇へ出す(かくれると、名前だけが残る)
             if p['kind'] == '町':
                 at[p['name']] = self._off_road(*at[p['name']])
+        rect = {p['name']: N.CASTLE if p['kind'] == '城' else N.SHRINE if p['kind'] == '神社' else N.peak_rect(p) if p['kind'] == '山'
+                else N.FUDA_MARK if p['name'] in fuda else N.DOT for p in ps if p['kind'] != '川'}
+        for p in ps:  # 岸の線にかかる城・鳥居・町の点は、陸の側へ出す
+            n = p['name']
+            if n in ASHORE:
+                at[n] = at[n][0] + ASHORE[n][0] * self.mpc, at[n][1] + ASHORE[n][1] * self.mpc
+            elif p['kind'] in ('城', '神社', '町'):
+                at[n] = self._ashore(*at[n], rect[n], [self._box(*at[o], rect[o]) for o in rect if o != n and math.dist(at[o], at[n]) < 40 * self.mpc])
         twin = lambda a, b: math.hypot(at[a][0] - at[b][0], at[a][1] - at[b][1]) < 30 * self.mpc
         for chapter, ns in self.namers.items():
             tag_names = {n for n, _ in N.red_tags(self.mpc, chapter)}
@@ -261,9 +273,7 @@ class Plan:
             for p in items:  # しるしの場所は、字より先に全部取る(ほかのしるしの上に字を置かない)
                 if p['kind'] == '川' or p['name'] in merged:
                     continue
-                r = (N.CASTLE if p['kind'] == '城' else N.SHRINE if p['kind'] == '神社' else N.peak_rect(p) if p['kind'] == '山'
-                     else N.FUDA_MARK if p['name'] in fuda else N.DOT)
-                marks[p['name']] = ns.mark(p['name'], *at[p['name']], r)
+                marks[p['name']] = ns.mark(p['name'], *at[p['name']], rect[p['name']])
             for p in items:
                 name, kind = p['name'], p['kind']
                 if name == '沼田':  # 大図のふちで、下に敷いた中図の字が透けて二重に見える。中図の字にまかせる
@@ -321,7 +331,29 @@ class Plan:
             return X, Y
         around = [(X + r * m * math.cos(t * math.pi / 8), Y + r * m * math.sin(t * math.pi / 8)) for r in (4.5, 6) for t in range(16)]
         clear = [c for c in around if self.route.query(c)[0] >= 4 * m and (ld := self.land.at(*c)) and ld[0]]
+        clear.sort(key=lambda c: not self.land.side(self._box(*c, N.FUDA_MARK, .5)))  # 岸の線にかからない側を先に
         return clear[0] if clear else (X, Y)
+
+    def _box(self, X, Y, r, pad=0):
+        m = self.mpc
+        return X + (r[0] - pad) * m, Y + (r[1] - pad) * m, X + (r[2] + pad) * m, Y + (r[3] + pad) * m
+
+    def _ashore(self, X, Y, r, others):
+        # 岸の線にかかるしるしを、LIMIT px までのいちばん近い陸へ。ほかのしるしに重ねず、道にも近づけず、赤い札の下にも入れない。空きが無ければ動かさない
+        m = self.mpc
+        if self.land.at(X, Y) is None or self.land.side(self._box(X, Y, r, .5)):
+            return X, Y
+        road = min(self.route.query((X, Y))[0], 4 * m)
+        under = lambda box: any(ns._under(box) for ns in self.namers.values())
+        hidden = under(self._box(X, Y, r))
+        hit = [o for o in others if not N.overlap(self._box(X, Y, r), o)]  # もともと重なっているもの(同じ所の町と城など)は見ない
+        for d in np.arange(.5, N.LIMIT + .1, .5) * m:
+            for t in range(32):
+                x, y = X + d * math.cos(t * math.pi / 16), Y + d * math.sin(t * math.pi / 16)
+                box = self._box(x, y, r, .5)
+                if self.land.side(box) and self.route.query((x, y))[0] >= road and not any(N.overlap(box, o) for o in hit) and (hidden or not under(box)):
+                    return x, y
+        return X, Y
 
     def _peak(self, p, X, Y):
         m, w = self.mpc, p['width']
