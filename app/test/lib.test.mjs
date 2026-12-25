@@ -539,12 +539,14 @@ test('画面の四角の重なり', () => {
 });
 
 // 大図の札を、幅 390 の画面の座標で選ぶ(app.js の大図と同じ計算)
-function largeTags(ch) {
+function largeTags(ch, walker) { // walker は旅人がいる地点の番号
   const read = f => JSON.parse(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'));
   const { bounds: b } = read('app/maps/large-001.json'), R = 6378137, rad = d => d * Math.PI / 180;
   const mpc = R * rad(b.east - b.west) / 390; // 大図はどの図も同じ縮尺
   const route = L.buildRoute(read(`data/${ch}/route.geojson`), 1000);
-  return L.routeTags(route.places, ([lon, lat]) => [R * rad(lon) / mpc, -R * Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2)) / mpc]);
+  const px = ([lon, lat]) => [R * rad(lon) / mpc, -R * Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2)) / mpc];
+  const at = route.places[walker];
+  return L.routeTags(route.places, px, at ? L.hereSlots(...px(at.coord), at.name) : []);
 }
 
 test('赤い札の選び方は、名前の置き場所を決めた Python と同じ', () => {
@@ -558,5 +560,23 @@ test('地図に出せない名前の文は、近くの赤い札で読める', ()
   for (const ch of Object.keys(at)) {
     const tags = largeTags(ch), got = tags.flatMap(t => L.nearbyNotes(t.p.name, tags, places, notes, at[ch]));
     assert.deepEqual(got.sort(), Object.keys(notes).filter(n => !at[ch][n]).sort(), `${ch}: 読めない名前がある`);
+  }
+});
+
+test('旅人がいて近くの赤い札が消えても、出せない名前の文はどこかの札で読める', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
+  const { places } = read('places_detail'), { notes } = read('place_notes'), at = read('name_places');
+  for (const ch of Object.keys(at)) {
+    const want = Object.keys(notes).filter(n => !at[ch][n]).sort(), all = largeTags(ch).map(t => t.p.name);
+    const stops = JSON.parse(readFileSync(new URL(`../../data/${ch}/route.geojson`, import.meta.url), 'utf8'))
+      .features.filter(f => f.geometry.type === 'Point').length;
+    let hidden = 0;
+    for (let i = 0; i < stops; i++) {
+      const tags = largeTags(ch, i);
+      const got = tags.flatMap(t => L.nearbyNotes(t.p.name, tags, places, notes, at[ch])).sort();
+      assert.deepEqual(got, want, `${ch}: 旅人が${i}番目の地点のとき読めない名前がある`);
+      hidden += all.some(n => !tags.some(t => t.p.name === n));
+    }
+    assert.ok(hidden, '旅人が札を消す場合を通っていない');
   }
 });

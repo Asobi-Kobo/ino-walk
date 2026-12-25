@@ -99,6 +99,10 @@ export function pickLabels(items, w = 24) {
   return kept;
 }
 
+// 旅人と、その右の地名が先に取る場所(幅 390 の画面の px)。routeTags の extra に渡す
+export const hereSlots = (x, y, name) => { const h = name.length * 15 + 6;
+  return [{ here: true, sx: x, sy: y + 4, h: 70, prio: Infinity }, { here: true, sx: x + 34, sy: y - 50 + h, h, prio: Infinity }]; };
+
 // 地図の赤い札を選ぶ: 出発・終点・宿泊地(泊数の多い順)。重なる札は出さない。toScreen は幅 390 の画面の px にする
 // (maps/edo_names.py の red_tags も同じ選び方)。extra は先に場所を取る物(旅人と地名)
 export const routeTags = (places, toScreen, extra = []) => pickLabels([...extra, ...places

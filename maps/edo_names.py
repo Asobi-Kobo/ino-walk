@@ -23,6 +23,7 @@ TAGS = DATA / 'red_tags.json'   # red_tags の札の名前。app/test が lib.js
 ROAD = 1.6                    # 道の線の太さの半分(CSS px)。これより近いと字に線がかかる
 DOT_ROOM = 5.0                 # 押せる名前(文がある)の字の下の、朱の丸の分
 LIMIT = 6.0                   # 指すものの枠と字の枠のすき間の上限(幅 390 の画面の CSS px)
+UNDER_SEA = 2.0               # しるしが札の下の名前を海に置くときのすき間の上限(離れると何の名か分からない)
 GAPS = (0.6, 2.0, 3.5, 5.0, 5.9)    # 試すすき間(近い順)
 
 
@@ -209,7 +210,7 @@ class Namer:
         wide = (box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach)
         return any(o != M and not overlap(box, o) and gap(box, o) < own + .5 * self.mpc for o, _ in self.marks.near(wide))
 
-    def _blocked(self, box, text, M, sea, route_gap, skip, me=None):
+    def _blocked(self, box, text, M, sea, route_gap, skip, me=None, limit=LIMIT):
         # この置き場所がだめな理由(よければ None)。skip に入れた決まりは見ない(理由を調べるとき)
         m = self.mpc
         for b, t in self.taken.near(box):
@@ -217,7 +218,7 @@ class Namer:
                 why = '赤い札' if t == 'tag' else '名前' if t is None else 'しるし'
                 if why not in skip or b == M:
                     return why
-        if gap(text, M) > LIMIT * m:
+        if gap(text, M) > limit * m:
             return 'しるしから離れる'
         if '近いしるし' not in skip and self._nearer(box, text, M):
             return 'ほかの名前・しるし'
@@ -227,14 +228,14 @@ class Namer:
             return '海岸線'
         return None
 
-    def _search(self, anchors, styles, dot, route_gap, skip=(), seas=(False, True), me=None):
+    def _search(self, anchors, styles, dot, route_gap, skip=(), seas=(False, True), me=None, limit=LIMIT):
         for sea in seas:
             for card, fs, (w, h) in styles:  # card: 0 縦書き、1 町の札の形、2 横書き
                 w, h = w * self.mpc, h * self.mpc
                 for M in anchors:
                     for _, _, _, box in self._spots(M, w, h + dot):
                         text = (box[0], box[1] + dot, box[2], box[3])
-                        if not self._blocked(box, text, M, sea, route_gap, skip, me):
+                        if not self._blocked(box, text, M, sea, route_gap, skip, me, limit):
                             return dict(box=box, text=text, mark=M, sea=sea, fs=fs, card=card)
 
     def _under(self, a):
@@ -244,12 +245,12 @@ class Namer:
         # まず、しるしが見える所。だめなら、札の下になるしるしも使い、札のすぐ脇に出す
         # 大きな町(札の町)は、それでもだめなら、ほかの小さなしるしの上にも置く
         # 道の線とのあきは、だめなら詰める(線の太さの半分 ROAD より外なので、線には重ならない)
-        # 海は、陸のどの置き方もだめなときだけ。しるしが札の下の名前は海に置かない(何の名か分からない)
+        # 海は、陸のどの置き方もだめなときだけ。しるしが札の下の名前は、すぐ隣(UNDER_SEA まで)の海だけ
         tries = [((), route_gap), ((), 1.8)] + ([(('しるし',), 1.8)] if major else [])
         for sea in seas:
             for skip, near_road in tries:
                 for hidden, group in ((False, [a for a in anchors if not self._under(a)]), (True, [a for a in anchors if self._under(a)])):
-                    got = group and not (sea and hidden) and self._search(group, styles, dot, near_road, skip, (sea,), me)
+                    got = group and self._search(group, styles, dot, near_road, skip, (sea,), me, UNDER_SEA if sea and hidden else LIMIT)
                     if got:
                         got['under_tag'] = hidden
                         return got
@@ -273,6 +274,9 @@ class Namer:
         if all(self.land.at((a[0] + a[2]) / 2, (a[1] + a[3]) / 2) is None for a in anchors):
             return '大図の絵の外'
         small = styles[-1:]
+        under = [a for a in anchors if self._under(a)]
+        if under and self._search(under, styles, dot, 1.8, seas=(True,)):
+            return 'しるしが札の下で、海にしか空きが無い'
         for why, skip in (('赤い札', ('赤い札',)), ('ほかの名前・しるし', ('名前', 'しるし', '近いしるし')), ('道の線', ('道の線',)), ('海岸線', ('海岸線',))):
             if self._search(anchors, small, dot, route_gap, skip):
                 return why
@@ -281,7 +285,7 @@ class Namer:
     def check(self):
         # 全部の名前を数え直す: すき間の超過・海岸線・赤い札・名前どうし・道の線・ほかのしるしに重なる・ほかのしるしの方が近い・陸が空いているのに海
         m = self.mpc
-        far = [n for n, p in self.placed.items() if gap(p['text'], p['mark']) > LIMIT * m]
+        far = [n for n, p in self.placed.items() if gap(p['text'], p['mark']) > (UNDER_SEA if p['sea'] and p['under_tag'] else LIMIT) * m + 1e-6]
         coast = [n for n, p in self.placed.items() if self.land.side(p['box']) is None]
         tag = [n for n, p in self.placed.items() if any(overlap(p['box'], t) for t in self.tags)]
         idx, pair = Index(40 * m), []

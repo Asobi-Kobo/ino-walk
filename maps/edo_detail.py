@@ -264,6 +264,9 @@ class Plan:
                 marks[p['name']] = ns.mark(p['name'], *at[p['name']], r)
             for p in items:
                 name, kind = p['name'], p['kind']
+                if name == '沼田':  # 大図のふちで、下に敷いた中図の字が透けて二重に見える。中図の字にまかせる
+                    ns.why[name] = '下の中図の字と重なる'
+                    continue
                 if name in ns.covered:
                     ns.why[name] = 'ほかの名前・しるし'
                     continue

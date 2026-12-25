@@ -261,11 +261,10 @@ async function renderMap(w) {
   // 札は出発・終点・宿泊地(泊数の多い順)。画面で重なる札は出さない(拡大した図でだけ出る)
   const [fx, fy] = toPx(m, here), inside = L.inBounds(m, here); // 絵のある図の枠でなく、並べた1枚の地図の中なら人形を出す(枠の間は下に敷いた中図・小図の上に出る)
   // 人形と今いる所の地名はいちばん先に場所を取り、札がかぶらないようにする
-  const placeName = w.last ? w.last.name : route.places[0].name, nameH = placeName.length * 15 + 6;
+  const placeName = w.last ? w.last.name : route.places[0].name;
   // 大図の札は、どの画面の幅でも同じになるように幅 390 の座標で選ぶ(名前の置き場所がその札をよけている)
   const tu = name === 'large' ? m.tiles[0].width / 390 : u;
-  const tagged = L.routeTags(route.places, c => toPx(m, c).map(v => v / tu), [{ here: true, sx: fx / tu, sy: fy / tu + 4, h: 70, prio: Infinity },
-    { here: true, sx: fx / tu + 34, sy: fy / tu - 50 + nameH, h: nameH, prio: Infinity }])
+  const tagged = L.routeTags(route.places, c => toPx(m, c).map(v => v / tu), L.hereSlots(fx / tu, fy / tu, placeName))
     .map(t => ({ p: t.p, x: t.sx * tu, y: t.sy * tu }))
     .filter(t => t.x >= 0 && t.y >= 0 && t.x <= m.width && t.y <= m.height);
   svg.innerHTML = `
@@ -285,7 +284,7 @@ async function renderMap(w) {
     el.setAttribute('aria-label', `${p.name}の昔と今`);
     el.style.left = `${x / m.width * 100}%`;
     el.style.top = `${y / m.height * 100}%`;
-    el.onclick = () => openPlace(p);
+    el.onclick = () => openPlace(p, tagged);
     inner.appendChild(el);
   }
   // 名前の置き場所は幅 390 の画面で出る札をよけて決めてある。旅人のまわりや別の幅で札の出方が違うときは、名前の方を隠す
@@ -301,9 +300,16 @@ async function renderMap(w) {
     el.className = 'ship';
     el.textContent = `船 ${Math.round(b.len)}km`;
     el.title = '歩数を使わず船で渡る区間';
-    el.style.left = `${x / m.width * 100}%`;
-    el.style.top = `${y / m.height * 100}%`;
+    const put = f => { const [px, py] = toPx(m, L.pointAt(route, b.fromAt + (b.toAt - b.fromAt) * f));
+      el.style.left = `${px / m.width * 100}%`; el.style.top = `${py / m.height * 100}%`; };
+    const others = [...inner.querySelectorAll('.ship')].map(e => e.getBoundingClientRect());
     inner.appendChild(el);
+    put(.5);
+    // ほかの船の札に重なるときは、区間の3分の1か3分の2のうち、ほかの札から遠い方へ
+    if (others.some(o => L.overlaps(el.getBoundingClientRect(), o))) {
+      const far = f => { put(f); const r = el.getBoundingClientRect(); return Math.min(...others.map(o => Math.hypot(r.x - o.x, r.y - o.y))); };
+      put(far(1 / 3) > far(2 / 3) ? 1 / 3 : 2 / 3);
+    }
   }
   $('mapNote').hidden = inside;
   $('mapNoteText').textContent = `今いる所(${placeName}あたり)は、この図の外です`;
@@ -434,7 +440,7 @@ function placeTiles(mo, level, frameW, frameH) {
     tileWatch.observe(img);
   };
   const dir = meta => meta.src.replace(/[^/]*$/, '');
-  mo.tiles.forEach((t, i) => add(t, dir(t.meta) + t.meta.image, 'tile', `${t.meta.title}の絵地図`, featherMask(mo.tiles, i, UNDER[level].length ? 56 : 0, mo)));
+  mo.tiles.forEach((t, i) => add(t, dir(t.meta) + t.meta.image, 'tile', `${t.meta.title}の絵地図`, featherMask(mo.tiles, i, UNDER[level].length ? 36 : 0, mo)));
   // 上の段に絵の無い所(道が通らない所・枠の間)が白地にならないよう、下の段の絵を敷く(中図 → 小図の順に下へ)。色は make_maps.py で段をまたいでそろえてある
   const b = mo.bounds, kx = mo.width / (b.east - b.west), ky = mo.height / (merc(b.north) - merc(b.south));
   for (const lv of UNDER[level]) {
@@ -449,9 +455,7 @@ function placeTiles(mo, level, frameW, frameH) {
 const UNDER = { large: ['mid', 'small'], mid: ['small'], small: [] };
 
 // この札の近くで、大図に出せていない名前
-function nearNames(stop) {
-  const large = L.mosaic(metas.large), tu = large.tiles[0].width / 390;
-  const tags = L.routeTags(route.places, c => toPx(large, c).map(v => v / tu));
+function nearNames(stop, tags) { // tags は画面に今出ている札(旅人のまわりは消えるので、次に近い札に付く)
   return L.nearbyNotes(stop, tags, names.list, names.notes, names.places[chapter.id] || {});
 }
 
@@ -476,7 +480,7 @@ const block = (title, body, sources) => {
   d.append(...(title ? [h] : []), p, srcList(sources));
   return d;
 };
-function openPlace(p) {
+function openPlace(p, tags) {
   const sheet = L.placeSheet(stories, p.name);
   $('placeKind').textContent = p.kind === '宿泊地' ? `宿場${p.nights > 1 ? `・${p.nights}泊` : ''}` : p.kind;
   $('placeName2').textContent = p.name + (p.old_name && p.old_name !== p.name ? `(${p.old_name})` : '');
@@ -489,7 +493,7 @@ function openPlace(p) {
   document.querySelectorAll('#placeDlg [data-side]').forEach(b => { b.hidden = false; b.onclick = () => show(b.dataset.side); });
   show('then');
   $('placeOthers').replaceChildren(...sheet.others.map(x => block(`${x.kind}: ${x.title}`, x.body, x.sources)),
-    ...nearNames(p.name).map(n => block(`近くの名前: ${n}`, names.notes[n].body, names.notes[n].sources.map(s => s.url))));
+    ...nearNames(p.name, tags).map(n => block(`近くの名前: ${n}`, names.notes[n].body, names.notes[n].sources.map(s => s.url))));
   $('placeDlg').showModal();
 }
 // 水墨淡彩の旅人(菅笠・墨の羽織・朱の風呂敷包み・杖、右へ歩く)。絵は walker.png(32x42 単位、足もとが原点で上から38単位)
