@@ -242,9 +242,12 @@ class Plan:
         hand = {n: E.river_lines()[i][1] for i, (n, _, _) in enumerate(P.rivers())}
         rivers = {p['name']: self._river_anchors(p, hand.get(p['name'])) for p in items if p['kind'] == '川'}
         # 城と同じ名の町が近くにあるときは、名前を1つにする(札の町があれば札だけ、ほかは城の名だけ)
-        stem = lambda n: {'相馬中村城': '中村', '磐城平城': '平', '鶴ヶ岡城': '鶴岡'}.get(n, n.removesuffix('城').removesuffix('陣屋'))
+        stem = lambda n: {'相馬中村城': '中村', '磐城平城': '平', '鶴ヶ岡城': '鶴岡', '福山館': '福山'}.get(n, n.removesuffix('城').removesuffix('陣屋'))
         castles = {stem(p['name']): p['name'] for p in ps if p['kind'] == '城'}
         at = {p['name']: E.merc(p['lon'], p['lat']) for p in ps}
+        for p in ps:  # 道の線の下になる町の点は、線の脇へ出す(かくれると、名前だけが残る)
+            if p['kind'] == '町':
+                at[p['name']] = self._off_road(*at[p['name']])
         twin = lambda a, b: math.hypot(at[a][0] - at[b][0], at[a][1] - at[b][1]) < 30 * self.mpc
         for chapter, ns in self.namers.items():
             tag_names = {n for n, _ in N.red_tags(self.mpc, chapter)}
@@ -290,6 +293,14 @@ class Plan:
             if name not in shown or kind == '川':
                 continue
             X, Y = at[name]
+            # ある旅で名前が出ず、赤い札の下にもならないしるしは、絵に描くとしるしだけが残る。
+            # 絵には描かず、名前が出る旅でアプリが名前といっしょに重ねる(山の絵は景色として残す)
+            icon = {'城': 'castle', '神社': 'shrine', '町': 'fuda' if name in fuda else 'dot'}.get(kind)
+            if icon and any(name not in ns.placed and not ns._under(ns.world(X, Y, N.DOT)) for ns in self.namers.values()):
+                for ns in self.namers.values():
+                    if name in ns.placed:
+                        ns.marks_in_app[name] = (icon, X, Y)
+                continue
             if kind == '城':
                 self.sprites.append((Y, X, castle(k), (.5, .7)))
             elif kind == '神社':
@@ -298,6 +309,14 @@ class Plan:
                 self.sprites.append((Y, X, fuda_mark(k) if name in fuda else dot(k), (.5, .5)))
             elif name not in famous:
                 self._peak(p, X, Y)
+
+    def _off_road(self, X, Y):
+        m = self.mpc
+        if self.route.query((X, Y))[0] >= 3 * m:
+            return X, Y
+        around = [(X + r * m * math.cos(t * math.pi / 8), Y + r * m * math.sin(t * math.pi / 8)) for r in (4.5, 6) for t in range(16)]
+        clear = [c for c in around if self.route.query(c)[0] >= 4 * m and (ld := self.land.at(*c)) and ld[0]]
+        return clear[0] if clear else (X, Y)
 
     def _peak(self, p, X, Y):
         m, w = self.mpc, p['width']
