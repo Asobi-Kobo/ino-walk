@@ -255,9 +255,12 @@ def famous_peaks():
     return out
 
 
+FUJI_RATIO = 0.719  # 富士山の高さ÷幅。すそが富士川にかからないよう、幅より高さで大きく見せる(高さは最初の約1.7倍)
+
+
 def peak_scale(e, fuji):
     # 名のある山の幅(ふつうの山の記号の何倍か)。富士山は日本一の山なので、どの山よりはっきり大きく
-    return 4.2 if fuji else 1.7 + 0.9 * float(smoothstep(800, 3200, e))
+    return 4.4 if fuji else 1.7 + 0.9 * float(smoothstep(800, 3200, e))
 
 
 def big_peaks(peaks, icon_css, mx, scale=1.0):
@@ -266,7 +269,7 @@ def big_peaks(peaks, icon_css, mx, scale=1.0):
     for X, Y, e, fuji in peaks:
         k = peak_scale(e, fuji) * scale
         w = icon_css * k
-        h = w * 0.62
+        h = w * (FUJI_RATIO if fuji else 0.62)
         seed = int(abs(X * 7 + Y * 13)) % 1000003
         out.append((X, Y - h * 0.45 * mx, k, seed, w, h, fuji))  # 頂の少し下を、すその位置に
     return out
