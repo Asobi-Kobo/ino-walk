@@ -102,6 +102,19 @@ export function pickLabels(items, w = 24) {
 // 地図の名前を押す: 指(地図の位置 left/top も)が slop px より動いていたら、地図を動かしたとみなす
 export const isTap = (down, up, slop = 10) =>
   Math.hypot(up.x - down.x, up.y - down.y) <= slop && Math.hypot(up.left - down.left, up.top - down.top) <= slop;
+// 画面の四角(getBoundingClientRect の形)が slack px より深く重なるか
+export const overlaps = (a, b, slack = 0) =>
+  a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack;
+// 出典の URL を、リンクに出すサイト名にする。sites はホスト名(www. は省く)→ 名前。同じ名前が続くときは番号を付ける
+export function sourceLabels(urls, sites = {}) {
+  const names = urls.map(u => {
+    const real = u.replace(/^https?:\/\/web\.archive\.org\/web\/[^/]+\//, ''); // 保存版は、元のサイトの名前
+    if (!/^https?:\/\//.test(real)) return u;
+    const host = new URL(real).hostname.replace(/^www\./, '');
+    return sites[host] || host;
+  });
+  return names.map((n, i) => names.indexOf(n) === names.lastIndexOf(n) ? n : `${n}(${names.slice(0, i + 1).filter(x => x === n).length})`);
+}
 // rects: [{ hit, text }](どちらも left/top/width/height)。押した点を押せる範囲 hit に含む名前のうち、字 text にいちばん近いもの
 export function nearestName({ x, y }, rects) {
   const gap = r => Math.hypot(Math.max(r.left - x, 0, x - r.left - r.width), Math.max(r.top - y, 0, y - r.top - r.height));

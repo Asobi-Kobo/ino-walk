@@ -512,3 +512,28 @@ test('地図の名前: 仙台の文はどれも地図の名前に結べて、出
     if (n.missing) assert.match(n.body, /記録.*見つかっていません/, p.name);
   }
 });
+
+test('地図の名前: 旅ごとの置き場所は、地図の名前の中のもので、道のある旅の分がそろう', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
+  const at = read('name_places'), known = new Set(read('places_detail').places.map(p => p.name));
+  assert.deepEqual(Object.keys(at), ['chapter1', 'chapter2']);
+  for (const rows of Object.values(at)) for (const [name, [lon, lat, fs, style]] of Object.entries(rows)) {
+    assert.ok(known.has(name), name);
+    assert.ok(lon > 128 && lon < 146 && lat > 30 && lat < 46 && fs >= 8 && [0, 1, 2].includes(style), name);
+  }
+  for (const n of ['仙台城', '石巻', '江戸', '塩竈']) assert.ok(at.chapter1[n], `第1次に ${n} が無い`);
+});
+
+test('出典は長い URL でなく、サイト名で出す', () => {
+  const sites = { 'ja.wikipedia.org': 'Wikipedia', 'inopedia.tokyo': 'InoPedia' };
+  assert.deepEqual(L.sourceLabels(['https://ja.wikipedia.org/wiki/x', 'https://web.archive.org/web/2025/https://www.inopedia.tokyo/a?id=1',
+    'https://ja.wikipedia.org/wiki/y', 'https://www.example.jp/z', '町史'], sites),
+  ['Wikipedia(1)', 'InoPedia', 'Wikipedia(2)', 'example.jp', '町史']);
+});
+
+test('画面の四角の重なり', () => {
+  const a = { left: 0, top: 0, right: 10, bottom: 10 };
+  assert.ok(L.overlaps(a, { left: 9, top: 9, right: 20, bottom: 20 }));
+  assert.ok(!L.overlaps(a, { left: 10, top: 0, right: 20, bottom: 10 }), '接するだけ');
+  assert.ok(!L.overlaps(a, { left: 7, top: 0, right: 20, bottom: 10 }, 4), '浅い重なり');
+});

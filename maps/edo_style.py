@@ -652,7 +652,7 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
         col = col * (1 - ia) + icons[..., :3] * ia
     if detail:
         col = detail.things(col, meta)
-        brush_, towns_ = detail.brush, detail.towns
+        brush_, towns_ = [], []  # 名前の字はアプリが重ねる
     plain = np.clip(col * 255 + 0.5, 0, 255).astype(np.uint8)  # 札なし(ぼかした下敷き用)
     # 町の名前(筆で直接書く、札なし)
     if brush_:
@@ -728,11 +728,16 @@ def main():
         if detailed and level == 'large' and todo:
             from edo_detail import Plan
             detail = Plan(rivs, mpc)
-            r = detail.names.check()
-            print('描き込み: 名前 %d、すき間の超過 %d、海岸線 %d、赤い札 %d、名前どうし %d、海に置いた %d、すき間の最大 %.1fpx'
-                  % (r['names'], len(r['far']), len(r['coast']), len(r['tag']), len(r['pair']), len(r['sea']), r['max_gap']), flush=True)
-            assert not (r['far'] or r['coast'] or r['tag'] or r['pair']), r
-            detail.names.export()
+            bad = {}
+            for chapter, ns in detail.namers.items():
+                r = ns.check()
+                print('%s: 名前 %d、すき間の超過 %d、海岸線 %d、赤い札 %d、名前どうし %d、海に置いた %d、札の脇 %d、すき間の最大 %.1fpx'
+                      % (chapter, r['names'], len(r['far']), len(r['coast']), len(r['tag']), len(r['pair']), len(r['sea']), len(r['under_tag']), r['max_gap']), flush=True)
+                print(chapter, '出せない:', json.dumps(ns.why, ensure_ascii=False), flush=True)
+                bad.update({(chapter, k): r[k] for k in ('far', 'coast', 'tag', 'pair') if r[k]})
+            assert not bad, bad
+            import edo_names
+            edo_names.export(detail.namers)
         for name in todo:  # 2回目: 描く
             painted, meta = info[name]
             mf = cache / f'{name}.m.npy'

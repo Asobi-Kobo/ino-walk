@@ -1,10 +1,12 @@
 # 大図の名前の置き方(edo_detail.py から使う)。名前・種類・位置は data/places_detail.json。
+# 名前は絵に描かず、ここで旅ごとに置き場所を決めて data/name_places.json に書き、アプリが地図に重ねる。
 #
-# 決まり:
+# 決まり(旅ごと。その旅の赤い札と道だけをよける):
 #  - 名前は指すもの(町の点・鳥居・城・山の絵・川の水)のすぐ隣に置く。字の枠と、指すものの枠のすき間は LIMIT px まで
-#  - 空きが無ければ字を小さくし、それでも無ければ、名前もしるしも描かない
+#  - 空きが無ければ字を小さくし、それでも無ければ出さない
 #  - 海岸線に重ねない。まず陸の上を探し、無いときだけ、すぐ隣の海に置く
-#  - 赤い札(第1次・第2次の両方)、ほかの名前、ほかのしるし、道の線に重ねない。ほかのしるしより自分のしるしに近いこと
+#  - 赤い札、ほかの名前、ほかのしるし、道の線に重ねない。ほかのしるしより自分のしるしに近いこと
+#  - しるしが札の下になるものは、ほかに置ける所が無いときだけ、札のすぐ脇に出す
 import json
 import math
 
@@ -16,8 +18,9 @@ import edo_style as E
 from recolor import MAPS
 
 DATA = MAPS.parent / 'data'
-BOXES = DATA / 'places_detail_boxes.json'
-LIMIT = 6.0                    # 指すものの枠と字の枠のすき間の上限(幅 390 の画面の CSS px)
+PLACES = DATA / 'name_places.json'
+DOT_ROOM = 5.0                 # 押せる名前(文がある)の字の下の、朱の丸の分
+LIMIT = 6.0                   # 指すものの枠と字の枠のすき間の上限(幅 390 の画面の CSS px)
 GAPS = (0.6, 2.0, 3.5, 5.0, 5.9)    # 試すすき間(近い順)
 
 
@@ -58,19 +61,30 @@ class Index:
         return seen.values()
 
 
-def red_tags(mpc):
-    # app.js が札を出すのは、道の地点のうち通過点でない所(第1次・第2次の両方)。
+def chapters():
+    return sorted(p.parent.name for p in DATA.glob('chapter*/route.geojson'))
+
+
+def red_tags(mpc, chapter):
+    # app.js が札を出すのは、その旅の道の地点のうち通過点でない所。画面で重なる札は出ない(lib.js の pickLabels と同じ選び方)
+    # ので、幅 390 の画面で出る札だけをよける。旅人のまわりや別の幅で出方が変わる分は、app.js が名前の方を隠す。[(名前, 枠)]
     # 大きさは style.css の .tag(縦書き 15px、足元の 7px 上)。幅 360 の画面では地図に対して札が大きくなるので、その分を見込む
     s = mpc * 390 / 360
-    out = []
-    for f in DATA.glob('chapter*/route.geojson'):
-        for ft in json.loads(f.read_text(encoding='utf8'))['features']:
-            p = ft['properties']
-            if ft['geometry']['type'] == 'Point' and p.get('kind') != '通過点':
-                X, Y = E.merc(*ft['geometry']['coordinates'])
-                top = 7 + len(p['name']) * 15.75 + 14
-                out.append((X - 14 * s, Y + 6 * s, X + 14 * s, Y + top * s))
-                out.append((X - 4.2 * s, Y - 4.2 * s, X + 4.2 * s, Y + 4.2 * s))  # 地点の丸(半径 3.5px と墨のふち)
+    stops = []
+    for ft in json.loads((DATA / chapter / 'route.geojson').read_text(encoding='utf8'))['features']:
+        p = ft['properties']
+        if ft['geometry']['type'] == 'Point' and p.get('kind') != '通過点':
+            prio = (p.get('nights') or 1) if p.get('kind') == '宿泊地' else 1000
+            stops.append((prio, p['name'], *E.merc(*ft['geometry']['coordinates'])))
+    kept, out = [], []
+    for _, name, X, Y in sorted(stops, key=lambda t: -t[0]):
+        sx, sy, h = X / mpc, -Y / mpc, len(name) * 16 + 12
+        if any(abs(a - sx) < 40 and sy - h < b and b - g < sy for a, b, g in kept):
+            continue
+        kept.append((sx, sy, h))
+        top = 7 + len(name) * 15.75 + 14
+        out.append((name, (X - 14 * s, Y + 6 * s, X + 14 * s, Y + top * s)))
+        out.append((name, (X - 4.2 * s, Y - 4.2 * s, X + 4.2 * s, Y + 4.2 * s)))  # 地点の丸(半径 3.5px と墨のふち)
     return out
 
 
@@ -131,22 +145,26 @@ def peak_rect(p):
 
 
 class Namer:
-    def __init__(self, land, route, mpc):
+    def __init__(self, land, route, mpc, tags):
         self.land, self.route, self.mpc = land, route, mpc
-        self.tags = red_tags(mpc)
+        self.tags = [box for _, box in tags]
+        self.owners = {}  # しるしの枠 → 名前
         self.taken = Index(40 * mpc)   # 札・しるし・名前
         self.marks = Index(40 * mpc)   # しるしだけ(どれの名前か分かるかを見る)
         for t in self.tags:
-            self.taken.add(t)
-        self.placed = {}  # 名前 → dict(box, mark, sea, fs, kind)
+            self.taken.add(t, 'tag')
+        self.placed = {}  # 名前 → dict(box, text, mark, sea, fs, card, under_tag)
+        self.why = {}     # 置けなかった名前 → 理由
+        self.covered = set()  # 大きな町の名前の下になったしるしの持ち主(名前もしるしも出さない)
 
     def world(self, X, Y, r):
         m = self.mpc
         return (X + r[0] * m, Y + r[1] * m, X + r[2] * m, Y + r[3] * m)
 
-    def mark(self, X, Y, r):
+    def mark(self, name, X, Y, r):
         box = self.world(X, Y, r)
-        self.taken.add(box, box)
+        self.taken.add(box, name)
+        self.owners[box] = name
         self.marks.add(box)
         return box
 
@@ -157,48 +175,89 @@ class Namer:
         out = []
         for g in GAPS:
             d = g * m
-            for o in (0, .25, -.25, .5, -.5):
+            for o in (0, .25, -.25, .5, -.5, .75, -.75, 1, -1):  # 大きくずらした所は、すき間の上限で落ちる
                 b = cy - h / 2 + o * h
                 out.append((g, abs(o), 0, (M[2] + d, b, M[2] + d + w, b + h)))
                 out.append((g, abs(o), 1, (M[0] - d - w, b, M[0] - d, b + h)))
-            for o in (0, .5, -.5):
+            for o in (0, .25, -.25, .5, -.5, .75, -.75, 1, -1):
                 l = cx - w / 2 + o * w
                 out.append((g, abs(o), 2, (l, M[1] - d - h, l + w, M[1] - d)))
                 out.append((g, abs(o), 3, (l, M[3] + d, l + w, M[3] + d + h)))
+            c = d * .7  # 斜め
+            for x in (M[2] + c, M[0] - c - w):
+                for b in (M[3] + c, M[1] - c - h):
+                    out.append((g, 1, 4, (x, b, x + w, b + h)))
         out.sort(key=lambda s: s[:3])
         return out
 
-    def place(self, name, kind, anchors, size, sizes, route_gap=2.5):
-        # anchors: しるしの枠の候補。size(fs) は字の枠の (幅, 高さ)(CSS px)。置けたら (fs, 字の枠, しるしの枠)
+    def _blocked(self, box, text, M, sea, route_gap, skip):
+        # この置き場所がだめな理由(よければ None)。skip に入れた決まりは見ない(理由を調べるとき)
         m = self.mpc
-        # しるしの真ん中が赤い札の下になるものは出さない(何の名前か分からなくなる)
-        anchors = [a for a in anchors if not any(t[0] < (a[0] + a[2]) / 2 < t[2] and t[1] < (a[1] + a[3]) / 2 < t[3] for t in self.tags)]
-        for sea in (False, True):
-            for fs in sizes:
-                w, h = (v * m for v in size(fs))
-                for M in anchors:
-                    for _, _, _, box in self._spots(M, w, h):
-                        if any(overlap(box, b) for b, _ in self.taken.near(box)):
-                            continue
-                        own = gap(box, M)
-                        reach = own + 1.0 * m
-                        wide = (box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach)
-                        if any(not overlap(M, o) and gap(box, o) < own + .5 * m for o, _ in self.marks.near(wide)):
-                            continue
-                        probe = [(x, y) for x in np.linspace(box[0], box[2], 3) for y in np.linspace(box[1], box[3], 6)]
-                        if self.route.query(probe)[0].min() < route_gap * m:
-                            continue
-                        if self.land.side(box) is not (not sea):
-                            continue
-                        self.taken.add(box)
-                        self.placed[name] = dict(box=box, mark=M, sea=sea, fs=fs, kind=kind)
-                        return fs, box, M
+        for b, t in self.taken.near(box):
+            if overlap(box, b):
+                why = '赤い札' if t == 'tag' else '名前' if t is None else 'しるし'
+                if why not in skip or b == M:
+                    return why
+        own = gap(text, M)
+        if own > LIMIT * m:
+            return 'しるしから離れる'
+        reach = own + 1.0 * m
+        wide = (box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach)
+        if 'しるし' not in skip and any(not overlap(M, o) and gap(box, o) < own + .5 * m for o, _ in self.marks.near(wide)):
+            return 'ほかの名前・しるし'
+        if '道の線' not in skip:
+            probe = [(x, y) for x in np.linspace(box[0], box[2], 3) for y in np.linspace(box[1], box[3], 6)]
+            if self.route.query(probe)[0].min() < route_gap * m:
+                return '道の線'
+        if '海岸線' not in skip and self.land.side(box) is not (not sea):
+            return '海岸線'
         return None
+
+    def _search(self, anchors, styles, dot, route_gap, skip=()):
+        for sea in (False, True):
+            for card, fs, (w, h) in styles:  # card: 0 縦書き、1 町の札の形、2 横書き
+                w, h = w * self.mpc, h * self.mpc
+                for M in anchors:
+                    for _, _, _, box in self._spots(M, w, h + dot):
+                        text = (box[0], box[1] + dot, box[2], box[3])
+                        if not self._blocked(box, text, M, sea, route_gap, skip):
+                            return dict(box=box, text=text, mark=M, sea=sea, fs=fs, card=card)
+
+    def place(self, name, anchors, styles, dot=0, route_gap=2.5, major=False):
+        # anchors: しるしの枠の候補。styles: [(札の形か, 字の大きさ, (幅, 高さ)(CSS px))] を大きい順に。置けたら True
+        under = lambda a: any(t[0] < (a[0] + a[2]) / 2 < t[2] and t[1] < (a[1] + a[3]) / 2 < t[3] for t in self.tags)
+        dot *= self.mpc
+        # まず、しるしが見える所。だめなら、札の下になるしるしも使い、札のすぐ脇に出す
+        # 大きな町(札の町)は、それでもだめなら、ほかの小さなしるしの上にも置く
+        # 道の線とのあきは、だめなら詰める(線の太さの半分 1.6px より外なので、線には重ならない)
+        tries = [((), route_gap), ((), 1.8)] + ([(('しるし',), 1.8)] if major else [])
+        for skip, near_road in tries:
+            for hidden, group in ((False, [a for a in anchors if not under(a)]), (True, [a for a in anchors if under(a)])):
+                got = group and self._search(group, styles, dot, near_road, skip)
+                if got:
+                    got['under_tag'] = hidden
+                    self.covered |= {n for b, n in self.owners.items() if overlap(got['box'], b) and b != got['mark']}
+                    self.taken.add(got['box'])
+                    self.placed[name] = got
+                    return True
+        self.why[name] = self._reason(anchors, styles, dot, route_gap)
+        return False
+
+    def _reason(self, anchors, styles, dot, route_gap):
+        if not anchors:
+            return '近くに川の水が無い'
+        if all(self.land.at((a[0] + a[2]) / 2, (a[1] + a[3]) / 2) is None for a in anchors):
+            return '大図の絵の外'
+        small = styles[-1:]
+        for why, skip in (('赤い札', ('赤い札',)), ('ほかの名前・しるし', ('名前', 'しるし')), ('道の線', ('道の線',)), ('海岸線', ('海岸線',))):
+            if self._search(anchors, small, dot, route_gap, skip):
+                return why
+        return '2つ以上が重なる'
 
     def check(self):
         # 全部の名前を、置き方とは別に数え直す: すき間の超過・海岸線・赤い札・名前どうし
         m = self.mpc
-        far = [n for n, p in self.placed.items() if gap(p['box'], p['mark']) > LIMIT * m]
+        far = [n for n, p in self.placed.items() if gap(p['text'], p['mark']) > LIMIT * m]
         coast = [n for n, p in self.placed.items() if self.land.side(p['box']) is None]
         tag = [n for n, p in self.placed.items() if any(overlap(p['box'], t) for t in self.tags)]
         idx, pair = Index(40 * m), []
@@ -207,25 +266,22 @@ class Namer:
             idx.add(p['box'], n)
         return dict(names=len(self.placed), far=far, coast=coast, tag=tag, pair=pair,
                     sea=[n for n, p in self.placed.items() if p['sea']],
-                    max_gap=max((gap(p['box'], p['mark']) / m for p in self.placed.values()), default=0))
+                    under_tag=[n for n, p in self.placed.items() if p['under_tag']],
+                    max_gap=max((gap(p['text'], p['mark']) / m for p in self.placed.values()), default=0))
 
-    def export(self):
-        # 名前の字が各図で占める範囲。図の左上を (0, 0)、幅と高さを 1 とした割合 [x, y, w, h]
-        rects = [(meta['name'], E.world(meta, meta['width'], meta['height']), meta['width'], meta['height'])
-                 for _, meta in self.land.tiles]
-        lines = []
-        for p in places():
-            got = self.placed.get(p['name'])
-            if not got:
-                continue
-            box, out = got['box'], []
-            for tile, (x0, y0, mx, my), W, H in rects:
-                tw, th = mx * W, my * H
-                x, y, w, h = (box[0] - x0) / tw, (y0 - box[3]) / th, (box[2] - box[0]) / tw, (box[3] - box[1]) / th
-                if x < 1 and y < 1 and x + w > 0 and y + h > 0:
-                    out.append({'tile': tile, 'box': [round(float(v), 5) for v in (x, y, w, h)]})
-            lines.append(f'  {json.dumps(p["name"], ensure_ascii=False)}: {json.dumps(out)}')
-        BOXES.write_text('{\n' + ',\n'.join(lines) + '\n}\n', encoding='utf8', newline='\n')
+
+def export(namers):
+    # 字の中心(経度・緯度)、字の大きさ(幅 390 の画面の CSS px)、形(0 縦書き、1 町の札、2 横書き)
+    def lonlat(box):
+        X, Y = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        return (round(math.degrees(X / E.R_EARTH), 5),
+                round(math.degrees(2 * math.atan(math.exp(Y / E.R_EARTH)) - math.pi / 2), 5))
+    parts = []
+    for chapter, ns in namers.items():
+        rows = [f'  {json.dumps(n, ensure_ascii=False)}: {json.dumps([*lonlat(p["text"]), p["fs"], int(p["card"])])}'
+                for n, p in ns.placed.items()]
+        parts.append(f' "{chapter}": {{\n' + ',\n'.join(rows) + '\n }')
+    PLACES.write_text('{\n' + ',\n'.join(parts) + '\n}\n', encoding='utf8', newline='\n')
 
 
 def fuda_names():

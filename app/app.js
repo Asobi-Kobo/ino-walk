@@ -251,7 +251,8 @@ async function renderMap(w) {
   const frameW = box.clientWidth * ZOOM[name], frameH = frameW * frame.height / frame.width; // 図1枚の画面での大きさ
   inner.style.width = `${frameW * m.width / frame.width}px`;
   inner.style.aspectRatio = `${m.width} / ${m.height}`; // 絵が読みこまれる前から高さを決め、真ん中に動かせるようにする
-  box.style.height = `${Math.min(frameH, box.clientWidth * 0.95)}px`;
+  box.classList.toggle('large', name === 'large'); // 大図の枠の高さは style.css の .map.large
+  box.style.height = name === 'large' ? '' : `${Math.min(frameH, box.clientWidth * 0.95)}px`;
   if (inner.dataset.level !== name) placeTiles(m, name, frameW, frameH);
   const svg = $('mapSvg');
   svg.setAttribute('viewBox', `0 0 ${m.width} ${m.height}`);
@@ -275,7 +276,7 @@ async function renderMap(w) {
     ${tagged.map(({ x, y }) => { return `<circle cx="${x}" cy="${y}" r="${3.5 * u}" fill="#c8402a" stroke="#2b2118" stroke-width="${u}"/>`; }).join('')}
     ${inside ? `<g transform="translate(${fx} ${fy}) scale(${1.5 * u})"><g class="walker">${FIGURE}</g></g>` : ''}`;
   inner.querySelectorAll('.tag, .here, .ship, .name').forEach(e => e.remove());
-  if (name === 'large') placeNames(m); // 名前の字は大図の絵にだけ描いてある
+  if (name === 'large') placeNames(m); // 大図の絵に名前の字は無い。ここで重ねる
   for (const { p, x, y } of tagged) {
     const el = document.createElement('button');
     el.type = 'button';
@@ -286,6 +287,12 @@ async function renderMap(w) {
     el.style.top = `${y / m.height * 100}%`;
     el.onclick = () => openPlace(p);
     inner.appendChild(el);
+  }
+  // 名前の置き場所は幅 390 の画面で出る札をよけて決めてある。旅人のまわりや別の幅で札の出方が違うときは、名前の方を隠す
+  const tagRects = [...inner.querySelectorAll('.tag')].map(e => e.getBoundingClientRect());
+  for (const el of inner.querySelectorAll('.name')) {
+    const r = el.firstChild.getBoundingClientRect();
+    if (tagRects.some(t => L.overlaps(r, t))) el.hidden = true;
   }
   for (const b of route.boats) { // 船の区間の真ん中に「船」(この図に入っているときだけ)
     const [x, y] = toPx(m, L.pointAt(route, (b.fromAt + b.toAt) / 2));
@@ -313,43 +320,47 @@ async function renderMap(w) {
   el.style.left = `${fx / m.width * 100}%`;
   el.style.top = `${(fy - 46 * u) / m.height * 100}%`;
   inner.appendChild(el);
+  // 地名の札は旅人の右。名前の字や目印に重なるときは、重なりの少ない側へ
+  const nameRects = [...inner.querySelectorAll('.name:not([hidden]) span')].map(e => e.getBoundingClientRect());
+  const covered = () => { const r = el.getBoundingClientRect(); return nameRects.filter(n => L.overlaps(r, n, 6)).length; };
+  const right = covered();
+  if (right) { el.classList.add('left'); if (covered() >= right) el.classList.remove('left'); }
   // 今いる所を真ん中に
   box.scrollLeft = fx / u - box.clientWidth / 2;
   box.scrollTop = fy / u - box.clientHeight / 2;
 }
 
-// 地図の絵に描かれた名前(城・神社・山・川・町)を押せるようにする。字の位置は、描くたびに書き出される boxes から読む。
-// 字は小さいので、押せる範囲は広げる。赤い札(上に重なる)が先に拾う
-let names = []; // { name, kind, body, sources, boxes: [{tile, box}] }
+// 大図の名前(城・神社・山・川・町)を地図に重ねる。置き場所は旅ごとに maps/edo_style.py が決めた data/name_places.json。
+// 文がある名前は押せる。字は小さいので、押せる範囲は広げる。赤い札(上に重なる)が先に拾う
+let names = { places: {}, kinds: {}, notes: {} };
 let down = null; // 指を置いた所と、そのときの地図の位置(動かしたかを見る)
 const at = e => ({ x: e.clientX, y: e.clientY, left: $('map').scrollLeft, top: $('map').scrollTop });
 function placeNames(mo) {
-  for (const n of names) {
-    const hit = n.boxes.map(b => ({ b, t: mo.tiles.find(t => t.meta.image.split('.')[0] === b.tile) })).find(x => x.t);
-    if (!hit) continue;
-    const { t } = hit, [x, y, w, h] = hit.b.box;
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.className = 'name';
-    el.setAttribute('aria-label', `${n.name}(${n.kind})の忠敬の時代`);
-    const px = $('mapInner').clientWidth / mo.width; // 絵の 1px が画面で何 px か
-    el.style.left = `${(t.left + (x + w / 2) * t.width) / mo.width * 100}%`;
-    el.style.top = `${(t.top + (y + h / 2) * t.height) / mo.height * 100}%`;
-    el.style.setProperty('--tw', `${w * t.width * px}px`);
-    el.style.setProperty('--th', `${h * t.height * px}px`);
-    el.note = n;
-    el.onclick = e => {
-      if (e.detail === 0) return openNote(n); // キーボードや読み上げから
-      if (!down || !L.isTap(down, at(e))) return; // 地図を動かした
-      // 押せる範囲が重なる所は、指にいちばん近い字の名前
-      const rects = [...$('mapInner').querySelectorAll('.name')].map(b => {
-        const r = b.getBoundingClientRect(), s = b.style;
-        const tw = parseFloat(s.getPropertyValue('--tw')), th = parseFloat(s.getPropertyValue('--th'));
-        return { note: b.note, hit: r, text: { left: r.left + (r.width - tw) / 2, top: r.top + (r.height - th) / 2, width: tw, height: th } };
-      });
-      openNote(L.nearestName({ x: e.clientX, y: e.clientY }, rects)?.note || n);
-    };
-    $('mapInner').appendChild(el);
+  const inner = $('mapInner'), scale = $('map').clientWidth / 390; // 字の大きさは幅 390 の画面の px で決めてある
+  for (const [name, [lon, lat, fs, style]] of Object.entries(names.places[chapter.id] || {})) {
+    const [x, y] = toPx(mo, [lon, lat]);
+    if (x < 0 || y < 0 || x > mo.width || y > mo.height) continue;
+    const note = names.notes[name], kind = names.kinds[name];
+    const el = document.createElement(note ? 'button' : 'div');
+    el.className = ['name', ['', 'card', 'flat'][style], kind === '川' && 'river'].filter(Boolean).join(' ');
+    el.style.left = `${x / mo.width * 100}%`;
+    el.style.top = `${y / mo.height * 100}%`;
+    el.style.setProperty('--fs', `${fs * scale}px`);
+    el.append(Object.assign(document.createElement('span'), { textContent: name }));
+    if (note) {
+      el.type = 'button';
+      el.setAttribute('aria-label', `${name}(${kind})の忠敬の時代`);
+      el.note = { ...note, name, kind };
+      el.onclick = e => {
+        if (e.detail === 0) return openNote(el.note); // キーボードや読み上げから
+        if (!down || !L.isTap(down, at(e))) return; // 地図を動かした
+        // 押せる範囲が重なる所は、指にいちばん近い字の名前
+        const rects = [...inner.querySelectorAll('button.name:not([hidden])')]
+          .map(b => ({ note: b.note, hit: b.getBoundingClientRect(), text: b.firstChild.getBoundingClientRect() }));
+        openNote(L.nearestName({ x: e.clientX, y: e.clientY }, rects)?.note || el.note);
+      };
+    }
+    inner.insertBefore(el, $('mapSvg')); // 道の線と旅人は名前の上
   }
 }
 // 名前を押したとき: 赤い札と同じシートに「忠敬の時代」だけを出す
@@ -431,12 +442,15 @@ const UNDER = { large: ['mid', 'small'], mid: ['small'], small: [] };
 const srcList = sources => {
   const div = document.createElement('div');
   div.className = 'src';
-  if (sources?.length) div.append('出典:', ...sources.map(s => {
-    const a = document.createElement('a');
-    if (/^https?:\/\//.test(s)) { a.href = s; a.target = '_blank'; a.rel = 'noopener'; }
-    a.textContent = s;
-    return a;
-  }));
+  if (sources?.length) {
+    const labels = L.sourceLabels(sources, siteNames);
+    div.append('出典:', ...sources.map((s, i) => {
+      const a = document.createElement('a');
+      if (/^https?:\/\//.test(s)) { a.href = s; a.target = '_blank'; a.rel = 'noopener'; }
+      a.textContent = labels[i];
+      return a;
+    }));
+  }
   return div;
 };
 const block = (title, body, sources) => {
@@ -466,11 +480,13 @@ const FIGURE = `<image href="walker.png" x="-16" y="-38" width="32" height="42"/
 // ---- 操作 ----
 async function update(fn) { fn(state.settings); await store.save(state); render(); }
 
-// 名前の一覧(位置)と説明文。読めなくても地図は使える(名前が押せないだけ)
+// 名前の置き場所・説明文・出典のサイト名。読めなくても地図は使える(名前が出ない・出典が URL のホスト名になるだけ)
+let siteNames = {};
 async function loadNames() {
   const get = u => fetch(u).then(r => r.json());
-  const [{ places }, boxes, { notes }] = await Promise.all(['../data/places_detail.json', '../data/places_detail_boxes.json', '../data/place_notes.json'].map(get));
-  names = places.filter(p => notes[p.name] && boxes[p.name]).map(p => ({ ...notes[p.name], name: p.name, kind: p.kind, boxes: boxes[p.name] }));
+  const [{ places }, at, { notes }, sites] = await Promise.all(['../data/places_detail.json', '../data/name_places.json', '../data/place_notes.json', '../data/site_names.json'].map(get));
+  names = { places: at, notes, kinds: Object.fromEntries(places.map(p => [p.name, p.kind])) };
+  siteNames = sites;
 }
 
 function bind() {
@@ -481,7 +497,9 @@ function bind() {
     autoMap = false;
     renderMap(whereNow());
   });
-  addEventListener('resize', () => route && renderMap(whereNow())); // 向きを変えたときも今いる所を真ん中に
+  // 向きを変えたときも今いる所を真ん中に。スマホのアドレスバーの出入り(高さだけの変化)では、見ている場所を動かさない
+  let width = innerWidth;
+  addEventListener('resize', () => { if (route && innerWidth !== width) { width = innerWidth; renderMap(whereNow()); } });
   $('mapHereBtn').onclick = () => { autoMap = true; renderMap(whereNow()); };
   document.querySelectorAll('#speedBtns button').forEach(b => b.onclick = () =>
     update(s => { s.speedLog = L.setSpeed(s.speedLog, L.dayKey(), Number(b.dataset.mult)); }));

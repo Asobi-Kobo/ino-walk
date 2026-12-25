@@ -125,14 +125,30 @@ dialog h2 { font-family: var(--serif); font-weight: 500; font-size: 24px; margin
   box-shadow: inset 0 0 22px 4px rgba(120, 78, 34, .32), inset 0 0 3px 1px rgba(90, 58, 26, .35); }
 .map-note { z-index: 3; }
 .map .inner > :not(.tile):not(svg) { z-index: 2; } /* 札・人形は和紙の地紋の上に */
-/* 地図の名前を押せる範囲(字の範囲 --tw×--th より広く、指の大きさ以上)。赤い札より下に置き、札を先に拾う */
-.map .inner > button.name { position: absolute; z-index: 1; transform: translate(-50%, -50%); width: max(44px, calc(var(--tw) + 16px));
-  height: max(44px, calc(var(--th) + 12px)); border: 0; padding: 0; background: none; cursor: pointer; }
+/* 地図の名前: 筆字を紙色のふちで重ねる。大きさ --fs は app.js が画面の幅に合わせて渡し、縦横の寸法は maps/edo_style.py の brush_box・town_box と同じ。
+   押せる名前(button)は字より広く、指の大きさ以上。赤い札より下に置き、札を先に拾う */
+.map .inner > .name[class] { position: absolute; z-index: 1; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center;
+  border: 0; margin: 0; padding: 0; background: none; pointer-events: none; }
+.map .inner > button.name[class] { min-width: 44px; min-height: 44px; padding: 6px 8px; pointer-events: auto; cursor: pointer; }
+.map .inner > .name[hidden] { display: none; }
+.name span { position: relative; writing-mode: vertical-rl; white-space: nowrap; font-family: var(--brush); font-size: var(--fs); line-height: 1.1; letter-spacing: .02em;
+  color: #1c1814; text-shadow: 0 0 2px #f0e6cd, 0 0 2px #f0e6cd, 0 0 3px #f0e6cd, 0 0 4px #f0e6cd; }
+.name.river span { color: #1e465c; }
+.name.flat span { writing-mode: horizontal-tb; }
+.name.card span { padding: .3em; line-height: 1; letter-spacing: .04em; background: rgba(248, 242, 226, .93); outline: 1px solid rgba(46, 38, 30, .9); outline-offset: -1px; text-shadow: none; }
 /* 押せる目印: 字の下の小さな朱の丸 */
-.name::after { content: ""; position: absolute; left: 50%; top: calc(50% + var(--th) / 2 + 1px); width: 3px; height: 3px; margin-left: -2.5px;
+button.name span::after { content: ""; position: absolute; left: 50%; top: calc(100% + 1px); width: 3px; height: 3px; margin-left: -2.5px;
   border: 1px solid var(--shu); border-radius: 50%; background: #fbf4e2; opacity: .85; }
 .name:focus-visible { outline: 2px solid var(--shu); }
 .seg.two:has([hidden]) button { grid-column: 1 / -1; } /* 名前のシートは「忠敬の時代」だけ */
+.here.left { transform: translateX(calc(-100% - 22px)); }
+/* 大図の枠は縦長(画面の8割。オーナーの希望)。高さはここだけで変える。svh はアドレスバーが出入りしても変わらない */
+.map.large { height: 80vh; height: 80svh; }
+/* 地図の出典: ふだんは「＊地図の絵」だけ。OpenStreetMap の表示は、いつも見せる */
+.credit { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.credit details { flex: 1; }
+.credit summary { cursor: pointer; padding: 10px 0; }
+.credit > a { padding: 10px 0; white-space: nowrap; }
 
 /* ---- 旅日記 ---- */
 .btn.slim { min-height: 36px; padding: 4px 12px; font-size: 14px; }

@@ -1,6 +1,6 @@
-// 地図の名前を押す機能を、スマホの幅(390)の本物の画面で確かめて撮る。
+// 地図に重ねた名前と大図の枠を、スマホの幅の本物の画面で旅ごとに確かめて撮る。
 // 前もって: リポジトリ直下で python -m http.server 8157、chrome --headless=new --remote-debugging-port=9357 --user-data-dir=<空のフォルダ>
-// 使い方: node app/test/shots_names.mjs  → docs/samples/place-names-*.png(どれかの確かめが外れたら終了コード 1)
+// 使い方: node app/test/shots_names.mjs  → docs/samples/place-names-*.png と names-after-*.png(どれかの確かめが外れたら終了コード 1)
 import { writeFileSync, mkdirSync } from 'node:fs';
 
 const BASE = process.env.BASE || 'http://localhost:8157/app/?dev=1';
@@ -29,36 +29,16 @@ await cmd('Runtime.enable');
 await cmd('Network.enable');
 await cmd('Network.setCacheDisabled', { cacheDisabled: true });
 await cmd('Network.setBypassServiceWorker', { bypass: true });
-await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
+const size = (width, height) => cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+await size(390, 844);
 await cmd('Emulation.setTouchEmulationEnabled', { enabled: true });
-
 await cmd('Page.navigate', { url: BASE });
-await sleep(2500);
-// 旅人を仙台に置く(shots_detail.mjs と同じ)
-await js(`(async () => {
-  const L = await import('./lib.js'), store = await import('./store.js');
-  const s = await store.load();
-  const g = await (await fetch('../data/chapter1/route.geojson')).json();
-  const r = L.buildRoute(g, 3225), stride = s.settings.strideCm || 70;
-  let km = 0;
-  while (km < 1000 && Math.hypot((L.pointAt(r, km)[0] - 140.873) * 87, (L.pointAt(r, km)[1] - 38.257) * 111) > 1) km += .5;
-  s.days = { [L.addDays(L.dayKey(), -1)]: { steps: Math.ceil(km * 1000 / (stride / 100)), fetchedAt: Date.now(), src: 'dev' } };
-  s.settings.startDate = L.addDays(L.dayKey(), -1);
-  s.settings.speedLog = [];
-  await store.save(s);
-})()`);
-await cmd('Page.reload');
-await sleep(2500);
-await js(`document.querySelector('.chip[data-map="large"]').click()`);
-await sleep(1500);
-await js(`document.querySelector('.map-panel').scrollIntoView()`);
-await sleep(2500);
+await sleep(2000);
 
 const save = (file, data) => writeFileSync(new URL(file, OUT), Buffer.from(data, 'base64'));
-const shotMap = async file => {
-  const r = await js(`(() => { const r = document.getElementById('map').getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
-  save(file, (await cmd('Page.captureScreenshot', { format: 'png', clip: { ...r, scale: 1 } })).data);
-};
+const clip = sel => js(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
+// captureBeyondViewport は使わない(画面の高さが変わり、80svh の枠のスクロール位置がずれる)
+const shotOf = async (sel, file) => save(file, (await cmd('Page.captureScreenshot', { format: 'png', clip: { ...await clip(sel), scale: 1 } })).data);
 const shot = async file => save(file, (await cmd('Page.captureScreenshot', { format: 'png' })).data);
 const touch = async (from, to = from) => {
   await cmd('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
@@ -67,125 +47,140 @@ const touch = async (from, to = from) => {
     await sleep(30);
   }
   await cmd('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await sleep(500);
+  await sleep(400);
 };
 const dlg = () => js(`(() => { const d = document.getElementById('placeDlg'); return d.open ? document.getElementById('placeName2').textContent : null; })()`);
 const close = () => js(`document.getElementById('placeDlg').close()`);
+// 緯度経度を地図の真ん中に出す
+const center = async (lon, lat) => {
+  await js(`(async () => {
+    const L = await import('./lib.js'), metas = [];
+    for (const n of (await (await fetch('maps/index.json')).json()).large) metas.push(await (await fetch('maps/' + n)).json());
+    const m = L.mosaic(metas), merc = a => Math.log(Math.tan(Math.PI / 4 + a * Math.PI / 360)), box = document.getElementById('map'), inner = document.getElementById('mapInner');
+    box.scrollLeft = (${lon} - m.bounds.west) / (m.bounds.east - m.bounds.west) * inner.clientWidth - box.clientWidth / 2;
+    box.scrollTop = (merc(m.bounds.north) - merc(${lat})) / (merc(m.bounds.north) - merc(m.bounds.south)) * inner.clientHeight - box.clientHeight / 2;
+  })()`);
+  await sleep(1500);
+};
 // 名前を地図の真ん中に出して、字の中心(画面の座標)を返す
 const bring = name => js(`(() => {
   const box = document.getElementById('map');
-  const el = [...box.querySelectorAll('.name')].find(b => b.getAttribute('aria-label').startsWith(${JSON.stringify(name + '(')}));
+  const el = [...box.querySelectorAll('button.name:not([hidden])')].find(b => b.textContent === ${JSON.stringify(name)});
   if (!el) return null;
-  const m = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const m = box.getBoundingClientRect(), r = el.firstChild.getBoundingClientRect();
   box.scrollLeft += r.x + r.width / 2 - m.x - m.width / 2;
   box.scrollTop += r.y + r.height / 2 - m.y - m.height / 2;
-  const q = el.getBoundingClientRect();
+  document.querySelector('.map-panel').scrollIntoView();
+  const q = el.firstChild.getBoundingClientRect();
   return { x: q.x + q.width / 2, y: q.y + q.height / 2 };
 })()`);
-
-const home = await js(`(() => { const b = document.getElementById('map'); return [b.scrollLeft, b.scrollTop]; })()`);
-const goHome = () => js(`(() => { const b = document.getElementById('map'); [b.scrollLeft, b.scrollTop] = ${JSON.stringify(home)}; })()`);
-const names = await js(`[...document.querySelectorAll('#mapInner .name')].map(b => b.getAttribute('aria-label').split('(')[0])`);
-check(names.length > 0, `押せる名前 ${names.length}: ${names.join('、')}`);
-
-// 1. 目印のある地図。字の範囲が無い名前(図に描いていない)は押せないだけで、文は残る
-const noBox = await js(`(async () => {
-  const get = u => fetch(u).then(r => r.json());
-  const [{ notes }, boxes] = await Promise.all([get('../data/place_notes.json'), get('../data/places_detail_boxes.json')]);
-  return Object.keys(notes).filter(k => !boxes[k]?.length);
+// 旅 ch(1, 2)を始めた所に旅人を置き、大図を出す
+const start = async ch => {
+  await js(`(async () => { const L = await import('./lib.js'), store = await import('./store.js'); const s = await store.load();
+    const y = L.addDays(L.dayKey(), -1), km = ${ch === 1 ? 1 : 3235};
+    s.days = { [y]: { steps: Math.ceil(km * 1000 / .7), fetchedAt: Date.now(), src: 'dev' } }; s.settings.startDate = y; s.settings.speedLog = []; s.settings.strideCm = 70; await store.save(s); })()`);
+  await cmd('Page.reload');
+  await sleep(2500);
+  await js(`document.querySelector('.chip[data-map="large"]').click()`);
+  await sleep(800);
+  await js(`document.querySelector('.map-panel').scrollIntoView()`);
+};
+// 画面に出ている字の四角で、名前どうし・赤い札・地名の札との重なりを数える
+const overlapReport = () => js(`(async () => {
+  const L = await import('./lib.js'), box = e => e.getBoundingClientRect();
+  const names = [...document.querySelectorAll('#mapInner .name')], shown = names.filter(e => !e.hidden).map(e => ({ n: e.textContent, r: box(e.firstChild) }));
+  const tags = [...document.querySelectorAll('#mapInner .tag')].map(e => ({ n: e.textContent, r: box(e) }));
+  const here = document.querySelector('#mapInner .here'), pairs = [], tag = [];
+  for (let i = 0; i < shown.length; i++) {
+    for (let j = i + 1; j < shown.length; j++) if (L.overlaps(shown[i].r, shown[j].r, 1)) pairs.push(shown[i].n + '×' + shown[j].n);
+    for (const t of tags) if (L.overlaps(shown[i].r, t.r)) tag.push(shown[i].n + '×' + t.n);
+  }
+  return { shown: shown.length, tags: tags.length, hidden: names.filter(e => e.hidden).map(e => e.textContent), pairs, tag,
+    here: here ? shown.filter(s => L.overlaps(s.r, box(here), 6)).map(s => s.n) : [] };
 })()`);
-check(noBox.every(n => !names.includes(n)), `字の範囲が無く押せない名前 ${noBox.length}: ${noBox.join('、')}`);
-await shotMap('place-names-map.png');
 
-// 2. どの名前も、字の真ん中を指で押すと自分の文が開く
-for (const n of names) {
-  const p = await bring(n);
-  await sleep(150);
-  await touch(p);
-  check(await dlg() === n, `押すと開く: ${n}(開いたのは ${await dlg()})`);
-  await close();
+for (const ch of [1, 2]) {
+  for (const [w, h] of [[360, 740], [390, 844]]) {
+    await size(w, h);
+    await start(ch);
+    const o = await overlapReport();
+    check(!o.tag.length && !o.pairs.length, `第${ch}次 幅${w}: 名前 ${o.shown}、札 ${o.tags}、札で隠した ${o.hidden.length}(${o.hidden.join('、')})、名前どうし ${o.pairs.join('、') || 0}、札と ${o.tag.join('、') || 0}、地名の札と ${o.here.join('、') || 0}`);
+  }
+  for (const [key, lon, lat] of [['shiogama', 141.02, 38.31], ['ishinomaki', 141.30, 38.43], ['edo', 139.76, 35.69]]) {
+    await center(lon, lat);
+    await shotOf('#map', `names-after-ch${ch}-${key}.png`);
+  }
+  // 文のある名前は、押すと自分の文が開く
+  const tappable = await js(`[...document.querySelectorAll('#mapInner button.name:not([hidden])')].map(b => b.textContent)`);
+  const failed = [];
+  for (const n of tappable) {
+    const p = await bring(n);
+    await sleep(100);
+    await touch(p);
+    if (await dlg() !== n) failed.push(`${n}→${await dlg()}`);
+    await close();
+  }
+  check(tappable.length > 0 && !failed.length, `第${ch}次: 押せる名前 ${tappable.length}(${tappable.join('、')})、違う文が開いた ${failed.join('、') || 0}`);
 }
 
-// 3. 文を開いた画面
+// ここからは第1次の仙台
+await start(1);
+await center(140.9, 38.3);
+await shotOf('#map', 'place-names-map.png');
+const frame = await js(`(() => { const b = document.getElementById('map'); return { h: b.clientHeight, v: innerHeight }; })()`);
+check(Math.abs(frame.h - frame.v * .8) <= 1, `大図の枠の高さ ${frame.h}px(画面 ${frame.v}px の8割)`);
+await shot('place-names-frame.png');
+
 await touch(await bring('仙台城'));
-await sleep(800);
+await sleep(600);
 await shot('place-names-note.png');
+const links = await js(`[...document.querySelectorAll('#placeDlg .src a')].map(a => a.textContent)`);
+check(links.length > 0 && links.every(t => !t.startsWith('http')), `出典はサイト名: ${links.join('、')}`);
 await close();
 
-// 4. 指で地図を動かしたときは開かない(名前の上から指をすべらせる / マウスで押したまま動かす)
 for (const n of ['仙台城', '太白山']) {
   const p = await bring(n);
   const before = await js(`document.getElementById('map').scrollLeft`);
   await touch(p, { x: p.x - 90, y: p.y });
   const moved = await js(`document.getElementById('map').scrollLeft`) - before;
   check(await dlg() === null && moved > 30, `指で地図を ${Math.round(moved)}px 動かしても開かない: ${n}`);
-  const q = await bring(n);
-  await cmd('Input.dispatchMouseEvent', { type: 'mousePressed', x: q.x - 9, y: q.y, button: 'left', clickCount: 1 });
-  await cmd('Input.dispatchMouseEvent', { type: 'mouseReleased', x: q.x + 9, y: q.y, button: 'left', clickCount: 1 });
-  await sleep(300);
-  check(await dlg() === null, `押したまま 18px 動かして離しても開かない: ${n}`);
   await close();
 }
 
-// 5. 赤い札と名前。名前は札に重ねずに描くので、重なりは無いことが多い。いちばん近い組を撮り、札を名前の上へわざと重ねて優先も確かめる
-await goHome();
-await sleep(800);
-const near = await js(`(() => {
-  const out = [];
-  for (const t of document.querySelectorAll('#mapInner button.tag')) for (const n of document.querySelectorAll('#mapInner .name')) {
-    const a = t.getBoundingClientRect(), b = n.getBoundingClientRect();
-    out.push({ tag: t.textContent, name: n.getAttribute('aria-label').split('(')[0],
-      gap: Math.hypot(Math.max(a.left - b.right, b.left - a.right, 0), Math.max(a.top - b.bottom, b.top - a.bottom, 0)) });
-  }
-  return out.sort((x, y) => x.gap - y.gap)[0];
-})()`);
-console.log(`札といちばん近い名前: ${near.tag}×${near.name}(すき間 ${Math.round(near.gap)}px)`);
-const pair = `const box = document.getElementById('map');
-  const t = [...box.querySelectorAll('button.tag')].find(b => b.textContent === ${JSON.stringify(near.tag)});
-  const n = [...box.querySelectorAll('.name')].find(b => b.getAttribute('aria-label').startsWith(${JSON.stringify(near.name + '(')}));`;
-const centers = () => js(`(() => { ${pair}
-  const c = e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
-  return { tag: c(t), name: c(n) };
-})()`);
-await bring(near.name);
-await sleep(800);
-await js(`(() => { const s = document.createElement('style'); s.id = 'frames'; s.textContent = '.name { outline: 1px dashed #1f5fbf; } button.tag { outline: 2px solid #1f9f4f; outline-offset: 2px; }'; document.head.appendChild(s); })()`);
-await shotMap('place-names-overlap-map.png');
-await js(`document.getElementById('frames').remove()`);
-await touch((await centers()).tag);
-check((await dlg())?.startsWith(near.tag), `並んでいる札を押すと札が開く: ${await dlg()}`);
-await sleep(500);
-await shot('place-names-overlap-open.png');
-await close();
-await touch((await centers()).name);
-check(await dlg() === near.name, `並んでいる名前を押すと名前が開く: ${await dlg()}`);
-await close();
-await js(`(() => { ${pair} t.style.left = n.style.left; t.style.top = 'calc(' + n.style.top + ' + 30px)'; })()`);
-await sleep(200);
-const top = await js(`(() => { ${pair} const r = n.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === t; })()`);
-await touch((await centers()).name);
-check(top && (await dlg())?.startsWith(near.tag), `札を名前に重ねると札が開く: ${await dlg()}`);
+// 赤い札を名前の上にわざと重ねると、札が開く
+const p = await bring('増田');
+await js(`(() => { const t = document.querySelector('#mapInner button.tag'), n = [...document.querySelectorAll('#mapInner button.name')].find(b => b.textContent === '増田');
+  t.style.left = n.style.left; t.style.top = 'calc(' + n.style.top + ' + 30px)'; })()`);
+await touch(p);
+const top = await dlg();
+check(top !== null && top !== '増田', `札を名前に重ねると札が開く: ${top}`);
 await close();
 
-// 6. 押せる範囲が、指すもの(data の緯度経度)から離れていないか。川は名前を書く所の目安なので数えない
-const gaps = await js(`(async () => {
-  const L = await import('./lib.js'), metas = [];
-  for (const n of (await (await fetch('maps/index.json')).json()).large) metas.push(await (await fetch('maps/' + n)).json());
-  const m = L.mosaic(metas), merc = a => Math.log(Math.tan(Math.PI / 4 + a * Math.PI / 360));
-  const { places } = await (await fetch('../data/places_detail.json')).json();
-  const inner = document.getElementById('mapInner'), o = inner.getBoundingClientRect(), out = [];
-  for (const el of inner.querySelectorAll('.name')) {
-    const p = places.find(p => el.getAttribute('aria-label').startsWith(p.name + '('));
-    if (p.kind === '川') continue;
-    const x = o.x + (p.lon - m.bounds.west) / (m.bounds.east - m.bounds.west) * o.width;
-    const y = o.y + (merc(m.bounds.north) - merc(p.lat)) / (merc(m.bounds.north) - merc(m.bounds.south)) * o.height;
-    const r = el.getBoundingClientRect(), tw = parseFloat(el.style.getPropertyValue('--tw')), th = parseFloat(el.style.getPropertyValue('--th'));
-    const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
-    out.push({ name: p.name, fromText: Math.round(Math.hypot(Math.max(Math.abs(x - cx) - tw / 2, 0), Math.max(Math.abs(y - cy) - th / 2, 0))),
-      inHit: x >= r.left && x <= r.right && y >= r.top && y <= r.bottom });
-  }
-  return out;
-})()`);
-console.log('指すものから字までの距離(画面の px)', gaps.map(g => `${g.name} ${g.fromText}${g.inHit ? '' : '(押せる範囲の外)'}`).join('、'));
+// アドレスバーの出入り(高さだけの変化)では、見ている場所が動かない
+await start(1);
+await center(141.0, 38.6);
+const pos = () => js(`(() => { const b = document.getElementById('map'); return [b.scrollLeft, b.scrollTop].map(Math.round).join(','); })()`);
+const was = await pos();
+await size(390, 788);
+await sleep(800);
+check(await pos() === was, `高さだけ変えても同じ場所: ${was} → ${await pos()}`);
+await size(390, 844);
+
+// 枠の外で指を動かすと、ページが上下に動く
+const room = await js(`(() => { document.querySelector('.map-panel').scrollIntoView(); scrollBy(0, -60); const r = document.getElementById('map').getBoundingClientRect(); return { above: Math.round(r.top), below: Math.round(innerHeight - r.bottom), y: scrollY }; })()`);
+await touch({ x: 195, y: 844 - Math.max(room.below, 20) / 2 }, { x: 195, y: 844 - Math.max(room.below, 20) / 2 - 300 });
+await sleep(600);
+check(await js(`scrollY`) > room.y + 50, `枠の下 ${room.below}px で指を上へ動かすと、ページが動く`);
+
+// 出典は閉じていて、OpenStreetMap は見える
+await js(`document.querySelector('.credit').scrollIntoView({ block: 'center' })`);
+const credit = () => js(`(() => { const a = document.querySelector('.credit > a').getBoundingClientRect(); return { open: document.querySelector('.credit details').open, osm: a.width > 0 && a.height > 0 }; })()`);
+const closed = await credit();
+check(!closed.open && closed.osm, '出典は閉じた形で、© OpenStreetMap は見える');
+await shotOf('.map-panel .credit', 'place-names-credit-closed.png');
+await js(`document.querySelector('.credit summary').click()`);
+check((await credit()).open, '押すと説明が開く');
+await shotOf('.map-panel .credit', 'place-names-credit-open.png');
+
 check(errors.length === 0, `画面の例外 ${errors.length} 件 ${errors.join(' / ')}`);
 ws.close();

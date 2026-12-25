@@ -3,7 +3,7 @@
 #  - 飾り: 宿場の家並み、街道の松並木、舟と波、山の大きさと形の変化
 #  - 資料で確かめたもの: 城・神社・山・町・川の名前(data/places_detail.json)、田の広がり(出典は docs/detail-sources.md)
 #  場所はすべて世界の座標(メルカトルの m)で1回だけ決めて、各図に描く。図の境目で位置がずれない。
-#  名前の置き方は edo_names.py。字の範囲は data/places_detail_boxes.json に書き出す。
+#  名前の字は絵に描かない。旅ごとの置き場所は edo_names.py が決めて data/name_places.json に書き出し、アプリが重ねる。
 import io
 import json
 import math
@@ -174,6 +174,14 @@ def wave(k, alpha):
     return sprite(9, 7, paint, k=k)
 
 
+def fuda_mark(k):
+    # 町の札の足もとのしるし(墨の輪に朱の点)
+    def paint(d, u):
+        d.ellipse([.4 * u, .4 * u, 5.2 * u, 5.2 * u], fill=(247, 240, 222, 255), outline=(40, 34, 28, 255), width=round(.8 * u))
+        d.ellipse([1.7 * u, 1.7 * u, 3.9 * u, 3.9 * u], fill=E.SHU + (255,))
+    return sprite(5.6, 5.6, paint, k=k)
+
+
 def dot(k):
     def paint(d, u):
         d.ellipse([.4 * u, .4 * u, 3.6 * u, 3.6 * u], fill=PAPER + (255,), outline=SUMI + (255,), width=round(.7 * u))
@@ -187,7 +195,6 @@ class Plan:
         self.land = N.Land(mpc)
         self.k = self.land.tiles[0][1]['width'] / (E.SCREEN_W * E.ZOOM['large'])  # CSS 1px あたりの図の画素
         self.sprites = []  # (Y, X, 絵, 足元の位置(絵の中の割合))
-        self.brush, self.towns = [], []  # edo_style の draw_brush / draw_towns に渡す
         self.swales = {}
         self.roads, self.chapters = [], []
         lines = []
@@ -201,83 +208,96 @@ class Plan:
                 self.roads.append(np.stack([np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1])], 1))
                 lines.append(q)
                 self.chapters.append(f.parent.name)
-        self.route = cKDTree(np.concatenate(self.roads + lines))
+        self.route = cKDTree(np.concatenate(self.roads + lines))  # 飾りがよける道(両方の旅)
+        by_chapter = {c: np.concatenate([x for d, q, t in zip(self.chapters, self.roads, lines) if d == c for x in (q, t)])
+                      for c in N.chapters()}
         self.rivers = cKDTree(np.concatenate([Q for _, Q, _ in rivs]))
-        self.names = N.Namer(self.land, self.route, mpc)
+        self.namers = {c: N.Namer(self.land, cKDTree(by_chapter[c]), mpc, N.red_tags(mpc, c)) for c in N.chapters()}
         self.solid = N.Index(20 * mpc)  # 飾りがよける物(しるし・名前・飾り)
         self._names(rivs)
-        for p in self.names.placed.values():
-            self.solid.add(p['box'])
-            self.solid.add(p['mark'])
-        for t in self.names.tags:
-            self.solid.add(t, 'tag')
+        for ns in self.namers.values():
+            for p in ns.placed.values():
+                self.solid.add(p['box'])
+                self.solid.add(p['mark'])
+            for t in ns.tags:
+                self.solid.add(t, 'tag')
         self._houses()
         self._pines()
         self._boats()
         self._waves()
 
-    # ---- 名前 ----
+    # ---- 名前(絵には描かない。しるしだけ描いて、字の置き場所は旅ごとに決める) ----
     def _names(self, rivs):
-        ns, k = self.names, self.k
+        k = self.k
         ps = N.places()
         fuda, base = N.fuda_names(), N.base_names()
         famous = {n for n, *_ in E.FAMOUS}
+        notes = json.loads((N.DATA / 'place_notes.json').read_text(encoding='utf8'))['notes']
         # 場所を取る順: 札の町、名のある大きな山、城、神社、元の地図の町、ほかの山、ほかの町、川
         def rank(p):
             if p['kind'] == '町':
                 return 0 if p['name'] in fuda else 4 if p['name'] in base else 6
             return {'山': 1 if p['name'] in famous else 5, '城': 2, '神社': 3, '川': 7}[p['kind']]
         items = sorted(ps, key=rank)  # 同じ順位の中は、データの順
-        marks = {}
-        for p in items:  # しるしの場所は、字より先に全部取る(ほかのしるしの上に字を置かない)
-            if p['kind'] == '川':
-                continue
-            r = (N.CASTLE if p['kind'] == '城' else N.SHRINE if p['kind'] == '神社' else N.peak_rect(p) if p['kind'] == '山'
-                 else N.FUDA_MARK if p['name'] in fuda else N.DOT)
-            X, Y = E.merc(p['lon'], p['lat'])
-            marks[p['name']] = (X, Y, ns.mark(X, Y, r))
         hand = {n: E.river_lines()[i][1] for i, (n, _, _) in enumerate(P.rivers())}
+        rivers = {p['name']: self._river_anchors(p, hand.get(p['name'])) for p in items if p['kind'] == '川'}
         # 城と同じ名の町が近くにあるときは、名前を1つにする(札の町があれば札だけ、ほかは城の名だけ)
         stem = lambda n: {'相馬中村城': '中村', '磐城平城': '平', '鶴ヶ岡城': '鶴岡'}.get(n, n.removesuffix('城').removesuffix('陣屋'))
         castles = {stem(p['name']): p['name'] for p in ps if p['kind'] == '城'}
-        def twin(town, castle_name):  # もう置いてあり、30px より近い
-            a, b = marks[town], marks[castle_name]
-            return math.hypot(a[0] - b[0], a[1] - b[1]) < 30 * self.mpc
+        at = {p['name']: E.merc(p['lon'], p['lat']) for p in ps}
+        twin = lambda a, b: math.hypot(at[a][0] - at[b][0], at[a][1] - at[b][1]) < 30 * self.mpc
+        for chapter, ns in self.namers.items():
+            tag_names = {n for n, _ in N.red_tags(self.mpc, chapter)}
+            marks = {}
+            merged = set()  # 同じ所の町と城は、しるしも名前も1つ(札の町があれば町、ほかは城)
+            for town, c in castles.items():
+                if town in at and town != c and twin(town, c):
+                    merged.add(c if town in fuda else town)
+            for p in items:  # しるしの場所は、字より先に全部取る(ほかのしるしの上に字を置かない)
+                if p['kind'] == '川' or p['name'] in merged:
+                    continue
+                r = (N.CASTLE if p['kind'] == '城' else N.SHRINE if p['kind'] == '神社' else N.peak_rect(p) if p['kind'] == '山'
+                     else N.FUDA_MARK if p['name'] in fuda else N.DOT)
+                marks[p['name']] = ns.mark(p['name'], *at[p['name']], r)
+            for p in items:
+                name, kind = p['name'], p['kind']
+                if name in ns.covered:
+                    ns.why[name] = 'ほかの名前・しるし'
+                    continue
+                if name in tag_names and name not in notes:
+                    ns.why[name] = '同じ名前の赤い札がある'
+                    continue
+                if name in merged:
+                    ns.why[name] = '同じ名の町と城は名前を1つにする'
+                    continue
+                text = lambda fs: (0, fs, E.brush_box(name, fs))
+                flat = lambda fs: (2, fs, E.brush_box(name, fs)[::-1])  # 縦では入らない所だけ、横書き
+                if kind == '川':
+                    styles = [text(9.5), text(8.5), flat(8.5)]
+                elif kind == '町' and name in fuda:
+                    styles = [(1, fs, E.town_box(name, fs)) for fs in (E.TOWN_CSS['large'], 11)] + [text(10.5), text(9), flat(9), flat(8)]
+                else:
+                    fs = {'城': 10.5, '神社': 9.5, '山': 10.5}.get(kind, E.BRUSH_CSS['large'] if name in base else 10.5)
+                    low = 8.5 if fs < 10 else 9
+                    styles = [text(fs), text(low), flat(low), flat(8)]
+                ns.place(name, rivers[name] if kind == '川' else [marks[name]], styles, N.DOT_ROOM if name in notes else 0,
+                         major=kind == '町' and name in fuda)
+        # しるしは図が旅で共通なので、どちらかの旅で名前が出る所に描く
+        shown = set().union(*(ns.placed for ns in self.namers.values()))
+        shown -= set().union(*(ns.covered for ns in self.namers.values()))  # 大きな町の名前の下には、しるしを描かない
         for p in items:
             name, kind = p['name'], p['kind']
-            if kind == '川':
-                self._river(p, hand.get(name))
+            if name not in shown or kind == '川':
                 continue
-            X, Y, M = marks[name]
-            if kind == '城' and stem(name) in marks and stem(name) in ns.placed and twin(stem(name), name):
-                continue
-            if kind == '町' and castles.get(name) in ns.placed and twin(name, castles[name]):
-                continue
-            if kind == '町' and name in fuda:
-                got = ns.place(name, kind, [M], lambda fs: E.town_box(name, fs), (E.TOWN_CSS['large'], 11))
-                if got:
-                    fs, box, _ = got
-                    self.towns.append((name, X, Y, 1, box, fs))
-                continue
-            fs = {'城': 10.5, '神社': 9.5, '山': 10.5}.get(kind, E.BRUSH_CSS['large'] if name in base else 10.5)
-            got = ns.place(name, kind, [M], lambda f: E.brush_box(name, f), (fs, 8.5 if fs < 10 else 9))
-            if not got:
-                continue
-            self._text(name, got, SUMI)
+            X, Y = at[name]
             if kind == '城':
                 self.sprites.append((Y, X, castle(k), (.5, .7)))
             elif kind == '神社':
                 self.sprites.append((Y, X, shrine(k), (.5, .7)))
             elif kind == '町':
-                self.sprites.append((Y, X, dot(k), (.5, .5)))
+                self.sprites.append((Y, X, fuda_mark(k) if name in fuda else dot(k), (.5, .5)))
             elif name not in famous:
                 self._peak(p, X, Y)
-
-    def _text(self, name, got, color):
-        # 字の枠を、draw_brush の「点と左右」の形にする(点は枠の左へ 2.5px、下から 0.35 の高さ)
-        fs, box, _ = got
-        bh = E.brush_box(name, fs)[1]
-        self.brush.append((name, box[0] - 2.5 * self.mpc, box[1] + .35 * bh * self.mpc, 1, fs, False, color))
 
     def _peak(self, p, X, Y):
         m, w = self.mpc, p['width']
@@ -286,7 +306,7 @@ class Plan:
             icon, (ax, ay) = E.mountain_icon(wp, wp * (.85 if p['name'] == '太白山' else .62), 1000 + n + len(p['name']), line_px=self.k * 1.1)
             self.sprites.append((Y - (w * .2 + dy) * m, X + dx * m, icon, (ax / icon.width, ay / icon.height)))
 
-    def _river(self, p, line):
+    def _river_anchors(self, p, line):
         # 緯度経度は名前を書く所の目安。描いてある川はその線の上、ほかは明治の水面のうち目安に近い所
         m = self.mpc
         X, Y = E.merc(p['lon'], p['lat'])
@@ -299,10 +319,7 @@ class Plan:
             pts = pts[np.hypot(pts[:, 0] - X, pts[:, 1] - Y) < 7000] if len(pts) else pts
             pts = pts[::max(1, len(pts) // 600)]
         order = np.argsort(np.hypot(pts[:, 0] - X, pts[:, 1] - Y))[:60]
-        anchors = [(x - m, y - m, x + m, y + m) for x, y in pts[order]]
-        got = self.names.place(p['name'], '川', anchors, lambda f: E.brush_box(p['name'], f), (9.5, 8.5))
-        if got:
-            self._text(p['name'], got, (30, 70, 92))
+        return [(x - m, y - m, x + m, y + m) for x, y in pts[order]]
 
     # ---- 飾り ----
     def put(self, X, Y, img, anchor=(.5, .9), reserve=True, under_tag=False):

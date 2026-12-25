@@ -11,6 +11,7 @@ python -m http.server 8000
 
 - 本番の流れ: http://localhost:8000/app/ (Google Cloud で承認した生成元が `http://localhost:8000` なので、このポートで)。開くと Google のログインをボタン無しで試し、通ればまだ取り込んでいない日の歩数を取り込む。止められたら「歩数を取り込む」を押す。
 - 開発用: http://localhost:8000/app/?dev=1 。ログインせず、「歩数を取り込む」で日付から決まる仮の歩数を入れる。紫の「開発用」の欄で、旅の始まりを10日前にする・記録を消す、ができる。
+- 公開せずスマホで試す: `python app/test/phone.py <このPCのLANのIP>` を実行し、同じ Wi-Fi のスマホで `http://<IP>:8032/` を開く(仙台まで歩いた記録が入った開発用の画面になる)。
 - テスト: `node --test app/test/lib.test.mjs`(距離・取り込んでいない日・90日ごとの分け方・倍速の記録・期間のまとめ・書き出し→読み込みの往復・旅日記の道のりと漢数字)
 - スクリーンショット: `app/test/shots.mjs` の先頭の手順(サーバーと headless Chrome)のあと `node app/test/shots.mjs` → `docs/screens/`
 
@@ -28,7 +29,7 @@ python -m http.server 8000
 
 ## 出典の表示
 
-地図の下に「地図の絵: 国土地理院の標高タイル・ベクトルタイルを加工」「道の線: © OpenStreetMap contributors(ODbL)」を出している。道の線(data/chapter1/route.geojson)は OSM 由来なので、公開するときはこのデータ自体も ODbL で提供する(data/chapter1/README.md)。
+地図の下には「＊地図の絵」(押すと国土地理院の出典と加工の説明が開く)と、いつも見える「© OpenStreetMap」のリンクを出している。道の線(data/chapter1/route.geojson)は OSM 由来なので、公開するときはこのデータ自体も ODbL で提供する(data/chapter1/README.md)。
 
 ## 決まりごと
 

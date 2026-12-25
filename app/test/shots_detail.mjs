@@ -1,4 +1,4 @@
-// 大図の描き込みを、スマホの幅(390)で地域ごとに撮り(今の絵と直した絵)、名前の字が赤い札の下にかくれていないかを本物の画面で確かめる。
+// 大図の描き込みを、スマホの幅(390)で地域ごとに撮る(今の絵と直した絵)。名前と赤い札の確かめは shots_names.mjs。
 // 前もって: maps/edo_style.py <out/detail/full> large-… --detail で全部の大図を書き、
 //           リポジトリ直下で python -m http.server 8123、chrome --headless=new --remote-debugging-port=9335 --user-data-dir=<空のフォルダ>
 // 使い方: node app/test/shots_detail.mjs  → out/shots/<地域>-{now,new}.png
@@ -79,34 +79,4 @@ for (const [view, ch, lon, lat] of VIEWS) {
   console.log('撮った', view);
 }
 
-// 両方の章の札を(重なりで省かれる分も)全部立てて、名前の字の範囲(places_detail_boxes.json)と重ならないか。全部の大図で
-const hit = await js(`(async () => {
-  const boxes = await (await fetch('../data/places_detail_boxes.json')).json();
-  const inner = document.getElementById('mapInner'), o = inner.getBoundingClientRect();
-  const L = await import('./lib.js'), metas = [];
-  for (const n of (await (await fetch('maps/index.json')).json()).large) metas.push(await (await fetch('maps/' + n)).json());
-  const m = L.mosaic(metas), merc = a => Math.log(Math.tan(Math.PI / 4 + a * Math.PI / 360));
-  const fx = lon => (lon - m.bounds.west) / (m.bounds.east - m.bounds.west), fy = lat => (merc(m.bounds.north) - merc(lat)) / (merc(m.bounds.north) - merc(m.bounds.south));
-  const rects = [];
-  for (const [name, list] of Object.entries(boxes)) for (const { tile, box: [x, y, w, h] } of list) {
-    const b = metas.find(t => t.name === tile).bounds, l = fx(b.west), r = fx(b.east), t = fy(b.north), u = fy(b.south);
-    rects.push({ name, l: o.x + (l + x * (r - l)) * o.width, t: o.y + (t + y * (u - t)) * o.height, r: o.x + (l + (x + w) * (r - l)) * o.width, b: o.y + (t + (y + h) * (u - t)) * o.height });
-  }
-  const bad = [];
-  let tags = 0;
-  for (const c of await (await fetch('chapters.json')).json()) {
-    for (const f of (await (await fetch(c.route)).json()).features) {
-      if (f.geometry.type !== 'Point' || f.properties.kind === '通過点') continue;
-      const [lon, lat] = f.geometry.coordinates, el = document.createElement('button');
-      el.className = 'tag'; el.textContent = f.properties.name;
-      el.style.left = fx(lon) * 100 + '%'; el.style.top = fy(lat) * 100 + '%';
-      inner.appendChild(el);
-      const q = el.getBoundingClientRect(); el.remove(); tags++;
-      for (const a of rects) if (a.l < q.right && q.left < a.r && a.t < q.bottom && q.top < a.b) bad.push(a.name + ' × ' + f.properties.name);
-    }
-  }
-  return { names: rects.length, tags, bad };
-})()`);
-console.log('画面での確認', hit);
-if (!hit.names || hit.bad.length) process.exitCode = 1;
 ws.close();
