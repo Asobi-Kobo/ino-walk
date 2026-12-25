@@ -20,6 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "proto"))
 import make_basemaps as mb  # fetch(タイルは proto/cache)、dem_mosaic、rivers、lon2x/lat2y、MAPS(線の太さ・等高線)、SS
+sys.path.insert(0, os.path.join(HERE, ".."))
+import old_coast
 import contourpy
 import mapbox_vector_tile
 
@@ -74,6 +76,9 @@ def build(kind, fr, out_dir, guide=True):
     xs = ((np.arange(PW) + 0.5) / k + px0 - ox).astype(int)
     dem = dem[np.ix_(ys, xs)]
     ground = ~np.isnan(dem)  # 標高がある = 海でない(湖も含む)
+    mpp = 2 * math.pi * 6378137 / (256 * 2 ** z) / k * math.cos(math.radians((fr["north"] + fr["south"]) / 2))
+    # 現代の埋め立て地を海に戻す(maps/old_coast.json にある枠だけ)
+    ground = old_coast.fix(fr["id"], ground, (np.arange(PW) + 0.5) / k + px0, (np.arange(PH) + 0.5) / k + py0, z, mpp, mb.fetch)
 
     # 湖: 水域の多角形 ∩ 標高のある所。細い川は開く処理(opening)で消す
     wimg = Image.new("L", (PW, PH), 0)
@@ -84,7 +89,6 @@ def build(kind, fr, out_dir, guide=True):
         wd.polygon([((x - wpx0) * wk, (y - wpy0) * wk) for x, y in outer], fill=1)
         for h in holes:
             wd.polygon([((x - wpx0) * wk, (y - wpy0) * wk) for x, y in h], fill=0)
-    mpp = 2 * math.pi * 6378137 / (256 * 2 ** z) / k * math.cos(math.radians((fr["north"] + fr["south"]) / 2))
     r = max(1, round(KINDS[kind]["lake_min_m"] / 2 / mpp))
     lake = ndimage.binary_opening((np.asarray(wimg) > 0) & ground, structure=np.ones((2 * r + 1, 2 * r + 1), bool))
     land = ground & ~lake
@@ -139,6 +143,7 @@ def build(kind, fr, out_dir, guide=True):
         "lines": {"coast_px": base["coast_w"], "river_px": base["river_w"], "contour_px": base["contour_w"],
                   "contour_levels_m": base["levels"], "index_contour_every_m": base["index_every"]},
         "water": "海 = 標高タイルのデータなし。湖 = ベクトルタイルの水域のうち標高のある所(幅約300m未満の川の水域は除く)。海岸線の線は湖岸も描く",
+        **({"coast": old_coast.NOTE} if fr["id"] in old_coast.SPEC else {}),
         "stays": fr["stays"],
         **({"overlap_px": fr["overlap_px"]} if "overlap_px" in fr else {}),
         "sources": {"dem": f"国土地理院 標高タイル dem_png z{z}", "river": f"国土地理院 ベクトルタイル experimental_bvmap river z{rz}",

@@ -17,6 +17,17 @@ proto/.venv/Scripts/python -X utf8 maps/chapter2/make_maps.py  # 下絵を作る
 - **中図**: 第1次の中図 mid-001〜004(絵は塗り済み)が覆う道の点は 7,101 点のうち 5,785 点(81%)。覆わない点(伊豆半島・駿河湾の西側・三浦半島・房総半島の南)を、mid-001 と同じ画素の並びに 128px ずつ重ねた枠(`overlap_px`)で、覆う点がいちばん多い枠から順に選んだ。2枚(mid-006・007)で足りた。
 - 枠が少ししか道に触れない所: large-033(道 約2km、北朝夷のはずれ)、large-036(約14km、綾里)。大図の格子を第1次と同じにしたための端数で、格子をずらせば減らせますが、そうすると第1次の枠と重ならなくなります。
 
+## 江戸後期に近づけた海岸線(見本: large-027 だけ)
+`maps/old_coast.json` に id がある枠は、下絵を作るときに `maps/old_coast.py` が現代の埋め立て地を海に戻します(出典と残した所は `docs/detail-sources.md`)。直した大図を作り直す手順:
+
+```sh
+python -X utf8 maps/old_coast.py                                          # 自己点検
+proto/.venv/Scripts/python -X utf8 maps/chapter2/make_maps.py large-027   # 下絵と陸地マスク
+python -X utf8 data/chapter2/shore.py                                     # 海に落ちる道を岸に寄せる(2回かけても同じ)
+python -X utf8 maps/edo_style.py out/s large-001 large-027 …(大図の全部) --detail   # 絵・名前の検査・data/name_places.json
+```
+最後に `out/s/large-*.webp` を `app/maps/` に写します。
+
 ## 塗りの費用の見積もり(`maps/chapter1/paint_flash.py`、1回 $0.101、1枠 1〜3回)
 | 範囲 | 枠 | 最小(1回ずつ) | 最大(3回ずつ) |
 | --- | --- | --- | --- |
@@ -29,4 +40,4 @@ proto/.venv/Scripts/python -X utf8 maps/chapter2/make_maps.py  # 下絵を作る
 - 塗った絵を `maps/chapter2/{large,mid}/<id>_painted.png` に置いたら、`app/make_maps.py` が見る場所(`maps/chapter1/…`)に合わせる必要があります(今は第1次の `maps/chapter1/` だけを見ます)。
 
 ## 出典
-国土地理院の標高タイル(dem_png)とベクトルタイル(experimental_bvmap の river・waterarea)を加工して作成しました。利用規約は `proto/README.md` を見てください。
+国土地理院の標高タイル(dem_png)とベクトルタイル(experimental_bvmap の river・waterarea)を加工して作成しました。large-027 の海岸線は、地理院タイル(明治期の低湿地)を加工し、横浜は国立国会図書館の伊能大図 第93図を見て直しました。利用規約は `proto/README.md` を見てください。
