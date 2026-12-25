@@ -451,9 +451,11 @@ function placeTiles(mo, level, frameW, frameH) {
     img.className = cls;
     img.alt = alt;
     img.dataset.src = src;
-    // 1px 大きく置く。画面の細かさが 2.625 倍などの端末では、境目が小数の画素になり、下の海が細い線に透ける
+    // 大図は 1px 大きく置く。画面の細かさが 2.625 倍などの端末では、境目が小数の画素になり、下の海が細い線に透ける。
+    // 中図は図どうしが重なるので、伸ばすと重なりの字や線が二重にぶれる
+    const grow = level === 'large' ? '1px' : '0px';
     Object.assign(img.style, { left: `${r.left / mo.width * 100}%`, top: `${r.top / mo.height * 100}%`,
-      width: `calc(${r.width / mo.width * 100}% + 1px)`, height: `calc(${r.height / mo.height * 100}% + 1px)` }, style);
+      width: `calc(${r.width / mo.width * 100}% + ${grow})`, height: `calc(${r.height / mo.height * 100}% + ${grow})` }, style);
     inner.prepend(img); // あとに足した絵ほど下になる
     tileWatch.observe(img);
   };
