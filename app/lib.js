@@ -112,11 +112,15 @@ export const routeTags = (places, toScreen, extra = []) => pickLabels([...extra,
     prio: p.kind === '宿泊地' ? p.nights || 1 : 1000 }; }), 40)], 40).filter(t => !t.here);
 
 // その旅の地図に出せない名前の文は、いちばん近い赤い札(30km まで)のシートで読めるようにする。札 stop に付く名前の一覧
-export const nearbyNotes = (stop, tags, places, notes, shown) => places.filter(p => notes[p.name] && !shown[p.name]).filter(p => {
+export const nearbyNotes = (stop, tags, places, notes, shown, km = 30) => places.filter(p => notes[p.name] && !shown[p.name]).filter(p => {
   const d = c => haversineKm(c, [p.lon, p.lat]);
   const best = tags.reduce((a, b) => d(b.p.coord) < d(a.p.coord) ? b : a, tags[0]);
-  return best && best.p.name === stop && d(best.p.coord) <= 30;
+  return best && best.p.name === stop && d(best.p.coord) <= km;
 }).map(p => p.name);
+
+// 名前のシートには、近く(10km まで)で地図に出せない名前の文も出す(町と城で名前を1つにした福山など、赤い札が近くに無いか、旅人で隠れることがある)
+export const nearNameNotes = (name, places, notes, shown) => nearbyNotes(name,
+  places.filter(p => notes[p.name] && shown[p.name]).map(p => ({ p: { name: p.name, coord: [p.lon, p.lat] } })), places, notes, shown, 10);
 
 // 地図の名前を押す: 指(地図の位置 left/top も)が slop px より動いていたら、地図を動かしたとみなす
 export const isTap = (down, up, slop = 10) =>

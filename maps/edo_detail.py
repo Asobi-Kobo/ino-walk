@@ -298,8 +298,9 @@ class Plan:
                     fs = {'城': 10.5, '神社': 9.5, '山': 10.5}.get(kind, E.BRUSH_CSS['large'] if name in base else 10.5)
                     low = 8.5 if fs < 10 else 9
                     styles = [text(fs), text(low), flat(low), flat(8)]
-                ns.place(name, rivers[name] if kind == '川' else [marks[name]], styles, N.DOT_ROOM if name in notes else 0,
-                         major=kind == '町' and name in fuda)
+                # 押せる名前は朱の丸の分も空ける。空きが無ければ、名前を消さずに、丸がとなりにかかるのを許す
+                any(ns.place(name, rivers[name] if kind == '川' else [marks[name]], styles, dot, major=kind == '町' and name in fuda)
+                    for dot in ((N.DOT_ROOM, 0) if name in notes else (0,)))
         # しるしは図が旅で共通なので、どちらかの旅で名前が出る所に描く
         shown = set().union(*(ns.placed for ns in self.namers.values()))
         shown -= set().union(*(ns.covered for ns in self.namers.values()))  # 大きな町の名前の下には、しるしを描かない

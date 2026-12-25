@@ -498,16 +498,15 @@ test('地図の名前: 押せる範囲が重なる所は、指に近い字の名
   assert.equal(L.nearestName({ x: 300, y: 20 }, rects), null);
 });
 
-test('地図の名前: 仙台の文はどれも地図の名前に結べて、出典がある', () => {
+test('地図の名前: 文はどれも地図の名前に結べて、出典がある', () => {
   const read = f => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
   const { places } = read('places_detail'), { notes } = read('place_notes');
-  assert.equal(Object.keys(notes).length, 26);
+  assert.equal(Object.keys(notes).length, 139);
   for (const [name, n] of Object.entries(notes)) {
     const same = places.filter(p => p.name === name);
     assert.equal(same.length, 1, `${name}: 地図の名前が ${same.length} 件`);
     const [p] = same;
-    assert.ok(p.lon > 140.5 && p.lon < 141.45 && p.lat > 37.95 && p.lat < 38.6, `${name} が仙台の外`);
-    assert.ok(n.body.length >= 90 && n.body.length <= 200, `${p.name}: ${n.body.length}字`);
+    assert.ok(n.body.length >= 50 && n.body.length <= 200, `${p.name}: ${n.body.length}字`);
     assert.ok(n.sources.length && n.sources.every(s => /^https?:\/\//.test(s.url) && s.checked), `${p.name} の出典`);
     if (n.missing) assert.match(n.body, /記録.*見つかっていません/, p.name);
   }
@@ -561,12 +560,15 @@ test('赤い札: 旅人がどこにいても、いつもは出ない札が出て
   }
 });
 
-test('地図に出せない名前の文は、近くの赤い札で読める', () => {
+// 名前を押したシートに出る、近くの出せない名前
+const nearName = (places, notes, shown) => Object.keys(shown).filter(n => notes[n]).flatMap(n => L.nearNameNotes(n, places, notes, shown));
+
+test('地図に出せない名前の文は、近くの赤い札か、近くの名前で読める', () => {
   const read = f => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
   const { places } = read('places_detail'), { notes } = read('place_notes'), at = read('name_places');
   for (const ch of Object.keys(at)) {
-    const tags = largeTags(ch), got = tags.flatMap(t => L.nearbyNotes(t.p.name, tags, places, notes, at[ch]));
-    assert.deepEqual(got.sort(), Object.keys(notes).filter(n => !at[ch][n]).sort(), `${ch}: 読めない名前がある`);
+    const tags = largeTags(ch), got = tags.flatMap(t => L.nearbyNotes(t.p.name, tags, places, notes, at[ch])).concat(nearName(places, notes, at[ch]));
+    assert.deepEqual([...new Set(got)].sort(), Object.keys(notes).filter(n => !at[ch][n]).sort(), `${ch}: 読めない名前がある`);
   }
 });
 
@@ -580,8 +582,8 @@ test('旅人がいて近くの赤い札が消えても、出せない名前の�
     let hidden = 0;
     for (let i = 0; i < stops; i++) {
       const tags = largeTags(ch, i);
-      const got = tags.flatMap(t => L.nearbyNotes(t.p.name, tags, places, notes, at[ch])).sort();
-      assert.deepEqual(got, want, `${ch}: 旅人が${i}番目の地点のとき読めない名前がある`);
+      const got = tags.flatMap(t => L.nearbyNotes(t.p.name, tags, places, notes, at[ch])).concat(nearName(places, notes, at[ch]));
+      assert.deepEqual([...new Set(got)].sort(), want, `${ch}: 旅人が${i}番目の地点のとき読めない名前がある`);
       hidden += all.some(n => !tags.some(t => t.p.name === n));
     }
     assert.ok(hidden, '旅人が札を消す場合を通っていない');

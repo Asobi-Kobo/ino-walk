@@ -390,7 +390,7 @@ function openNote(n) {
     b.onclick = null;
   });
   $('placeSide').replaceChildren(block('', n.body, n.sources.map(s => s.url)));
-  $('placeOthers').replaceChildren();
+  $('placeOthers').replaceChildren(...nearBlocks(L.nearNameNotes(n.name, names.list, names.notes, names.places[chapter.id] || {})));
   $('placeDlg').showModal();
 }
 
@@ -481,6 +481,7 @@ const block = (title, body, sources) => {
   d.append(...(title ? [h] : []), p, srcList(sources));
   return d;
 };
+const nearBlocks = list => list.map(n => block(`近くの名前: ${n}`, names.notes[n].body, names.notes[n].sources.map(s => s.url)));
 function openPlace(p, tags) {
   const sheet = L.placeSheet(stories, p.name);
   $('placeKind').textContent = p.kind === '宿泊地' ? `宿場${p.nights > 1 ? `・${p.nights}泊` : ''}` : p.kind;
@@ -494,7 +495,7 @@ function openPlace(p, tags) {
   document.querySelectorAll('#placeDlg [data-side]').forEach(b => { b.hidden = false; b.onclick = () => show(b.dataset.side); });
   show('then');
   $('placeOthers').replaceChildren(...sheet.others.map(x => block(`${x.kind}: ${x.title}`, x.body, x.sources)),
-    ...nearNames(p.name, tags).map(n => block(`近くの名前: ${n}`, names.notes[n].body, names.notes[n].sources.map(s => s.url))));
+    ...nearBlocks(nearNames(p.name, tags)));
   $('placeDlg').showModal();
 }
 // 水墨淡彩の旅人(菅笠・墨の羽織・朱の風呂敷包み・杖、右へ歩く)。絵は walker.png(32x42 単位、足もとが原点で上から38単位)

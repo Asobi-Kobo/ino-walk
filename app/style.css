@@ -63,7 +63,7 @@ button.tag { cursor: pointer; pointer-events: auto; font-weight: 400; }
 .src { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; font-size: 13px; margin-top: 6px; }
 .src a { color: var(--shu-dark); }
 dialog { max-height: 85vh; overflow-y: auto; }
-.tag { position: absolute; transform: translate(-50%, calc(-100% - 7px)); writing-mode: vertical-rl; white-space: nowrap; line-height: 1;
+.tag { position: absolute; transform: translate(-50%, calc(-100% - clamp(7px, 1.8vw, 8px))) /* 幅 390 より広い画面でも、地図に対するすき間を保つ(下の名前にかからない) */; writing-mode: vertical-rl; white-space: nowrap; line-height: 1;
   font-family: var(--brush); font-size: 15px; letter-spacing: .05em; background: var(--shu); color: #fff8ea; padding: .3em .25em;
   border: 2px solid var(--shu-dark); border-radius: 2px; box-shadow: 1px 2px 0 rgba(0,0,0,.25); pointer-events: none; }
 .credit { font-size: 11px; color: var(--muted); padding: 4px 12px 0; }

@@ -102,7 +102,7 @@ const overlapReport = () => js(`(async () => {
 
 for (const ch of [1, 2]) {
   const tagSets = new Set();
-  for (const [w, h] of [[360, 740], [412, 915], [430, 932], [390, 844]]) {
+  for (const [w, h] of [[360, 740], [412, 915], [430, 932], [440, 956], [390, 844]]) {
     await size(w, h);
     await start(ch);
     const o = await overlapReport();
@@ -116,12 +116,12 @@ for (const ch of [1, 2]) {
   }
   // 文のある名前は、押すと自分の文が開く
   const tappable = await js(`[...document.querySelectorAll('#mapInner button.name:not([hidden])')].map(b => b.textContent)`);
-  const failed = [];
+  const failed = [], bodies = await js(`fetch('../data/place_notes.json').then(r => r.json()).then(d => Object.fromEntries(Object.entries(d.notes).map(([k, v]) => [k, v.body])))`);
   for (const n of tappable) {
     const p = await bring(n);
     await sleep(100);
     await touch(p);
-    if (await dlg() !== n) failed.push(`${n}→${await dlg()}`);
+    if (await dlg() !== n || await js(`document.querySelector('#placeSide p').textContent`) !== bodies[n]) failed.push(`${n}→${await dlg()}`);
     await close();
   }
   check(tappable.length > 0 && !failed.length, `第${ch}次: 押せる名前 ${tappable.length}(${tappable.join('、')})、違う文が開いた ${failed.join('、') || 0}`);
@@ -129,7 +129,7 @@ for (const ch of [1, 2]) {
 
 // 出せない名前の文は、近くの赤い札のシートで読める
 await start(2);
-for (const [tag, want] of [['門脇', []], ['塩釜', ['塩竈', '鹽竈社']], ['吉田浜', ['亘理']], ['大塚浜', ['小野']], ['大河原', ['村田']]]) {
+for (const [tag, want] of [['門脇', []], ['塩釜', ['鹽竈社']], ['吉田浜', ['亘理']], ['大塚浜', ['小野']], ['大河原', ['村田']]]) {
   const got = await js(`(() => { const t = [...document.querySelectorAll('#mapInner button.tag')].find(b => b.textContent === ${JSON.stringify(tag)});
     if (!t) return null; t.click(); return [...document.querySelectorAll('#placeOthers h3')].map(h => h.textContent).filter(x => x.startsWith('近くの名前')).map(x => x.split(': ')[1]); })()`);
   check(got && want.every(n => got.includes(n)), `第2次 ${tag} の札の近くの名前: ${got?.join('、') || 'なし'}`);

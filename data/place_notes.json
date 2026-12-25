@@ -184,6 +184,826 @@
       "sources": [
         { "url": "https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0205_naruse/0205_naruse_01.html", "checked": "鳴瀬川の歴史: 元禄元年ごろから南郷村練牛・大柳境〜河口を直線化。明治11年に河口の野蒜築港が国直轄で着工、北上川・阿武隈川と運河で結ばれたが、災害や財政の問題で中止。" }
       ]
+    },
+    "江戸": {
+      "body": "蝦夷地の西別まで行った忠敬が、深川黒江町に帰ってきたのは寛政12年(1800)10月21日でした。出発した閏4月19日から、半年を超える旅です。日記には、供の4人が一日も病気をせず、無事に帰れたことをありがたく思うと書かれています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=180", "checked": "閏4月19日に出立し西別まで往来して帰府。供の4人は一日も病まなかったと記す。" }
+      ]
+    },
+    "熊谷": {
+      "body": "忠敬は享和2年(1802)10月、熊谷の宿で雨と大雪に足止めされました。ようやく出発した21日、宿場の出口で測ったのは、富士山、筑波山、日光山、浅間山といった山々です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=5", "checked": "熊谷宿に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=5", "checked": "熊谷宿で雨のため逗留した。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=5", "checked": "大雪のち雨で逗留した。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=582", "checked": "熊谷宿の出口で富士山・筑波山・日光山・浅間山などを測った。" }
+      ]
+    },
+    "忍城": {
+      "body": "文化6年(1809)9月6日、忠敬は忍の行田町に泊まりました。その300年ほど前、この地に来た連歌師の宗長は、城の館を沼の水が幾重にも囲み、霜枯れの蘆が広がって水鳥や雁がたくさん見えた、と書いています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=1923", "checked": "忍の行田町に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%BF%8D%E5%9F%8E-179793", "checked": "1509年ごろ訪れた連歌師の宗長が、沼に囲まれ水鳥や雁の多い城の様子を記した。" }
+      ]
+    },
+    "岩槻城": {
+      "body": "忠敬が文化6年(1809)9月3日に岩槻の城下に入ると、城主、大岡主膳の家来が出迎えました。大岡氏は、江戸の中ごろから代々この城の主をつとめた家です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=1920", "checked": "岩槻城下に泊まり、大岡主膳の家士が出迎えた。" },
+        { "url": "https://kotobank.jp/word/%E5%B2%A9%E6%A7%BB%E5%9F%8E-179724", "checked": "江戸中期に大岡忠光が入り、以後大岡氏が城主。" }
+      ]
+    },
+    "八王子": {
+      "body": "文化8年(1811)5月5日、忠敬の隊は八王子の宿に泊まりました。八王子は絹織物の町で、「桑都」とも呼ばれました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "八王子宿に泊まった。小仏駅側からの区間を後手の隊が測った。" },
+        { "url": "https://kotobank.jp/word/%E5%85%AB%E7%8E%8B%E5%AD%90-114752", "checked": "絹織物の産地・集散地で桑都と呼ばれた。" }
+      ]
+    },
+    "府中": {
+      "body": "忠敬の隊は文化8年(1811)5月6日、府中の番場宿に泊まりました。府中という名のもとは、ここが武蔵の国の役所、国府の地だったことです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "府中番場宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%BA%9C%E4%B8%AD-618954", "checked": "武蔵国府の地で、甲州街道の宿場町。" }
+      ]
+    },
+    "日野": {
+      "body": "忠敬の隊は文化8年(1811)5月6日、八王子の町はずれから日野宿へと測り進みました。日野の町が「日野宿」と呼ばれるようになったのは、1684年のことです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "八王子新町の境から日野宿を通って測った。" },
+        { "url": "https://kotobank.jp/word/%E6%97%A5%E9%87%8E%E5%AE%BF-1399944", "checked": "貞享元年に日野町が日野宿と称されるようになった。" }
+      ]
+    },
+    "浦和": {
+      "body": "享和3年(1803)10月6日、忠敬は桶川で昼食をとり、浦和の宿に泊まりました。浦和は、戦国のころから市が開かれていた町です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=7", "checked": "桶川宿で中食をとり、浦和宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E6%B5%A6%E5%92%8C%E7%94%BA-3037566", "checked": "戦国期に市が開かれ、江戸時代は中山道の宿駅。" }
+      ]
+    },
+    "板橋": {
+      "body": "忠敬が板橋の宿で昼食をとった享和3年(1803)10月7日の日記には、高橋先生からの使いのことが出てきます。板橋の宿場は、江戸側から平尾、中、上の三つの宿でできていました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=7", "checked": "板橋宿で中食をとり、高橋先生の使いがあった。" },
+        { "url": "https://kotobank.jp/word/%E6%9D%BF%E6%A9%8B%E5%AE%BF-817786", "checked": "平尾宿・中宿・上宿の三宿で構成された。" }
+      ]
+    },
+    "越谷": {
+      "body": "蝦夷地へ向かう忠敬が、旅の最初の夜を過ごしたのは、今の越谷市にあった大沢の宿でした。この日は富岡八幡宮にお参りし、浅草の天文台に寄って、高橋先生からお酒をいただいています。越ヶ谷の宿は元荒川の両側に町があり、泊まる店や休む店は、大沢の側に多くありました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=1", "checked": "富岡八幡宮に参詣し、浅草天文台で高橋先生に酒をいただき、大沢宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E8%B6%8A%E8%B0%B7-501065", "checked": "越ヶ谷宿は元荒川の両岸の町を合わせた宿で、旅籠屋や茶屋の多くは大沢町にあった。" }
+      ]
+    },
+    "蕨": {
+      "body": "忠敬が蕨の宿に泊まったのは享和2年(1802)10月22日。蕨は中山道の宿場で、荒川を渡る戸田の渡しの手前にありました。次の日、忠敬は荒川を舟で渡り、江戸の深川へ帰っています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=583", "checked": "蕨宿に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=5", "checked": "荒川を舟で渡り深川黒江町に着いた。" },
+        { "url": "https://kotobank.jp/word/%E8%95%A8-665582", "checked": "荒川の戸田の渡しをひかえた中山道の宿駅。" }
+      ]
+    },
+    "桶川": {
+      "body": "熊谷の出口で山々を測った忠敬は、その日、桶川の宿に泊まりました。享和2年(1802)10月21日のことです。桶川は、紅花がさかんに売り買いされた宿場町でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=582", "checked": "熊谷宿の出口で山々を測り、桶川宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E6%A1%B6%E5%B7%9D-451950", "checked": "中山道の宿場町。紅花の取引が盛んだった。" }
+      ]
+    },
+    "利根川": {
+      "body": "忠敬は享和2年(1802)6月14日、房川という川を渡りました。日記には「板東太郎川の上流なり」と書き添えられています。板東太郎は、利根川の呼び名です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=456", "checked": "房川を渡り、板東太郎川の上流だと記した。" },
+        { "url": "https://kotobank.jp/word/%E5%88%A9%E6%A0%B9%E5%B7%9D-105533", "checked": "坂東太郎とも呼ばれる。" }
+      ]
+    },
+    "荒川": {
+      "body": "文化6年(1809)8月29日、忠敬は洪水の荒川に行き当たりました。日記によると、「町見」をしてから渡っています。町見は、土地の遠さや高さを測る技のことです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=1917", "checked": "荒川が洪水のため町見して渡った。" },
+        { "url": "https://eco.mtk.nao.ac.jp/koyomi/exhibition/019/", "checked": "町見術は土地の遠近高低を測る測量術。" }
+      ]
+    },
+    "多摩川": {
+      "body": "享和元年(1801)4月3日、忠敬は六郷川の川幅を測りました。六郷川は、多摩川の河口近くの呼び名です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=201", "checked": "六郷川の幅を測った。" },
+        { "url": "https://kotobank.jp/word/%E5%A4%9A%E6%91%A9%E5%B7%9D-94282", "checked": "河口付近は六郷川と呼ばれる。" }
+      ]
+    },
+    "相模川": {
+      "body": "文化8年(1811)11月27日、忠敬の隊は高田村から相模川を渡り、田村まで測りました。この川は、河口の近くでは「馬入川」とも呼ばれます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=2726", "checked": "高田村から相模川を渡り田村まで測った。" },
+        { "url": "https://kotobank.jp/word/%E7%9B%B8%E6%A8%A1%E5%B7%9D-68554", "checked": "河口付近は馬入川と呼ばれる。" }
+      ]
+    },
+    "古河城": {
+      "body": "寛政12年(1800)閏4月20日、忠敬は旅の2日目の宿を古河の城下にとり、この日、大沢の宿から添え状の写しを出しています。渡良瀬川の東の岸にあった古河城は、鎌倉を追われた足利成氏が移ってきた城です。そこから約130年、「古河公方」と呼ばれる家の居城でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=2", "checked": "古河城下に泊まった。添触の写しを大沢宿より出した。" },
+        { "url": "https://kotobank.jp/word/%E5%8F%A4%E6%B2%B3%E5%9F%8E-179938", "checked": "足利成氏が古河に移り、約130年間古河公方家の居城。" }
+      ]
+    },
+    "宇都宮城": {
+      "body": "寛政12年(1800)閏4月21日、忠敬は宇都宮の城下に泊まりました。この城を手直しした本多正純には謀反のうわさが立ち、元和8年(1622)に大名の地位を失います。「宇都宮城釣天井事件」の名で伝わる出来事です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=3", "checked": "宇都宮城下に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%AE%87%E9%83%BD%E5%AE%AE%E5%9F%8E-179746", "checked": "改修にまつわる謀反の噂があり、1622年に本多正純が改易(釣天井事件)。" }
+      ]
+    },
+    "宇都宮明神": {
+      "body": "寛政12年(1800)閏4月21日、忠敬はこの社のある宇都宮に泊まりました。1484年に書かれた書物には、藤原秀郷がこの社に祈って神の剣を授かり、その剣で平将門を討ち取った、という話が出てきます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=3", "checked": "宇都宮城下に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E4%BA%8C%E8%8D%92%E5%B1%B1%E7%A5%9E%E7%A4%BE-124977", "checked": "1484年の書物に、藤原秀郷がこの社に祈って神剣を得て将門を討ったという話がある。" }
+      ]
+    },
+    "深谷": {
+      "body": "文化6年(1809)9月8日、忠敬は深谷の宿に泊まりました。このあたりの土は瓦づくりに向き、深谷では江戸時代から瓦や土管を焼く仕事が受けつがれてきました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=1925", "checked": "深谷宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E6%B7%B1%E8%B0%B7-537443", "checked": "土質が瓦に適し、瓦・土管づくりは江戸時代以来。" }
+      ]
+    },
+    "本庄": {
+      "body": "享和2年(1802)10月17日、忠敬は本庄の宿に泊まりました。ここはぐんぐん大きくなった町で、1645年に229戸だった家の数は、1822年には1088戸になっています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=578", "checked": "本庄宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E6%9C%AC%E5%BA%84-632210", "checked": "戸数は1645年の229戸が1822年に1088戸。" }
+      ]
+    },
+    "筑波山": {
+      "body": "享和元年(1801)7月25日、忠敬の隊は銚子の飯沼村にいて、筑波山や日光の山々を測りました。翌日には隊の慶助が、同じ銚子の犬若岬から富士山も測っています。筑波山は、その富士山と対にして「西の富士、東の筑波」とたたえられた山です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=311", "checked": "飯沼村から筑波山、日光山などを測った。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=312", "checked": "犬若岬で富士山を測った。" },
+        { "url": "https://kotobank.jp/word/%E7%AD%91%E6%B3%A2%E5%B1%B1-99175", "checked": "西の富士、東の筑波と並び称された。" }
+      ]
+    },
+    "大田原城": {
+      "body": "寛政12年(1800)閏4月22日、忠敬は大田原の宿に泊まりました。城主の大田原氏は、もとは那須氏の家来筋です。秀吉の小田原攻めで、主家の那須氏は出向かずに領地を取り上げられ、駆けつけた大田原氏は領地を守りました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=4", "checked": "大田原宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%A4%A7%E7%94%B0%E5%8E%9F%E5%9F%8E-179768", "checked": "小田原の役で参陣した大田原氏は所領安堵、主家の那須氏は没収。" }
+      ]
+    },
+    "米沢": {
+      "body": "享和2年(1802)7月5日、忠敬は米沢の城下に着き、ここから山形まで、泊まりを知らせる書状を出しました。この城下には、町人の町のほかに「原方」と呼ばれる侍の屋敷があり、1725年には1444軒を数えました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=476", "checked": "米沢城下に泊まり、山形までの泊触を出した。" },
+        { "url": "https://kotobank.jp/word/%E7%B1%B3%E6%B2%A2-654716", "checked": "1725年に原方屋敷1444軒があった。" }
+      ]
+    },
+    "二本松城": {
+      "body": "寛政12年(1800)10月12日、忠敬は二本松の城下に泊まりました。この城の入口には、藩主の丹羽高寛が刻ませた石があります。藩の政治を改め、役人の気持ちを引きしめるための指針です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=171", "checked": "二本松城下に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E4%BA%8C%E6%9C%AC%E6%9D%BE%E5%9F%8E-180203", "checked": "城の入口に丹羽高寛が藩政改革と綱紀粛正の指針を刻ませた戒石銘碑。" }
+      ]
+    },
+    "福島城": {
+      "body": "寛政12年(1800)10月11日、忠敬は福島の城下に泊まりました。この城は、主がたびたび入れかわり、幕府の領地になった時期もあります。けれど忠敬が泊まったころには、板倉氏が100年近く城主を続けていました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=170", "checked": "福島城下に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E7%A6%8F%E5%B3%B6%E5%9F%8E-180270", "checked": "天領や堀田氏の時代を経て、1702年から明治維新まで板倉氏。" }
+      ]
+    },
+    "山形": {
+      "body": "享和2年(1802)7月8日、忠敬は山形の城下に泊まりました。山形の藩主は、江戸時代の終わりまでに13回も代わりました。そのたびに石高が削られ、最上氏のころに造られた大きな城下町は、城の内側から寂しくなっていきました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=479", "checked": "山形城下に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%B1%B1%E5%BD%A2-144033", "checked": "幕末までに藩主交代が13回、減封のため郭内がさびれた。" }
+      ]
+    },
+    "金華山": {
+      "body": "享和元年(1801)9月4日、忠敬は新山浜から舟を出して金華山に渡り、山に登りました。ところがこの日は曇り。遠くの山も岬も、見ることができませんでした。沖は暖かい流れと冷たい流れがぶつかる、魚の多い海です。船乗りたちはこの島を海の守り神とあおぎました。沖で日が暮れると、島のほうへ水をささげ、明かりをともしたと伝わります。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=350", "checked": "享和元年9月4日、金華山へ舟で渡り登山。曇って遠くの山や岬は見えず。" },
+        { "url": "https://kotobank.jp/word/%E9%87%91%E8%8F%AF%E5%B1%B1-54014", "checked": "沖合は暖流と寒流の交わる好漁場。漁業と航海の守護神。出漁前に参詣し、沖では日没に金華山へ水をまき灯明を上げる習わしと伝える。" }
+      ]
+    },
+    "大船渡": {
+      "body": "享和元年(1801)9月19日、忠敬の隊は舟から縄を引いて海岸を測り、今の大船渡市にある門浜に泊まりました。浜の長さを、海の上から確かめていく旅です。ところが翌日は雨で、隊は門浜にとどまりました。21日には、次の泊まり先の綾里村へ進んでいます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=365", "checked": "享和元年9月19日、船中から縄を引いて海岸を測量し、門浜(今の大船渡市)に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=4", "checked": "9月20日は雨天で逗留。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=367", "checked": "9月21日、綾里村に泊まった。" }
+      ]
+    },
+    "北上川": {
+      "body": "享和元年(1801)11月14日、沼宮内に泊まった忠敬は、日記に「御堂村、このあたりから北上川が始まる」という意味のことを記しました。今も、川の決まりの上では御堂の観音にわく水が源です。ここからの流れは、やがて米を運ぶ大きな道になりました。黒沢尻(今の北上市)は南部藩の米の積み出し港で、米俵350俵を積む帆かけのひらた船と、100俵積みの小舟がたくさん行き来したといいます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=419", "checked": "享和元年11月14日、御堂村の辺りから北上川が始まると記録。" },
+        { "url": "https://kotobank.jp/word/%E5%8C%97%E4%B8%8A%E5%B7%9D-50854", "checked": "河川指定上の源流は岩手町の御堂観音境内の湧水。" },
+        { "url": "https://www.thr.mlit.go.jp/iwate/mizusawa/mizusawa2/kawara/19/2020mizukawa_02.pdf", "checked": "黒沢尻は南部藩の廻米積出港で、350俵積みの大型帆船ひらた船と100俵積みの小舟が多く行き交った。" }
+      ]
+    },
+    "盛岡城": {
+      "body": "寛政12年(1800)、蝦夷地からの帰りに盛岡に逗留した忠敬は、新しい暦の書き物を下書きし、星の高さを測る道具をみがきました。翌年の11月15日にまた泊まると、今度は盛岡の殿様から贈り物の目録が届きます。ところが忠敬は、御用の旅の途中だからと受け取りませんでした。殿様の城は、不来方と呼ばれた地に南部氏が築いたもの。市の資料では、完成まで約40年もかかっています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=160", "checked": "寛政12年10月1日、盛岡城下に逗留し、三橋氏へ伝える新暦の書上の草稿、象限儀の磨き立てなど。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=420", "checked": "享和元年11月15日、盛岡侯から目録を下されたが、御用の旅先であるとして辞退。" },
+        { "url": "https://www.city.morioka.iwate.jp/_res/projects/default_project/_page_/001/009/450/R4moriokajou_honmaru.pdf", "checked": "南部信直・利直が慶長2年頃から寛永10年まで約40年かけて築いた。" },
+        { "url": "https://kotobank.jp/word/%E7%9B%9B%E5%B2%A1%E5%9F%8E-180370", "checked": "南部氏20万石の居城。不来方と呼ばれた地に築城。" }
+      ]
+    },
+    "八戸": {
+      "body": "享和元年(1801)10月10日、忠敬は鮫村に泊まりました。鮫は八戸の城下に近い港町です。この港のにぎわいの陰で大きな力を持ったのは、城下の商人でした。出入りする荷の配り先を一手ににぎり、藩の経済まで左右したといいます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=385", "checked": "享和元年10月10日、鮫村に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%85%AB%E6%88%B8-602048", "checked": "城下に隣接する湊・鮫の両浦が港町。享保ごろから大豆・塩・魚油・鉄などが集散し江戸と交易。御用商人が藩経済を支配。" }
+      ]
+    },
+    "善知鳥社": {
+      "body": "寛政12年(1800)、忠敬は蝦夷地への行き帰りに、5月8日と9月21日の二度、青森に泊まりました。この町の善知鳥神社の沼には、大きな話があります。昔は「安潟」といい、まわりが5、6里(20キロあまり)もある池だったというのです。菅江真澄も1788年に土地の人から聞いています。ところが、1644年ごろの国絵図の写しに描かれた「やすかた」は、東西140メートルほどの小さな池でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=19", "checked": "寛政12年5月8日、青森に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=150", "checked": "寛政12年9月21日、青森に泊まった。" },
+        { "url": "https://www.library.city.aomori.aomori.jp/aomoricity_history/trivia/101-/186.pdf", "checked": "善知鳥沼は安潟と呼ばれ周囲5〜6里と伝える。天明8年に菅江真澄が聞いた。正保の国絵図の写しでは東西約142m。" }
+      ]
+    },
+    "十三": {
+      "body": "享和2年(1802)8月21日、忠敬は十三潟の岸を測り、途中の相内村でひと休みして、十三の町に泊まりました。この湖のほとりは、中世には豪族の安藤氏が根城にした、北日本で指折りの港です。掘ってみると、屋敷の区画や井戸の跡が出てきました。忠敬が泊まったころの町の名は「じゅうさん」ですが、港が栄えた中世には「とさ」でした。殿様の土佐守という名をはばかって変えた、という説もあります。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=522", "checked": "享和2年8月21日、相内村で休み、十三潟の縁を測り、十三町に泊まった。" },
+        { "url": "https://www.pref.aomori.lg.jp/soshiki/kyoiku/e-bunka/kinen_siseki_16.html", "checked": "中世北日本の大規模な拠点港湾遺跡。安藤氏が拠点。道路と屋敷割り、建物や井戸の跡。" },
+        { "url": "https://kotobank.jp/word/%E5%8D%81%E4%B8%89%E6%B9%8A-855809", "checked": "読みは中世はトサ、近世はジュウサン。土佐守をはばかったという説。" }
+      ]
+    },
+    "脇野沢": {
+      "body": "享和元年(1801)10月20日、忠敬は佐井村で隊を分け、宗平と慶助に、脇野沢などを回って田名部の町まで測らせました。その脇野沢は、たら漁の村です。始まりは18世紀とみられます。冬に陸奥湾へ卵を産みに来るマダラを、はえ縄で釣りました。水揚げは湾内で一番だったといいます。村のくらしを支えた品で、塩漬けにもされ、はるばる江戸まで運ばれました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=395", "checked": "享和元年10月20日、佐井村から宗平・慶助を分け、長後村、牛滝村、脇沢村より田名部町までを測らせた。" },
+        { "url": "https://www.city.mutsu.lg.jp/bunka/nihonichi/madara.html", "checked": "タラ漁の始まりは1700年代と見られる。マダラが産卵に陸奥湾へ来る。はえ縄漁で、江戸まで出荷。" },
+        { "url": "https://kotobank.jp/word/%E8%84%87%E9%87%8E%E6%B2%A2%E6%9D%91-3021530", "checked": "鱈の水揚げは陸奥湾内随一でおもに江戸へ運び塩蔵もした。" }
+      ]
+    },
+    "福山館": {
+      "body": "寛政12年(1800)9月17日、忠敬は松前の城下に泊まりました。藩主の松前氏が蝦夷地を治めた場所は、「福山館」と呼ばれていました。今に残る城の姿は、それから約半世紀後、外国の船の攻撃に備えて大きく造り直したものです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=146", "checked": "松前城下に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E6%9D%BE%E5%89%8D%E5%9F%8E-180326", "checked": "福山館と呼ぶ陣屋が蝦夷地支配の拠点。今の城は嘉永年間の大改修。" }
+      ]
+    },
+    "福山": {
+      "body": "寛政12年(1800)9月18日、忠敬は松前の城下の弁天の前の山に登り、大島や小島を測ってから海を渡りました。その7年後、松前氏はよそへ移され、この町は14年のあいだ、幕府が蝦夷地を治める拠点になります。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=147", "checked": "松前城下の弁天の前山から大島・小島を測り、渡海した。" },
+        { "url": "https://kotobank.jp/word/%E7%A6%8F%E5%B1%B1-124161", "checked": "1807年に松前氏が移され、以後14年間は幕府の蝦夷地支配の拠点。" }
+      ]
+    },
+    "浦賀": {
+      "body": "忠敬の隊は享和元年(1801)4月13日、西浦賀に泊まりました。浦賀は、江戸の湾に出入りする船なら、どれも立ち寄る決まりの港でした。乗っている人も積み荷も、ここで調べを受けます。そのための奉行所と番所は、1720年に伊豆の下田から移されてきたものでした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=211", "checked": "西浦賀に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E6%B5%A6%E8%B3%80-35271", "checked": "1720年に下田の奉行所と番所が西浦賀へ移り、出入りする船はすべて寄港して検査を受けた。" }
+      ]
+    },
+    "神奈川": {
+      "body": "忠敬が神奈川宿に泊まった文化8年(1811)11月25日は、別れの日でした。江戸を発つにあたり、富ヶ岡八幡宮にお参りした忠敬は、見送りに来た間宮林蔵に「贈間宮倫宗序」という文章を手渡し、それを別れの言葉にしたのです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=2724", "checked": "富ヶ岡八幡宮へ参詣し、見送りの間宮林蔵に「贈間宮倫宗序」を渡して、神奈川宿に泊まった。" }
+      ]
+    },
+    "木更津": {
+      "body": "享和元年(1801)6月23日に忠敬の隊が泊まった木更津は、江戸の日本橋に自分たちの「木更津河岸」を持つ町でした。背景には大坂冬の陣があります。水夫たちが徳川の側を助けた手がらで、安房や上総と江戸を結ぶ渡し船の営業を認められた、というのです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=280", "checked": "木更津町に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E6%9C%A8%E6%9B%B4%E6%B4%A5-473411", "checked": "江戸に木更津河岸を公認され、安房・上総への渡船の営業権を持った。起こりは大坂冬の陣の協力という。" }
+      ]
+    },
+    "小田原城": {
+      "body": "忠敬が小田原の城下で宿を替えたのは、紀州の殿様がこの宿場に泊まるためでした。二晩泊まった本町から、須藤町へ移っています。享和3年(1803)3月1日のことです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=599", "checked": "小田原城下本町に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=600", "checked": "小田原城下本町に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=601", "checked": "紀州の殿様がこの宿場に泊まるため、宿を替えて須藤町に泊まった。" }
+      ]
+    },
+    "鶴岡八幡宮": {
+      "body": "忠敬は享和元年(1801)4月21日、鶴岡八幡宮にお参りしました。今は神社ですが、このころは「鶴岡八幡宮寺」とも呼ばれ、神と仏がいっしょにまつられていました。境内から仏の堂がなくなるのは、明治になって神と仏が分けられたときでした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=219", "checked": "鶴岡八幡宮へ参詣した。" },
+        { "url": "https://kotobank.jp/word/%E9%B6%B4%E5%B2%A1%E5%85%AB%E5%B9%A1%E5%AE%AE-99577", "checked": "明治の神仏分離までは神仏習合で鶴岡八幡宮寺とも称し、分離の際に仏堂が取り除かれた。" }
+      ]
+    },
+    "江島弁天": {
+      "body": "忠敬が江ノ島に泊まった翌日の享和元年(1801)4月22日、三つの弁天へのお参りが日記に記されています。この島は、船とも縁がありました。1223年の東海道の旅をつづった紀行「海道記」は、下りの船は前を通るときにお供えの品を納めるものだ、と書いています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=219", "checked": "江ノ島に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=220", "checked": "江ノ島の三弁天へ参詣した。" },
+        { "url": "https://kotobank.jp/word/%E6%B1%9F%E5%B3%B6%E7%A5%9E%E7%A4%BE-37106", "checked": "「海道記」は、江島明神の前を通る下り船は奉納物を奉ると記す。" },
+        { "url": "https://kotobank.jp/word/%E8%92%B2%E5%8E%9F%E5%AE%BF-1296424", "checked": "「海道記」の作者は貞応2年(1223)に東海道を下った。" }
+      ]
+    },
+    "大山阿夫利社": {
+      "body": "文化8年(1811)11月28日、忠敬の隊は大山の町から奥の院の不動堂を通り、蓑毛村まで測りました。山の頂の社は今は大山阿夫利神社といいますが、明治の初めまでは「石尊社」と呼ばれていました。江戸の世には、この山にお参りする「大山参り」がたいへんはやりました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=2727", "checked": "大山町から奥院不動堂を経て蓑毛村まで測った。" },
+        { "url": "https://kotobank.jp/word/%E5%A4%A7%E5%B1%B1%E9%98%BF%E5%A4%AB%E5%88%A9%E7%A5%9E%E7%A4%BE-218688", "checked": "山頂に鎮座。明治初年まで石尊社と呼ばれ、江戸時代は石尊参り・大山参りが盛んだった。" }
+      ]
+    },
+    "藤沢": {
+      "body": "忠敬の隊がこの旅で最初の測量を始めた場所は、藤沢の大鋸町でした。文化8年(1811)11月27日のことです。戦国のころ、大鋸町には、大きなのこぎりで木をひく職人の棟梁が住んでいました。このあたりは遊行寺の門前とともに、宿場の役目も果たしていたとみられます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=2726", "checked": "この日が測量の初めで、藤沢大鋸町から測った。" },
+        { "url": "https://kotobank.jp/word/%E8%97%A4%E6%B2%A2%E5%AE%BF-3046313", "checked": "大鋸町に大鋸引の棟梁が住み、1555年ごろには遊行寺門前や大鋸町が宿駅の役を果たしたと考えられる。" }
+      ]
+    },
+    "大磯": {
+      "body": "文化6年(1809)1月15日、忠敬は箱根の宿を出ると、関所の門が開くのをしばらく待ちました。この日の小田原の町は、松原大明神の祭りでにぎわっていたと日記にあります。そして泊まったのが大磯です。東海道の8番目の宿場でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=1902", "checked": "箱根宿を出て関所の開門を待ち、大磯宿に泊まった。小田原は松原大明神の祭礼でにぎわっていた。" },
+        { "url": "https://kotobank.jp/word/%E5%A4%A7%E7%A3%AF%E5%AE%BF-1280709", "checked": "東海道五十三次の第八駅。" }
+      ]
+    },
+    "鋸山": {
+      "body": "忠敬は享和元年(1801)6月28日、鋸山に登ってあちこちを測り、日本寺にも立ち寄りました。船で東京湾に入る人は、昔からこのぎざぎざの峰を目じるしにしてきました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=285", "checked": "鋸山に登って所々を測量し、日本寺へ立ち寄った。" },
+        { "url": "https://kotobank.jp/word/%E9%8B%B8%E5%B1%B1-112131", "checked": "東京湾に入る船の目印。" }
+      ]
+    },
+    "鎌倉": {
+      "body": "忠敬は享和元年(1801)4月21日、建長寺、円覚寺、大仏を回り、江ノ島に泊まりました。このときは測量をしていません。忠敬のころの鎌倉は、金沢八景や江の島と合わせて巡る、江戸の人たちの人気の見物先でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=219", "checked": "測量をせずに建長寺・円覚寺・大仏を回った。" },
+        { "url": "https://kotobank.jp/word/%E9%8E%8C%E5%80%89-466181", "checked": "江戸中期から、金沢八景や江の島と合わせて巡る江戸市民の来遊が盛んになった。" }
+      ]
+    },
+    "洲崎社": {
+      "body": "享和元年(1801)7月、忠敬は洲崎村に泊まりました。富士山や大島が見えず、7月4日もそのまま逗留しています。この村の洲崎の社は、頼朝があつく敬ったと伝わる神社です。岬には、忠敬が来る9年前の1792年に台場もできていました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=288", "checked": "洲崎村に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=290", "checked": "富士や大島が見えないため逗留した。" },
+        { "url": "https://kotobank.jp/word/%E6%B4%B2%E5%B4%8E%E7%A5%9E%E7%A4%BE-1346700", "checked": "館山の洲崎には源頼朝が信仰した洲崎神社があり、1792年完成の台場もある。" }
+      ]
+    },
+    "島田": {
+      "body": "文化6年(1809)1月10日、忠敬は島田の宿に泊まりました。目の前の大井川は、人足の手を借りて渡る川です。1803年の記録では、川を渡す人足が350人いました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=1897", "checked": "島田宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%B3%B6%E7%94%B0-523677", "checked": "大井川の渡しが宿の重要な仕事で、1803年の川越人足は350人。" }
+      ]
+    },
+    "藤枝": {
+      "body": "藤枝の宿では、本多豊前守の人や馬を手配する役人が、忠敬の一行を出迎えて案内しました。麻の裃を着た領主の馬の係も、使いとしてあいさつに来ています。文化2年(1805)3月11日のことです。この宿場は、田中城の城下町でもありました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=868", "checked": "藤枝宿に泊まり、本多豊前守の人馬役が出迎え、領主伝馬役があいさつに来た。" },
+        { "url": "https://kotobank.jp/word/%E8%97%A4%E6%9E%9D%E5%AE%BF-3063294", "checked": "田中城の城下町とされた。" }
+      ]
+    },
+    "沼津": {
+      "body": "忠敬が象限儀という道具を据えて、富士山の方角と、見上げる角度を測ったのは、沼津の城下でした。享和3年(1803)3月のことです。この町には、城下町だった時期が二つあります。戦国の世から慶長のころまでは三枚橋城、次は安永年間からの沼津城です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=604", "checked": "享和3年3月4日、沼津城下に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=605", "checked": "享和3年3月5日、象限儀を据えて富士山を測った。" },
+        { "url": "https://kotobank.jp/word/%E6%B2%BC%E6%B4%A5%E7%94%BA-3062670", "checked": "沼津町の段落。三町からなる宿場町で、沼津湊は狩野川と海路の中継地。三枚橋城(戦国〜慶長)と沼津城(安永以降)の城下。" }
+      ]
+    },
+    "駿府": {
+      "body": "忠敬が駿府の城下に着いた享和3年(1803)3月13日、城に天守はありませんでした。徳川家康が晩年を過ごしたこの城にも、かつては五重とも六重ともいわれる天守があったのです。櫓や門は、火事のあとに建て直されました。けれども天守だけは、寛永12年(1635)に焼けたままになったのです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=6", "checked": "享和3年3月13日、駿府城下に泊まった。" },
+        { "url": "https://www.city.shizuoka.lg.jp/s6725/s005253.html", "checked": "家康が5重または6重の天守を持つ城を築かせた。寛永12年の火災で天守などが焼け、天守は再建されなかった。" },
+        { "url": "https://kotobank.jp/word/%E9%A7%BF%E5%BA%9C-85440", "checked": "駿府は家康の晩年の居住地。" }
+      ]
+    },
+    "富士山": {
+      "body": "忠敬の旅の日記には、富士山を測った記録が何度も出てきます。信濃の小諸では「富士見坂」から、駿河の沼津では城下から。忠敬が測ったこの山は、100年ほど前の宝永4年(1707)に大噴火しています。灰は江戸まで届き、川崎では5センチも積もったのです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=574", "checked": "享和2年10月13日、小諸城下の富士見坂で富士山を測った。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=605", "checked": "享和3年3月5日、沼津城下で富士山を測った。" },
+        { "url": "https://www.data.jma.go.jp/vois/data/tokyo/314_Fujisan/314_history.html", "checked": "1707年12月16日に噴火。その日のうちに江戸にも多量の降灰。川崎で厚さ5cm。" },
+        { "url": "https://kotobank.jp/word/%E5%AF%8C%E5%A3%AB%E5%B1%B1-124424", "checked": "宝永4年(1707)の噴火で宝永山ができた。" }
+      ]
+    },
+    "箱根山": {
+      "body": "忠敬は享和3年(1803)3月3日、箱根の宿で富士山を測ってから、三島へ下りました。箱根は伊豆・駿河・相模にまたがる火山で、東海道の山越えの道です。三島側の旧街道に石が敷かれたのは延宝8年(1680)で、費用は1400両あまり。宿場の中を除けば、ほぼ全部が石畳でした。道幅は約3.6メートル、両側には並木がありました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=6", "checked": "享和3年3月3日、箱根宿で富士山を測って出立し、三島宿に泊まった。" },
+        { "url": "https://www.pref.shizuoka.jp/kankosports/bunkageijutsu/bunkazai/1002825/1041003/1041890/1004966/1020916.html", "checked": "道幅約3.6m、両側に並木。石畳は1400両余りを投じ延宝8年に敷設。宿内を除くほぼ全線。" },
+        { "url": "https://kotobank.jp/word/%E7%AE%B1%E6%A0%B9%E5%B1%B1-114117", "checked": "伊豆・駿河・相模にまたがる火山。" }
+      ]
+    },
+    "箱根社": {
+      "body": "忠敬は享和元年(1801)6月1日、箱根権現にお参りし、関所から宿まで測りました。今の箱根神社です。「権現」の呼び名が「神社」に変わったのは、1868年の神仏分離のときでした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=258", "checked": "享和元年6月1日、箱根権現を拝謁し、御関所より宿まで測量。" },
+        { "url": "https://kotobank.jp/word/%E7%AE%B1%E6%A0%B9%E7%A5%9E%E7%A4%BE-114021", "checked": "旧称は箱根権現。1868年の神仏分離で箱根神社と改称。" }
+      ]
+    },
+    "三嶋社": {
+      "body": "忠敬は享和元年(1801)5月30日、三島で師の高橋先生へ手紙を出し、先生が送ってくれた量程車という道具を受け取りました。この町の三嶋社が、今の三嶋大社です。ただし今の社殿は、そのとき建っていたものではありません。安政元年(1854)の東海の大地震のあとに建て直され、慶応3年(1867)に棟上げの祭りがありました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=257", "checked": "享和元年5月30日、三島駅で高橋先生へ書状を添えて出した。" },
+        { "url": "https://online.bunka.go.jp/heritages/detail/158215", "checked": "現存の社殿は安政元年の東海大地震後の再建。慶応3年に上棟祭。" }
+      ]
+    },
+    "静岡浅間社": {
+      "body": "忠敬が駿府に泊まったのは、享和3年(1803)の春でした。実はその翌年の文化元年、この町の浅間神社で、社殿を建て直す大きな工事が始まります。一度では終わらず、三つの時期に分けて進められました。このときの社殿のうち24棟は、まとめて国の重要文化財になっています。忠敬の旅の少しあとから建てられたものが、今に残っています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=6", "checked": "享和3年3月13日、駿府城下に泊まった。" },
+        { "url": "https://www.pref.shizuoka.jp/kankosports/bunkageijutsu/bunkazai/1002825/1041003/1041886/1004975/1021039.html", "checked": "社殿24棟は重要文化財。文化元年から三期に分けた一連の事業で造られた。" }
+      ]
+    },
+    "吉田浅間社": {
+      "body": "忠敬の隊が籠坂峠を越えて上吉田村に泊まったのは、文化8年(1811)12月。富士の北の登り口に立つ浅間の社は、その数十年前に、荒れていた社殿がよみがえっていました。建て直しに動いたのは、江戸の富士講の指導者、村上光清です。各地で寄付を集め、18世紀の中ごろに再興をとげました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=2734", "checked": "文化8年12月6日、籠坂峠から山中村を経て上吉田村に泊まった。" },
+        { "url": "https://online.bunka.go.jp/db/heritages/detail/392165", "checked": "吉田口登山道の起点。18世紀中期に富士講六世の村上光清が寄進を募り、荒廃した社殿を再興。" }
+      ]
+    },
+    "韮山": {
+      "body": "三島に泊まった忠敬を、韮山代官の手代が見舞い、測量や暦の話をしていきました。享和元年(1801)5月30日のことです。この代官をつとめたのが江川家です。慶長元年(1596)に代官になった家ですが、途切れなく続いたわけではありません。享保8年(1723)に不正を理由にやめさせられ、のちにまた戻ったのです。",
+      "sources": [
+        { "url": "https://www.pref.shizuoka.jp/kankosports/bunkageijutsu/bunkazai/1002825/1041003/1041884/1004956/1020734.html", "checked": "江川家は慶長元年に世襲代官。江戸中期までに多くの代官が解かれる中、幕末まで続いた。役所は江戸と韮山で、韮山は伊豆・駿河を管轄。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=257", "checked": "享和元年5月30日、三島で韮山代官の手代が見舞い、測量と暦の話をした。" },
+        { "url": "https://kotobank.jp/word/%E9%9F%AE%E5%B1%B1%E4%BB%A3%E5%AE%98-1386968", "checked": "江川家は享保8年に不正を理由に代官を罷免され、のちに復帰した。" }
+      ]
+    },
+    "吉原": {
+      "body": "忠敬が象限儀などの道具を組み立て、昼の太陽を測った吉原宿は、二度の引っ越しを経た宿場でした。はじめは港に近い鈴川村にありましたが、津波などの災いが多く、寛永のころに北西へ移ります。それでも延宝8年(1680)の高潮で水につかり、また別の場所へ。忠敬が泊まったのは文化2年(1805)3月です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=862", "checked": "文化2年3月5日、吉原宿で象限儀・子午線儀・垂揺球儀を仕立て、昼に太陽を測った。" },
+        { "url": "https://www.pref.shizuoka.jp/machizukuri/dobokujimusho/numazudoboku/1002190/1046103/1042704.html", "checked": "寛永16〜17年に元吉原から中吉原へ移転。延宝8年の高潮で浸水し新吉原へ移転。" },
+        { "url": "https://kotobank.jp/word/%E5%90%89%E5%8E%9F%E5%AE%BF-3062812", "checked": "当初は鈴川村にあったが津波や漂砂の害が多く、寛永16〜17年に北西へ所替えした。" }
+      ]
+    },
+    "蒲原": {
+      "body": "忠敬は享和3年(1803)3月7日、富士川を渡り、蒲原宿の本陣、木川屋で休んでから由比へ向かいました。蒲原は、富士川の舟で甲斐や信濃とつながる荷の中継ぎ場。東海道と川の道が出会う町だったのです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=607", "checked": "享和3年3月7日、蒲原宿の本陣木川屋で休み、由比宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E8%92%B2%E5%8E%9F-49491", "checked": "旧蒲原町の段落。江戸時代は東海道の宿場町で、駿河と甲州・信州を結ぶ富士川舟運の中継地。" }
+      ]
+    },
+    "由比": {
+      "body": "享和3年(1803)3月8日、忠敬は雨のため、由比の宿を動けませんでした。海と山にはさまれた、平地の少ない町です。この海辺の形が、約50年後に変わります。安政元年(1854)の大地震で土地がおよそ1.5メートル持ち上がり、幅45メートルほどの砂浜が残ったのです。町ではたくさんの家がつぶれ、山くずれも起きました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=608", "checked": "享和3年3月8日、由比宿で雨天逗留。" },
+        { "url": "https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/034/638/yuityou.pdf", "checked": "安政東海地震で家屋の倒壊多数、山崩れ。5尺ほど隆起し浜辺25間ほどが砂浜として残った。" },
+        { "url": "https://kotobank.jp/word/%E7%94%B1%E6%AF%94-144529", "checked": "旧由比町の段落。急な崖が海に迫り平地はわずか。" }
+      ]
+    },
+    "身延": {
+      "body": "身延山の門前から柏木峠を通り、南部の宿へ。文化8年(1811)12月13日、忠敬の隊はそう測り進みました。身延は、日蓮宗の寺、久遠寺の門の前に開けた町です。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E8%BA%AB%E5%BB%B6-139341", "checked": "身延町南部の旧町の段落。久遠寺の門前町。近世、下山地区に宮大工が多かった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=2741", "checked": "文化8年12月13日、身延山門前から柏木峠を通って測り、南部宿に泊まった。" }
+      ]
+    },
+    "谷村": {
+      "body": "忠敬の隊が上谷村の名主、源兵衛のもとに泊まったのは、文化8年(1811)12月7日。上谷と下谷の二つの村は、合わせて谷村と呼ばれていました。郡内の絹を扱う商人たちでにぎわった町です。城のほうは忠敬が来る100年ほど前、1704年に殿様の秋元氏が川越へ移されて、廃されていました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=18", "checked": "文化8年12月7日、上谷村に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E8%B0%B7%E6%9D%91-144384", "checked": "山梨県の谷村。郡内織の産地。秋元氏の移封後も絹商人の活動が盛ん。" }
+      ]
+    },
+    "身延山": {
+      "body": "忠敬の隊は文化8年(1811)12月12日、市川から舟で富士川を下り、身延山の大林坊に泊まりました。この川の舟には、身延山へお参りする人が多く乗ったようです。もとは米や塩を運ぶための舟でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=2740", "checked": "文化8年12月12日、市川から富士川を舟で下り波木井村に着き、身延山へ行った。" },
+        { "url": "https://www.ktr.mlit.go.jp/koufu/koufu00176.html", "checked": "舟運は米と塩が中心。のちに人の足にもなり、身延山詣での人が多かった。" },
+        { "url": "https://kotobank.jp/word/%E8%BA%AB%E5%BB%B6%E5%B1%B1-139342", "checked": "南面に久遠寺の諸堂・諸坊が散在する信仰の山。" }
+      ]
+    },
+    "鰍沢": {
+      "body": "忠敬の隊は鰍沢に泊まった次の日、富士川を舟で下って波木井村に着きました。文化8年(1811)4月のことです。鰍沢は、海のない甲斐の国の川の港。舟で上ってきた塩がここで陸にあげられ、となりの信濃まで届いたといいます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "文化8年4月24日、鰍沢に泊まった。" },
+        { "url": "https://www.ktr.mlit.go.jp/koufu/koufu00176.html", "checked": "下り舟は米、上り舟は塩が主。塩は鰍沢河岸で陸揚げされ甲州や伊那・佐久まで及んだ。" },
+        { "url": "https://kotobank.jp/word/%E9%B0%8D%E6%B2%A2-44256", "checked": "旧鰍沢町の段落。甲府盆地の南西端の河港で盆地の門戸。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "文化8年4月25日、富士川を舟で下り波木井村に着いた。" }
+      ]
+    },
+    "吉田村": {
+      "body": "忠敬の隊が上吉田村で泊まったのは、「御師」の田辺越後の家でした。文化8年(1811)12月のことです。御師は、富士山に登る人を泊める宿の主人で、お祈りや信仰の手ほどきもしました。そうした家が86軒もあった時期があるといいます。夏には何千人もの人が、富士山をめざしてやって来ました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=2734", "checked": "文化8年12月6日、籠坂峠から山中村を経て上吉田村に泊まった。" },
+        { "url": "https://www.mlit.go.jp/tagengo-db/common/001553181.pdf", "checked": "18〜19世紀の富士講の最盛期、毎夏何千人が登拝。御師の宿坊が86軒あった時期がある。御師は信仰の指導や装備を提供した。" }
+      ]
+    },
+    "富士川": {
+      "body": "忠敬の隊は文化8年(1811)4月、富士川の上流の釜無川を測り、4日後には舟で川を下りました。この川は、江戸の前期までは今の富士市の平野を曲がりくねり、田子の浦のあたりで海に出ていたと考えられています。その洪水に備えるため、江戸時代には雁堤という堤が築かれました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "文化8年4月21日、富士川の源流の釜無川を測った。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "文化8年4月25日、富士川を舟で下り波木井村に着いた。" },
+        { "url": "https://www.pref.shizuoka.jp/kensei/introduction/soshiki/1002123/1041030/1074520/1074551/1074552/1074569.html", "checked": "江戸前期までの富士川は加島平野を蛇行し田子の浦港付近で海に注いだと考えられる。雁堤は洪水対策。" }
+      ]
+    },
+    "銚子": {
+      "body": "享和元年(1801)7月20日、忠敬は銚子の飯沼村で病気になりました。隊は19日から富士山の方角を測ろうと高い所へ登りましたが、もやで見えない日が続きます。26日の日の出、犬若岬で慶助がついに富士山を測りました。忠敬は日記に「そのよろこび知るべし」と書き、病気もすっかりよくなったと続けています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=306", "checked": "忠敬が飯沼村で病気になった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=312", "checked": "犬若岬で富士山を測り、喜びを記した。" }
+      ]
+    },
+    "勝浦": {
+      "body": "享和元年(1801)7月11日、忠敬は勝浦村に泊まりました。勝浦には今も朝市があります。始めたのは戦国時代の正木氏だとも、江戸時代の植村氏だとも、辞典によって書き方が分かれます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=297", "checked": "勝浦村に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%8B%9D%E6%B5%A6-45116", "checked": "今に続く朝市を開いたのは正木氏とする辞典と植村氏とする辞典がある。" }
+      ]
+    },
+    "甲府": {
+      "body": "文化8年(1811)4月23日、忠敬の隊は甲府の城下の柳町に泊まりました。そのあと富士川のほうへ向かい、27日にはまた同じ柳町に戻っています。柳町は、江戸時代の甲府で町の中心になったところです。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "甲府城下柳町に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "富士川を舟で下った。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "甲府城下柳町に戻った。" },
+        { "url": "https://kotobank.jp/word/%E7%94%B2%E5%BA%9C-497255", "checked": "町の中心は八日町からのちに柳町へ移った。" }
+      ]
+    },
+    "韮崎": {
+      "body": "文化8年(1811)4月22日、忠敬の隊は韮崎の宿に泊まりました。その17年前まで、ここには陣屋があり、一橋家が甲斐に持つ領地を治めていました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "韮崎宿に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E9%9F%AE%E5%B4%8E-593472", "checked": "1753年から1794年まで一橋陣屋があった。" }
+      ]
+    },
+    "石和": {
+      "body": "文化8年(1811)4月29日、忠敬の隊は笛吹川を渡り、石和の宿を通って測りました。それから100年ほどのち、1907年の大水で笛吹川の流れが変わり、石和の町は川の反対側の岸へ移ることになります。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "酒折村から笛吹川を渡り石和宿を測った。" },
+        { "url": "https://kotobank.jp/word/%E7%9F%B3%E5%92%8C-30424", "checked": "1907年の水害で河道が変わり、市街地が対岸へ移った。" }
+      ]
+    },
+    "大月": {
+      "body": "文化8年(1811)5月2日、忠敬の隊は大月村の富士街道の分かれ道から、大月の宿へと測りました。この道は甲州道中から分かれて富士山へ向かいます。夏になると、富士講の人たちがここの宿場を通って山を目ざしました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=17", "checked": "大月村の富士街道追分から大月駅へ測った。" },
+        { "url": "https://kotobank.jp/word/%E5%A4%A7%E6%9C%88-450229", "checked": "甲州道中と富士道の分岐点で富士講の往来が多い宿場。" }
+      ]
+    },
+    "新庄城": {
+      "body": "享和2年(1802)7月11日、忠敬は猿羽根峠を越えて新庄の城下に着きました。翌日も逗留し、町の外で月山や鳥海山を測っています。城主の戸沢政盛は、はじめ鮭延という所の山城に入りました。そこが手狭だったので幕府に願い出て、1625年、新庄にあった小さな城を造り直したといわれます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=5", "checked": "猿羽根峠を越して新庄城下に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=483", "checked": "逗留し、町外で月山・鳥海山などを測った。" },
+        { "url": "https://kotobank.jp/word/%E6%96%B0%E5%BA%84%E5%9F%8E-180030", "checked": "戸沢政盛は当初鮭延城に入り、手狭で願い出て、1625年に小城を改修して築城したといわれる。" }
+      ]
+    },
+    "尾花沢": {
+      "body": "享和2年(1802)7月10日、忠敬は尾花沢の宿に泊まりました。忠敬より150年以上前の寛永のころ、ここは近くの延沢銀山の荷が集まる町としてにぎわいました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=5", "checked": "尾花沢駅に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%B0%BE%E8%8A%B1%E6%B2%A2-453929", "checked": "寛永年間は延沢銀山の集出荷地としてにぎわった。" }
+      ]
+    },
+    "鳥海山": {
+      "body": "享和2年(1802)7月12日、忠敬の隊は新庄の町の外に出て、月山や鳥海山を測りました。鳥海山は前の年の1801年に噴火したばかりで、このとき新しい峰ができました。年号をとって「享和岳」とも呼ばれます。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=483", "checked": "新庄の町外で月山・鳥海山などを測った。" },
+        { "url": "https://kotobank.jp/word/%E9%B3%A5%E6%B5%B7%E5%B1%B1-97684", "checked": "新山は1801年の噴火でできた。享和岳とも呼ぶ。" }
+      ]
+    },
+    "横手": {
+      "body": "享和2年(1802)7月17日、忠敬は横手の町に泊まりました。この日の日記には、菊地味右衛門という七十歳を超えた人が、暦の学問について質問してきたことが書かれています。久保田の大番役を務める人でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=488", "checked": "横手町に泊まった。七十余歳の菊地味右衛門が暦学を問うた。" }
+      ]
+    },
+    "湯沢": {
+      "body": "享和2年(1802)7月16日、忠敬は湯沢村に泊まりました。この日の日記には、東鳥海山や駒ヶ岳を測ったことに続けて、「小野村に小野小町墓有り」と書き留められています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=487", "checked": "湯沢村に泊まった。小野村に小野小町の墓があると記した。" }
+      ]
+    },
+    "久保田": {
+      "body": "享和2年(1802)7月20日、忠敬は今の秋田市にあたる久保田の城下に泊まりました。この町の久保田城は、佐竹氏が神明山に新しく築いた城です。秋田に移ってきた当初の佐竹氏がいたのは、ここではなく土崎の城でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=491", "checked": "久保田城下に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E4%B9%85%E4%BF%9D%E7%94%B0-55899", "checked": "佐竹氏は当初土崎の湊城に入り、翌年から神明山に久保田城を築いた。" }
+      ]
+    },
+    "能代": {
+      "body": "享和2年(1802)7月23日、忠敬は能代で日食を測る準備を始め、翌日には南北の線ができました。ところが日食の8月1日、午後から空は一面の薄黒い雲。観測の場所に詰めて待っても、いちばん欠けるころの太陽は見えません。終わる前にやっと、ぼんやりした姿を望遠鏡で測りました。夜には、雲の合間の星を測っています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=494", "checked": "能代町で日食測量の南北線の仕立てを始めた。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=495", "checked": "子午線ができあがった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=502", "checked": "日食の日は午後から曇り、復円前にぼんやり見えた太陽と、夜の恒星を測った。" }
+      ]
+    },
+    "土崎湊": {
+      "body": "享和2年(1802)7月21日、忠敬は土崎湊の加賀屋忠兵衛のところで休みました。9月5日には同じ加賀屋に泊まり、翌日は男鹿の海辺へ分かれた隊を待っています。佐竹氏の時代、この港町を受け持っていたのは、お城のある久保田の町奉行でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=492", "checked": "土崎湊の加賀屋忠兵衛で休んだ。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=536", "checked": "土崎港の加賀屋忠兵衛に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=537", "checked": "男鹿海辺の分遣隊を待って逗留。" },
+        { "url": "https://kotobank.jp/word/%E5%9C%9F%E5%B4%8E%E6%B9%8A%E7%94%BA-3026667", "checked": "佐竹氏の時代、城下の町奉行がこの港町も支配した。" }
+      ]
+    },
+    "米代川": {
+      "body": "享和2年(1802)7月25日、能代にいた忠敬は病気になりました。その2日後の27日、忠敬の隊は米代川の河口の辺りを測っています。この川は河口の近くで「能代川」とも呼ばれます。1817年の書物には古老の話として、昔は南部でも能代川と呼んでいたのに、鹿角が南部領になると米代川と呼び、能代川と呼ぶなと命じられた、と載っています。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=496", "checked": "能代で忠敬が発病した。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=5", "checked": "米代川河口の辺りを測った。" },
+        { "url": "https://kotobank.jp/word/%E7%B1%B3%E4%BB%A3%E5%B7%9D-146384", "checked": "河口部は能代川という。1817年の書物に、南部で呼び名が改められたという古老の伝え。" }
+      ]
+    },
+    "弘前": {
+      "body": "享和2年(1802)8月8日、忠敬は弘前の城下に泊まり、翌日、藩主から菓子を一箱いただいています。この城下は、寛政の改革のとき、藩の侍を村に住まわせ、のちにまた町へ戻すという出来事を経ていました。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=509", "checked": "弘前城下に泊まった。" },
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=510", "checked": "領主から菓子一箱を下された。" },
+        { "url": "https://kotobank.jp/word/%E5%BC%98%E5%89%8D-614365", "checked": "寛政改革で藩士の土着と城下への復帰があった。" }
+      ]
+    },
+    "大館": {
+      "body": "享和2年(1802)8月6日、忠敬は大館村に泊まりました。村という呼び名ですが、8年前の記録では、まわりの18の村をまとめる「親郷」でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/diary/survey.php?id=5", "checked": "大館村に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E5%A4%A7%E9%A4%A8%E7%94%BA-3027184", "checked": "1794年には大館村で18ヵ村の親郷。" }
+      ]
+    },
+    "新潟": {
+      "body": "享和2年(1802)9月24日、忠敬は阿賀野川と信濃川を渡って新潟町に着きました。にぎやかな港町ですが、江戸時代の正式な名前は町ではなく、「新潟浜村」でした。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=555", "checked": "阿賀野川と信濃川を渡り新潟町に泊まった。" },
+        { "url": "https://kotobank.jp/word/%E6%96%B0%E6%BD%9F%E7%94%BA-3049278", "checked": "江戸時代の公称は新潟浜村。" }
+      ]
+    },
+    "倉賀野": {
+      "body": "文化6年(1809)9月11日、忠敬は雨のため、倉賀野の宿にとどまりました。ここには利根川をさかのぼる舟の終点の河岸があり、信州の米も舟に積まれました。1724年には、松代藩の米だけで1万2000俵です。",
+      "sources": [
+        { "url": "https://web.archive.org/web/2025/https://www.inopedia.tokyo/database/searchName/entry.php?id=1928", "checked": "倉賀野宿で終日雨のため逗留した。" },
+        { "url": "https://kotobank.jp/word/%E5%80%89%E8%B3%80%E9%87%8E-56256", "checked": "利根川水運の終点の河岸で、1724年の松代藩の廻米は1万2000俵。" }
+      ]
+    },
+    "川越": {
+      "body": "川越の「時の鐘」は、城主の酒井忠勝が1627年から1634年のあいだに建てたと伝わります。宝永のころ(1704〜1711)には、新しく城主になった秋元喬知が、甲州の谷村から鐘を持ってきて、時の鐘につけました。",
+      "sources": [
+        { "url": "https://www.city.kawagoe.saitama.jp/_res/projects/default_project/_page_/001/004/079/panph-tokinokanenew.pdf", "checked": "寛永4〜11年の間に酒井忠勝が創建したと伝わる。宝永のころに秋元喬知が甲州谷村の鐘を時の鐘につけた。" }
+      ]
+    },
+    "鷲宮社": {
+      "body": "鎌倉幕府の記録「吾妻鏡」に、鷲宮の社で起きた事件が出てきます。1193年、社の前に血が流れたのです。占うと、戦の前ぶれと出ました。幕府は使いを立てて、神馬を納めさせています。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E9%B7%B2%E5%AE%AE%E7%A5%9E%E7%A4%BE-1442251", "checked": "吾妻鏡に、1193年に社前に血が流れ、幕府が神馬を奉納したとある。" }
+      ]
+    },
+    "武蔵御嶽社": {
+      "body": "武蔵御嶽の社の拝殿は、東を向いています。17世紀に建て直したとき、徳川幕府のある江戸を守るために、向きを変えたのです。鎌倉時代には、鎌倉のある南を向いていました。",
+      "sources": [
+        { "url": "https://www.mlit.go.jp/tagengo-db/common/001558784.pdf", "checked": "拝殿は鎌倉時代は南向き。17世紀に江戸を守るため東向きに再建。" }
+      ]
+    },
+    "神田明神": {
+      "body": "忠敬が旅をしていた文化2年(1805)、神田明神の祭りの番付には、三十六番までの山車が並びました。山車や行列は江戸城の中へも入り、将軍の一家が見物したといいます。",
+      "sources": [
+        { "url": "https://www.ndl.go.jp/imagebank/column/kandamatsuri", "checked": "文化2年の祭礼番付に36番までの山車。山車や行列は江戸城内に入り将軍一家が上覧した。" },
+        { "url": "https://kotobank.jp/word/%E7%A5%9E%E7%94%B0%E6%98%8E%E7%A5%9E-470748", "checked": "神田祭で知られる。" }
+      ]
+    },
+    "流山": {
+      "body": "忠敬が全国を測っていたころ、流山ではもう、みりんが造られ、売られていました。色のうすい「白みりん」は、江戸の料理を引き立てたといいます。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E6%B5%81%E5%B1%B1-588256", "checked": "江戸川水運の河港で、酒とみりんの醸造が盛ん。" },
+        { "url": "https://www.kikkoman.com/jp/kiifc/publication/foodculture/pdf/no32_j.pdf", "checked": "流山白みりんは遅くとも19世紀初頭に醸造・販売が始まった。" }
+      ]
+    },
+    "室根山": {
+      "body": "室根山の祭りでは、みこしの競争で米のできを占います。中腹の室根神社から本宮と新宮の二基が出て、仮宮に一番で着こうと競り合うのです。その激しさから「荒祭」の名もあります。毎年は見られず、閏年の翌年にだけ行われる祭りです。神社は、紀州の熊野から神を招いて始まったと伝わります。",
+      "sources": [
+        { "url": "https://www.pref.miyagi.jp/soshiki/bunkazai/01murone.html", "checked": "閏年の翌年の旧暦9月17日から3日間。本宮と新宮のみこしが仮宮への先着を争う。荒馬の先陣争い、山車。氏子は7市町村。荒祭の異名。" },
+        { "url": "https://kotobank.jp/word/%E5%AE%A4%E6%A0%B9%E5%B1%B1-140983", "checked": "中腹の室根神社は熊野本宮から勧請したとされる。神輿の先着争いで米の作柄を占う。" }
+      ]
+    },
+    "岩出山": {
+      "body": "岩出山には、もとは侍の手仕事だったと伝わる竹細工があります。享保のころ(1716〜36年)、領主の伊達村泰が京都から職人を招き、しの竹を編む技をすすめたというのです。ここは伊達政宗が1603年に仙台へ移るまで本拠にした城下町で、その後は伊達の一門が治めました。学び場だった有備館の庭が整えられたのも、村泰の時代です。庭は今も残ります。",
+      "sources": [
+        { "url": "https://www.pref.miyagi.jp/soshiki/shinsan/07sinotake.html", "checked": "享保年間ごろ、4代城主の伊達村泰が京都から職人を招き、武士の手仕事として奨励したのが始まりと伝える。" },
+        { "url": "https://www.pref.miyagi.jp/soshiki/bunkazai/siseki-meisyou00.html", "checked": "岩出山伊達家の学問所。元禄4年(1691)に家中の子弟を就学させ、翌年移して有備館と名づけた。 正徳5年(1715)四代村泰の時代に庭を整備。" },
+        { "url": "https://kotobank.jp/word/%E5%B2%A9%E5%87%BA%E5%B1%B1-32694", "checked": "1591年から政宗が仙台へ移る1603年まで城下町。その後も伊達一門の城下町。" }
+      ]
+    },
+    "駒形社": {
+      "body": "水沢の駒形神社は、もとは駒ヶ岳の山の上にまつられた神の社です。この山頂は、仙台藩と盛岡藩の境の出発点でした。目印の塚は、ここから釜石の唐丹湾まで、およそ130キロにわたって築かれました。おもしろいのは、境に立つ社の扱いです。二つの藩はどちらもこれを守り、約20年ごとの建て替えを分け合ったと伝えられています。神が山から水沢へ移ったのは、忠敬の旅の約100年後、明治36年(1903)のことでした。",
+      "sources": [
+        { "url": "https://komagata.iwate.jp/member/okumiya.html", "checked": "奥宮の前の石が仙台・盛岡両藩の藩境起点で、唐丹湾まで130kmに藩境塚が築かれた。" },
+        { "url": "https://komagata.iwate.jp/knowledge/others.html", "checked": "山頂の社殿造営は両藩が折半し、約20年ごとに造営した。" },
+        { "url": "https://komagata.iwate.jp/", "checked": "藩政期は両藩が守護し、約20年ごとに山頂社殿を造り替えた。" },
+        { "url": "https://kotobank.jp/word/%E9%A7%92%E5%BD%A2%E7%A5%9E%E7%A4%BE-504340", "checked": "奥州市水沢の神社。陸中国一の宮。" }
+      ]
+    },
+    "志和稲荷社": {
+      "body": "盛岡の城下から志和稲荷へは、「志和稲荷街道」という道がのびていました。南部の殿様が祈りを寄せた社への道で、藩主の一行は途中の岩崎でひと休みしています。この道の絵図が、また細かいのです。天保5年(1834)からの普請に使われたもので、長さは約16メートル。橋や建物、道のりに加えて、どの村がどこを掃除するかまで書いてあります。忠敬の旅より30年あまり後の図です。",
+      "sources": [
+        { "url": "https://www.city.morioka.iwate.jp/_res/projects/default_project/_page_/001/000/860/rekimindayori074.pdf", "checked": "志和稲荷街道詳細図は天保5年からの普請の絵図。全長約16m。橋・建物・距離・村ごとの掃除場所を記す。岩崎に藩主の休憩所。" },
+        { "url": "https://kotobank.jp/word/%E5%BF%97%E5%92%8C%E7%A8%B2%E8%8D%B7%E7%A5%9E%E7%A4%BE-536440", "checked": "近世は南部領の祈願所として栄え、盛岡城下から志和稲荷街道が開かれた。" }
+      ]
+    },
+    "遠野": {
+      "body": "遠野は盛岡藩の領内にありながら、なかば独立した土地でした。寛永4年(1627)、八戸にいた南部の一族の直義がここへ移され、この地方を任されたのです。仙台藩との境に近いので、藩は力のある一族を置きました。高い土地で冷害に苦しむ年も多いなか、人々が力を入れたのは馬を育てること。遠野で開かれる馬の市は、広く名を知られました。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E9%81%A0%E9%87%8E-581918", "checked": "旧遠野市の段落。寛永4年に南部直義を八戸から移し、なかば独立して支配させた。冷害が多く藩政時代から馬産、馬市が有名。" },
+        { "url": "http://www.bunka.pref.iwate.jp/archive/cs13", "checked": "仙台藩との藩境の重要性などから、八戸南部の直義が寛永4年に入部。" }
+      ]
+    },
+    "早池峰山": {
+      "body": "早池峰山のふもとには、江戸時代、同じ名の寺が二つありました。花巻側の岳(たけ)と、遠野側の大出(おおいで)の妙泉寺です。二つは本家の座をめぐって長く争い、岳のほうが優位だったといいます。明治に神と仏が分けられると、どちらも早池峰神社になりました。今も二つの社には、それぞれの神楽が伝わっています。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E6%97%A9%E6%B1%A0%E5%B3%B0%E5%B1%B1-116444", "checked": "民俗の段落(山全体)。登拝口のうち大出と岳が中心で、近世はそれぞれに里宮と別当寺の妙泉寺があり、本坊争いを続け、岳が優勢だった。" },
+        { "url": "https://www.rinya.maff.go.jp/tohoku/introduction/gaiyou_kyoku/annai/midokoro/midokoro_2019_12.html", "checked": "両社とも神仏分離前は妙泉寺。遠野と岳がそれぞれ神楽を伝える。" }
+      ]
+    },
+    "岩手山": {
+      "body": "盛岡の城下に、灰がはげしく降ったことがあります。貞享3年(1686)の岩手山の噴火です。享保年間の1732年にも山は火を噴き、今度は北東の中腹から溶岩が流れ出ました。「焼走り溶岩流」と呼ばれるその跡は、長さ3.4キロ。忠敬が盛岡を通る70年ほど前のことでした。",
+      "sources": [
+        { "url": "https://www.data.jma.go.jp/vois/data/sendai/207_Iwatesan/207_history.html", "checked": "1686年の噴火で盛岡城下にも激しい降灰。1732年は北東山腹から溶岩が流出(焼走り溶岩流、長さ3.4km)。" }
+      ]
+    },
+    "櫛引八幡宮": {
+      "body": "櫛引八幡宮には、「菊一文字の鎧」と呼ばれる国宝があります。八重の菊の金具と、「一」の字の飾りがその名のもとです。鎌倉時代に作られたこの鎧を伝える社は、南部氏が甲斐の国(今の山梨県)から神を移したと伝わる、南部の総鎮守。盛岡藩が1645年から建て直した本殿は、忠敬の時代にも立っていました。",
+      "sources": [
+        { "url": "https://www.pref.aomori.lg.jp/soshiki/kyoiku/e-bunka/jubun_kenzoubutu_25.html", "checked": "盛岡藩の直営で正保2年から慶安元年にかけて再建。重要文化財。" },
+        { "url": "https://www.pref.aomori.lg.jp/soshiki/kyoiku/e-bunka/kokuho_01.html", "checked": "鎌倉時代の国宝。八重菊の金具と「一」の字の飾りから菊一文字の鎧と呼ばれる。" },
+        { "url": "https://kotobank.jp/word/%E6%AB%9B%E5%BC%95%E5%85%AB%E5%B9%A1%E5%AE%AE-173236", "checked": "南部氏が甲斐国から移したとされ、盛岡藩の総鎮守。" }
+      ]
+    },
+    "八甲田山": {
+      "body": "八甲田の酸ヶ湯温泉は、昔は「鹿湯」とも書きました。けがをした鹿が山の湯につかっていたことにちなむ名だといいます。見つけたのは横内に住む猟師で、貞享元年(1684)のことと伝わります。忠敬の旅より100年以上も前の話です。八甲田山とは一つの峰の名ではなく、大岳などいくつもの火山の集まりのこと。今もあちこちに温泉がわいています。",
+      "sources": [
+        { "url": "https://www.library.city.aomori.aomori.jp/aomoricity_history/trivia/501-/590.pdf", "checked": "貞享元年に横内の猟師が発見したとの伝説。手負いの鹿が湯で傷を癒していたことから鹿湯とも書いた。" },
+        { "url": "https://kotobank.jp/word/%E5%85%AB%E7%94%B2%E7%94%B0%E5%B1%B1-115016", "checked": "大岳などの火山群。温泉が多い。" }
+      ]
+    },
+    "恐山": {
+      "body": "下北の恐山では、湖の北の岸で今も蒸気や温泉がふき出しています。噴火したという記録は残っていないこの火山を、人々は亡くなった人の魂が寄り集まる山だと考えてきました。境内には「地獄」や「賽の河原」が設けられています。忠敬が下北を歩いた7年後の1808年からは、参詣者に向けた境内の絵図にも「さいの河原」が描かれるようになりました。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E6%81%90%E5%B1%B1-40476", "checked": "噴火記録はないが宇曽利山湖北岸に噴気孔と温泉。死者の霊が集まる山とされ、地蔵堂を中心とする霊場。" },
+        { "url": "https://www.pref.aomori.lg.jp/soshiki/kyoiku/e-kyodokan/files/2012-0417-0858.pdf", "checked": "恐山境内には地獄と賽の河原が造られ参詣者を圧倒してきた。1808年以降の境内絵図に図示。" }
+      ]
+    },
+    "五所川原": {
+      "body": "五所川原という名は、曲がりくねる岩木川のそばに、川原が五か所あったことから来たといいます。町は1676年、津軽藩が新しく田をひらいて生まれました。ところが土地は低く平らな湿地で、雨なら洪水、日照りが続けば水が足りません。忠敬の旅の少しあと、毛内治兵衛という人が防風林づくりを始めました。1806年から17年をかけ、柳や杉など6070本を植えたのです。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E4%BA%94%E6%89%80%E5%B7%9D%E5%8E%9F-501511", "checked": "旧五所川原市の段落。岩木川が屈曲し5か所に川原があったのが名の由来。1676年に津軽藩の新田開発で成立。低湿地で雨は洪水、日照りは水不足。" },
+        { "url": "https://www.pref.aomori.lg.jp/soshiki/kyoiku/e-seihoku/files/gosyogawarasi2.pdf", "checked": "毛内治兵衛が文化3年から文政5年までの17年間に6070本を植えて防風林を造成。" }
+      ]
+    },
+    "岩木川": {
+      "body": "岩木川は、津軽の人と荷を運ぶ道でした。藩の時代、舟は河口の十三湊から、上流の板柳や藤崎までのぼっています。1764年の藩の決まりでは、領内39の川の筆頭に挙げられました。やっかいなのは河口です。国の資料によると、大正に工事が始まる前は、冬の風と波が寄せる砂で出口がふさがり、下流の田畑まで水につかりました。村の人が力を合わせて掘っても、またふさがるくり返しでした。",
+      "sources": [
+        { "url": "https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0201_iwaki/0201_iwaki_03.html", "checked": "藩政時代は十三湊から板柳、藤崎まで舟が航行。" },
+        { "url": "https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0201_iwaki/0201_iwaki_01.html", "checked": "水戸口は11月頃から4月頃に漂砂で閉塞し下流の耕地まで湛水。住民総出で開削したが、ひと冬に何度も繰り返した。" },
+        { "url": "https://kotobank.jp/word/%E5%B2%A9%E6%9C%A8%E5%B7%9D-32623", "checked": "藩政期の物資輸送の大動脈。明和元年の藩律が載せる39川の筆頭。" }
+      ]
+    },
+    "館山": {
+      "body": "館山は、一度なくした城下町の役目を、江戸時代に取りもどした町です。1614年に城主の里見氏が伯耆の倉吉へ移され、城はなくなりました。そのあと、稲葉氏がここを治めるようになったのです。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E9%A4%A8%E5%B1%B1%E7%94%BA-3041970", "checked": "1614年に里見氏が移され館山城は廃城。" },
+        { "url": "https://kotobank.jp/word/%E9%A4%A8%E5%B1%B1-561722", "checked": "江戸時代は稲葉氏一万石の城下町、港町として発展。" }
+      ]
+    },
+    "佐貫城": {
+      "body": "宝永7年(1710)、房総の佐貫で、一度消えていた藩がよみがえりました。新しく入った阿部正鎮は、城も建て直します。それより前に藩も城もなくなったのは、城主の柳沢吉保が川越へ移ったためでした。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E4%BD%90%E8%B2%AB%E5%9F%8E-179977", "checked": "柳沢吉保の川越移封で廃藩・廃城。1710年に阿部正鎮が入って藩が復活し、城を再興した。" }
+      ]
+    },
+    "寒川社": {
+      "body": "北条政子のお産が近づいた1192年、相模の寒川社で経が読まれました。この社は相模の一宮です。その10年前には、夫の源頼朝が、息子の頼家の誕生にあたって、いくつかの神社に馬を納めています。寒川社もその中の一つでした。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E5%AF%92%E5%B7%9D%E7%A5%9E%E7%A4%BE-174606", "checked": "1182年の頼家誕生の際に頼朝が馬を奉納した神社に相模一宮があり、1192年には政子のお産で誦経があった。" }
+      ]
+    },
+    "伊豆山社": {
+      "body": "伊豆山の社は、昔は「走湯権現」などと呼ばれました。1392年につくられた走湯権現の銅の像は、烏帽子に狩衣、その上にお坊さんの袈裟という姿です。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E4%BC%8A%E8%B1%86%E5%B1%B1%E7%A5%9E%E7%A4%BE-30759", "checked": "もと伊豆権現、走湯山権現と称した。" },
+        { "url": "https://www.pref.shizuoka.jp/kankosports/bunkageijutsu/bunkazai/1002825/1041003/1041884/1004983/1021347.html", "checked": "明徳3年(1392)の銘がある銅像。烏帽子、水干狩衣に袈裟の姿。県指定文化財。" }
+      ]
+    },
+    "厚木": {
+      "body": "厚木は、江戸時代に「小江戸」と呼ばれてにぎわった町です。相模川には「厚木の渡し」という渡し場があり、舟がいつも五艘そなえられて、旅人などを向こう岸へ運びました。",
+      "sources": [
+        { "url": "https://www.ktr.mlit.go.jp/ktr_content/content/000738067.pdf", "checked": "近世の厚木は小江戸と呼ばれ、交通の要所として繁栄した。" },
+        { "url": "https://www.pref.kanagawa.jp/docs/u5r/cnt/f550/tabi-137.html", "checked": "相模川の厚木の渡しは常時5艘の船を備えた。" }
+      ]
+    },
+    "伊勢原": {
+      "body": "伊勢原という地名は、1620年に伊勢の国から移ってきた人たちが開いたことにちなむといいます。町の伊勢原大神宮は、この名と縁のある社だといわれています。",
+      "sources": [
+        { "url": "https://kotobank.jp/word/%E4%BC%8A%E5%8B%A2%E5%8E%9F-432650", "checked": "元和6年に伊勢からの移住者が開いたことが名の由来とされる。" },
+        { "url": "https://www.pref.kanagawa.jp/docs/ph7/cnt/f7631/oyamamichi3.html", "checked": "伊勢原大神宮は伊勢原の地名の由来に関わるといわれる。" }
+      ]
+    },
+    "富士浅間社": {
+      "body": "富士山本宮の浅間大社の本殿は、建物の上にもう一つ社をのせた、二階建てのような姿です。「浅間造」という名の建物は、全国でここだけ。徳川家康の後ろだてで慶長9年(1604)に工事が始まり、2年後には神を移す儀式がありました。忠敬が旅をしたころ、この社殿はすでに200年近くたっていました。",
+      "sources": [
+        { "url": "https://www.pref.shizuoka.jp/kankosports/bunkageijutsu/bunkazai/1002825/1041003/1041889/1004987/1021539.html", "checked": "家康の庇護で慶長9年から造営、同11年に正遷宮。現存。重層の本殿は浅間造と呼ばれ唯一の遺構。" }
+      ]
+    },
+    "愛鷹山": {
+      "body": "沼津の町には、馬の供養のために建てた観音の像が、あちこちに残っています。荷運びや畑仕事で、人の暮らしを支えた馬たちです。その馬と縁が深いのが愛鷹山。ふもとに江戸幕府の牧場があり、山の野生の馬をつかまえていました。",
+      "sources": [
+        { "url": "https://www.city.numazu.shizuoka.jp/kurashi/sports/bunka/doc/hozonkatsuyou_keikaku_s3.pdf", "checked": "愛鷹山麓の野生の馬に注目した江戸幕府が牧を設け、捕獲の施設を造った。馬は運搬や農耕に使われ、馬頭観音像が残る。" },
+        { "url": "https://kotobank.jp/word/%E6%84%9B%E9%B7%B9%E5%B1%B1-25284", "checked": "富士山の南東の古い火山。" }
+      ]
     }
   }
 }
