@@ -3,7 +3,8 @@
   python -X utf8 data/chapter2/shore.py            # 直して route.geojson・candidates.json・stats.json に書く
   python -X utf8 data/chapter2/shore.py --dry      # 数えるだけ
 
-水の上を通る区間だけを、前後の陸の点を結ぶ「陸の上の最短の道」に置き換える。陸の道でつなげない所(川を渡る橋)はそのまま。
+直した4枚の大図の陸地マスクを1枚につなぎ、水の上を通る区間だけを、前後の陸の点を結ぶ「陸の上の最短の道」に置き換える。
+陸の道でつなげない所や、もとの2倍より遠回りになる所(川や湖の口を渡る橋・渡し)はそのまま。第1次の道は、水に落ちていないことだけを確かめる。
 線の長さが変わるので、地点と候補地の km も同じだけずらす。もう一度実行しても変わらない。
 """
 import heapq, json, math, os, sys
@@ -12,8 +13,9 @@ from PIL import Image
 from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LARGE = os.path.join(HERE, "..", "..", "maps", "chapter2", "large")
-FRAMES = ["large-027"]  # 海岸線を直した枠(maps/old_coast.json の frames と同じ)
+MAPS = os.path.join(HERE, "..", "..", "maps")
+FRAMES = [["chapter1/large/large-001", "chapter2/large/large-031"],  # 海岸線を直した大図(maps/old_coast.json の bounds)。上が北
+          ["chapter2/large/large-027", "chapter2/large/large-032"]]
 MARGIN = 150            # 探す範囲の余白(px、1px は約 40m)
 
 
@@ -103,6 +105,8 @@ def shift(line, land, to_px, to_ll):
                 j += 1
             path = land_path(land, P[i], P[j]) if inside(*map(math.floor, P[i])) and inside(*map(math.floor, P[j])) else None
             new = [line[i]] + [to_ll(p) for p in path[1:-1]] + [line[j]] if path else line[i:j + 1]
+            if cumulate(new)[-1] > 2 * (cum[j] - cum[i]) + 0.5:
+                path, new = None, line[i:j + 1]
             (moved if path else left).append((i, j, cum[j] - cum[i], cumulate(new)[-1]))
         else:
             new = line[i:j + 1]
@@ -113,40 +117,47 @@ def shift(line, land, to_px, to_ll):
     return out, knots, moved, left
 
 
+def coast():
+    """(4枚をつないだ陸地マスク, 経度緯度 → 画素, 画素 → 経度緯度)"""
+    mask = lambda f: np.asarray(Image.open(os.path.join(MAPS, f + "_landmask.png")).convert("L")) > 127
+    land = np.vstack([np.hstack([mask(f) for f in row]) for row in FRAMES])
+    corner = lambda f: json.load(open(os.path.join(MAPS, f + ".json"), encoding="utf-8"))["bounds"]
+    nw, se = corner(FRAMES[0][0]), corner(FRAMES[-1][-1])
+    h, w = land.shape
+    top, tall, wide = merc(nw["north"]), merc(nw["north"]) - merc(se["south"]), se["east"] - nw["west"]
+    return (land, lambda p: ((p[0] - nw["west"]) / wide * w, (top - merc(p[1])) / tall * h),
+            lambda p: [round(nw["west"] + p[0] / w * wide, 6), round(math.degrees(2 * math.atan(math.exp(top - p[1] / h * tall)) - math.pi / 2), 6)])
+
+
 def main(dry):
     path = lambda f: os.path.join(HERE, f)
+    land, to_px, to_ll = coast()
+    first = json.load(open(path("../chapter1/route.geojson"), encoding="utf-8"))
+    for f in first["features"]:
+        if f["geometry"]["type"] == "LineString":
+            _, _, moved, left = shift(f["geometry"]["coordinates"], land, to_px, to_ll)
+            print(f"第1次: 岸に寄せたい区間 {len(moved)}、水の上のまま {len(left)}", [[round(v, 2) for v in m] for m in moved + left])
     geo, cands, stats = (json.load(open(path(f), encoding="utf-8")) for f in ("route.geojson", "candidates.json", "stats.json"))
     line = next(f for f in geo["features"] if f["geometry"]["type"] == "LineString")
-    before = cumulate(line["geometry"]["coordinates"])[-1]
-    changed = 0
-    for fid in FRAMES:
-        b = json.load(open(os.path.join(LARGE, fid + ".json"), encoding="utf-8"))["bounds"]
-        land = np.asarray(Image.open(os.path.join(LARGE, fid + "_landmask.png")).convert("L")) > 127
-        h, w = land.shape
-        top, tall, wide = merc(b["north"]), merc(b["north"]) - merc(b["south"]), b["east"] - b["west"]
-        to_px = lambda p: ((p[0] - b["west"]) / wide * w, (top - merc(p[1])) / tall * h)
-        to_ll = lambda p: [round(b["west"] + p[0] / w * wide, 6),
-                           round(math.degrees(2 * math.atan(math.exp(top - p[1] / h * tall)) - math.pi / 2), 6)]
-        old = line["geometry"]["coordinates"]
-        new, knots, moved, left = shift(old, land, to_px, to_ll)
-        at = lambda km: float(np.interp(km, *zip(*knots)))
-        for m in moved:
-            print(fid, f"点 {m[0]}〜{m[1]}: {m[2]:.2f} → {m[3]:.2f} km")
-        print(fid, f"直した区間 {len(moved)}、水の上のまま {len(left)}(橋など、{sum(m[2] for m in left):.2f} km)、点 {len(old)} → {len(new)}")
-        changed += len(moved)
-        line["geometry"]["coordinates"] = new
-        shifts = []
-        for f in geo["features"]:
-            if f["geometry"]["type"] == "Point":
-                v = f["properties"]["km"]
-                f["properties"]["km"] = round(at(v), 3)
-                shifts.append(abs(at(v) - v))
-        for c in cands:
-            c["km"] = round(at(c["km"]), 1)
-        print(fid, f"地点の km のずれ 最大 {max(shifts):.2f}")
+    old = line["geometry"]["coordinates"]
+    before = cumulate(old)[-1]
+    new, knots, moved, left = shift(old, land, to_px, to_ll)
+    at = lambda km: float(np.interp(km, *zip(*knots)))
+    for m in moved + left:
+        print("直した" if m in moved else "そのまま", f"点 {m[0]}〜{m[1]} {old[m[0]]}: {m[2]:.2f} → {m[3]:.2f} km")
+    line["geometry"]["coordinates"] = new
+    shifts = []
+    for f in geo["features"]:
+        if f["geometry"]["type"] == "Point":
+            v = f["properties"]["km"]
+            f["properties"]["km"] = round(at(v), 3)
+            shifts.append(abs(at(v) - v))
+    for c in cands:
+        c["km"] = round(at(c["km"]), 1)
+    print(f"第2次: 直した区間 {len(moved)}、水の上のまま {len(left)}({sum(m[2] for m in left):.2f} km)、点 {len(old)} → {len(new)}、地点の km のずれ 最大 {max(shifts):.2f}")
     total = cumulate(line["geometry"]["coordinates"])[-1]
     print(f"線の長さ {before:.2f} → {total:.2f} km")
-    if dry or not changed:
+    if dry or not moved:
         return
     line["properties"]["total_km"] = round(total, 2)
     stats["total_km"], stats["line_vertices"] = round(total, 1), len(line["geometry"]["coordinates"])
@@ -161,7 +172,7 @@ def main(dry):
 def selfcheck():
     # 入海を横切る道 → 奥を回る。もう一度かけても変わらない。向こうに渡れない川はそのまま
     land = np.ones((100, 100), bool)
-    land[:60, 40:60] = False
+    land[:40, 40:60] = False
     ident = lambda p: tuple(p)
     line = [(10, 30), (30, 30), (50, 30), (70, 30), (90, 30)]
     new, knots, moved, left = shift(line, land, ident, ident)

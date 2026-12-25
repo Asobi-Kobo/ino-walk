@@ -120,7 +120,7 @@ def region():
             if i and (lab == i).sum() * mpp ** 2 < 1e6:  # 近くの小さな島だけ。陸つづきの所は触らない
                 land[lab == i] = False
     # 干拓された湖: 明治の水面のうち、幅 300m 以上で 0.5km2 以上のかたまり(細い川と池は入れない)。図郭の継ぎ目の細いすき間は先にふさぐ
-    lake = ndimage.binary_opening(ndimage.binary_closing(water, disk(2)) & land, disk(round(150 / mpp)))
+    lake = ndimage.binary_opening(ndimage.binary_closing(water, disk(1)) & land, disk(round(150 / mpp)))
     lab, _ = ndimage.label(lake)
     big = np.bincount(lab.ravel()) * mpp ** 2 > 5e5
     big[0] = False

@@ -1,9 +1,9 @@
 {
- "total_km": 3550.7,
- "walk_km": 3550.7,
+ "total_km": 3549.9,
+ "walk_km": 3549.9,
  "boat_km": 0,
  "points": 252,
- "line_vertices": 13822,
+ "line_vertices": 13795,
  "kinds": {
   "出発": 1,
   "宿泊地": 182,
