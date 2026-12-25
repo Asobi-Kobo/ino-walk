@@ -2,14 +2,16 @@
 
 使い方: python -X utf8 data/check_copy.py <取得したページの置き場(リポジトリの外)> [--no-fetch]
 判定: 句読点・空白を除いた続きの一致が RUN 字以上、または、本文の1文の4文字組の
-      CONTAIN 以上が出典の1文に含まれる(言い換えただけの文)。
-shortcut: PDF と画像の中の文は読めない。PDF の出典が増えたら pypdf を足す。
+      CONTAIN 以上が出典の1文に含まれる、または、内容語の ORDER 以上が出典の近い2文に同じ順で出る
+(語だけ置きかえた文)。最後の比べは、その本文の出典と地点名の記事とだけ。事実が同じなら似ることもあるので、人が読んで決める。
+shortcut: PDF と画像の中の文は読めない。語順を大きく入れかえた写しも拾えない。PDF の出典が増えたら pdftotext を足す。
 """
 import collections, concurrent.futures as cf, glob, gzip, hashlib, html, json, os, re, sys, time
 import unicodedata, urllib.parse, urllib.request
 from html.parser import HTMLParser
 
 RUN, CONTAIN, MINLEN, N = 15, 0.5, 20, 4
+ORDER, ORDER_MIN = 0.8, 12  # 内容語が同じ順に出る割合と、調べる文の内容語の数
 UA = {"User-Agent": "ino-walk-copy-check/1.0", "Accept-Encoding": "gzip"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -170,6 +172,47 @@ def grams(s):
     return {s[i:i + N] for i in range(len(s) - N + 1)}
 
 
+def words(s):
+    """内容語(漢字2字組・カタカナ語・数字)の並び。助詞や語尾は見ない。"""
+    out = []
+    for w in re.findall(r"[一-龥々]+|[ァ-ヴー]{2,}|\d+", unicodedata.normalize("NFKC", s)):
+        out += [w[i:i + 2] for i in range(len(w) - 1)] if len(w) > 2 and "一" <= w[0] <= "龥" else [w]
+    return out
+
+
+def lcs(a, b):
+    d = [0] * (len(b) + 1)
+    for x in a:
+        p = 0
+        for j, y in enumerate(b, 1):
+            p, d[j] = d[j], p + 1 if x == y else max(d[j], d[j - 1])
+    return d[-1]
+
+
+assert words("青森県の中心都市") == ["青森", "森県", "中心", "心都", "都市"]
+assert lcs(words("千葉県で1位、全国で5位"), words("農業は千葉県内1位で全国5位")) == 7
+
+
+def same_order(body, urls, texts, cache_wins={}):
+    """語だけ置きかえた文: 1文の内容語の ORDER 以上が、出典の隣り合う2文に同じ順で出る。"""
+    for u in urls:
+        if u not in cache_wins:
+            ss = [w for w in map(words, sentences(texts[u])) if w]
+            cache_wins[u] = [(a + b, set(a + b)) for a, b in zip(ss, ss[1:] + [[]]) if len(a + b) <= 400]
+    for s in sentences(body):
+        t = words(s)
+        if len(t) < ORDER_MIN:
+            continue
+        for u in urls:
+            for w, have in cache_wins[u]:
+                if sum(x in have for x in t) >= ORDER * len(t) and (k := lcs(t, w) / len(t)) >= ORDER:
+                    yield {"type": "order", "ratio": round(k, 2), "text": s, "url": u}
+                    break
+            else:
+                continue
+            break
+
+
 def main():
     cache = os.path.abspath(sys.argv[1])
     os.makedirs(cache, exist_ok=True)
@@ -179,7 +222,7 @@ def main():
     if "--no-fetch" not in sys.argv:
         fetch_all(cache, urls)
     # 置き場の中身はすべて比べる(手で足した資料も含む)
-    src, index, joined, unread = [], collections.defaultdict(list), {}, []
+    src, index, joined, unread, texts = [], collections.defaultdict(list), {}, [], {}
     for f in glob.glob(os.path.join(cache, "*.txt")):
         with open(f, encoding="utf-8") as fh:
             url, _, text = fh.read().partition("\n")
@@ -188,6 +231,7 @@ def main():
         if not text.strip():
             unread.append(url)
             continue
+        texts[url] = text
         # かっこ書き(読みがな等)を抜いた形でも比べる
         for t in (text, re.sub(r"[（(][^（()）\n]{0,60}[)）]", "", text)):
             for s in sentences(t):
@@ -224,13 +268,16 @@ def main():
                 if hit / len(g) >= CONTAIN:
                     hits.append({"type": "near", "ratio": round(hit / len(g), 2), "text": s,
                                  "url": src[k][0], "source": src[k][1]})
+        own = r["urls"] | {"https://ja.wikipedia.org/wiki/" + n for n in r["names"]}
+        hits += same_order(body, sorted(own & texts.keys()), texts)
         if hits:
             found.append({"ids": r["ids"], "body": body, "hits": hits})
     with open(os.path.join(cache, "result.json"), "w", encoding="utf-8") as fh:
         json.dump({"found": found, "unread": unread}, fh, ensure_ascii=False, indent=1)
     print(f"本文 {len(stories)} / 読めた出典 {len(joined)} / 読めなかった {len(unread)} / 当たった本文 {len(found)}"
           f" (続きの一致 {sum(any(h['type'] == 'run' for h in x['hits']) for x in found)},"
-          f" 言い換え {sum(any(h['type'] == 'near' for h in x['hits']) for x in found)})")
+          f" 言い換え {sum(any(h['type'] == 'near' for h in x['hits']) for x in found)},"
+          f" 語順 {sum(any(h['type'] == 'order' for h in x['hits']) for x in found)})")
 
 
 if __name__ == "__main__":
