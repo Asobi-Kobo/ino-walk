@@ -144,9 +144,19 @@ def peak_rect(p):
     for name, _, _, e in E.FAMOUS:
         if name == p['name']:
             w = 22 * 1.9 * E.peak_scale(e, name == '富士山')
-            return (-.2 * w, -.22 * w, .2 * w, (.36 if name == '富士山' else .28) * w)  # 富士山は、頂の雪の上に字も丸も置かない
+            if name == '富士山':  # 頂の雪の上に字も丸も置かない。広げすぎると、北の吉田浅間社の名前が置けなくなる
+                return (-.19 * w, -.22 * w, .19 * w, .34 * w)
+            return (-.2 * w, -.22 * w, .2 * w, .28 * w)
     w = p['width']
     return (-.25 * w, -.2 * w, .25 * w, .25 * w)
+
+
+def fuji_foot():
+    # 富士山のすそ(枠 2つ。CSS px: 点からの 左, 下, 右, 上)。名前を置かない。形は edo_style.mountain_icon の富士山
+    w = 22 * 1.9 * E.peak_scale(0, True)
+    h = w * E.FUJI_RATIO
+    base = -.45 * h
+    return [(-x * w / 2, base, x * w / 2, base + 1.12 * (1 - x) ** 1.8 * h) for x in (.5, .7)]
 
 
 class Namer:

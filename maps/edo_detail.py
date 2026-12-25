@@ -274,6 +274,8 @@ class Plan:
                 if p['kind'] == '川' or p['name'] in merged:
                     continue
                 marks[p['name']] = ns.mark(p['name'], *at[p['name']], rect[p['name']])
+            for r in N.fuji_foot():  # しるしの場所を取ったあと、富士山のすそにも名前を置かない
+                ns.taken.add(ns.world(*at['富士山'], r), None)
             for p in items:
                 name, kind = p['name'], p['kind']
                 if name in ns.covered:
