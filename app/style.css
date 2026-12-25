@@ -139,6 +139,7 @@ dialog h2 { font-family: var(--serif); font-weight: 500; font-size: 24px; margin
 /* 押せる目印: 字の下の小さな朱の丸 */
 button.name span::after { content: ""; position: absolute; left: 50%; top: calc(100% + 1px); width: 3px; height: 3px; margin-left: -2.5px;
   border: 1px solid var(--shu); border-radius: 50%; background: #fbf4e2; opacity: .85; }
+.map .inner > img.mark { position: absolute; z-index: 1; pointer-events: none; }
 .name:focus-visible { outline: 2px solid var(--shu); }
 .seg.two:has([hidden]) button { grid-column: 1 / -1; } /* 名前のシートは「忠敬の時代」だけ */
 .here.left { transform: translateX(calc(-100% - 22px)); }
@@ -149,6 +150,7 @@ button.name span::after { content: ""; position: absolute; left: 50%; top: calc(
 .credit details { flex: 1; }
 .credit summary { cursor: pointer; padding: 10px 0; }
 .credit > a { padding: 10px 0; white-space: nowrap; }
+.credit a { color: var(--shu-dark); }
 
 /* ---- 旅日記 ---- */
 .btn.slim { min-height: 36px; padding: 4px 12px; font-size: 14px; }

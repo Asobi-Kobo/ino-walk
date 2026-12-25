@@ -731,13 +731,18 @@ def main():
             bad = {}
             for chapter, ns in detail.namers.items():
                 r = ns.check()
-                print('%s: 名前 %d、すき間の超過 %d、海岸線 %d、赤い札 %d、名前どうし %d、海に置いた %d、札の脇 %d、すき間の最大 %.1fpx'
-                      % (chapter, r['names'], len(r['far']), len(r['coast']), len(r['tag']), len(r['pair']), len(r['sea']), len(r['under_tag']), r['max_gap']), flush=True)
+                counts = (('すき間の超過', 'far'), ('海岸線', 'coast'), ('赤い札', 'tag'), ('名前どうし', 'pair'), ('道の線', 'road'),
+                          ('しるしに重なる', 'mark'), ('ほかのしるしが近い', 'near'), ('陸が空いているのに海', 'land'))
+                print('%s: 名前 %d、%s、海に置いた %d、札の脇 %d、すき間の最大 %.1fpx'
+                      % (chapter, r['names'], '、'.join(f'{a} {len(r[k])}' for a, k in counts), len(r['sea']), len(r['under_tag']), r['max_gap']), flush=True)
                 print(chapter, '出せない:', json.dumps(ns.why, ensure_ascii=False), flush=True)
-                bad.update({(chapter, k): r[k] for k in ('far', 'coast', 'tag', 'pair') if r[k]})
+                bad.update({(chapter, k): r[k] for _, k in counts if r[k]})
             assert not bad, bad
             import edo_names
             edo_names.export(detail.namers)
+            import edo_detail as D
+            for icon, paint in (('castle', D.castle), ('shrine', D.shrine), ('dot', D.dot), ('fuda', D.fuda_mark)):
+                paint(5.25).save(APP / f'mark-{icon}.png')  # アプリが重ねるしるし
         for name in todo:  # 2回目: 描く
             painted, meta = info[name]
             mf = cache / f'{name}.m.npy'

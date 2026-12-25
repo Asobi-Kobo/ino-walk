@@ -261,13 +261,12 @@ async function renderMap(w) {
   // 札は出発・終点・宿泊地(泊数の多い順)。画面で重なる札は出さない(拡大した図でだけ出る)
   const [fx, fy] = toPx(m, here), inside = L.inBounds(m, here); // 絵のある図の枠でなく、並べた1枚の地図の中なら人形を出す(枠の間は下に敷いた中図・小図の上に出る)
   // 人形と今いる所の地名はいちばん先に場所を取り、札がかぶらないようにする
-  const placeName = w.last ? w.last.name : route.places[0].name, nameH = placeName.length * 15 + 6;
-  const tagged = L.pickLabels([{ here: true, sx: fx / u, sy: fy / u + 4, h: 70, prio: Infinity },
-    { here: true, sx: fx / u + 34, sy: fy / u - 50 + nameH, h: nameH, prio: Infinity }, ...route.places
-    .filter(p => p.kind !== '通過点')
-    .map(p => { const [x, y] = toPx(m, p.coord); return { p, x, y, sx: x / u, sy: y / u, h: p.name.length * 16 + 12,
-      prio: p.kind === '宿泊地' ? p.nights || 1 : 1000 }; })
-    .filter(t => t.x >= 0 && t.y >= 0 && t.x <= m.width && t.y <= m.height)], 40).filter(t => !t.here);
+  const placeName = w.last ? w.last.name : route.places[0].name;
+  // 大図の札は、どの画面の幅でも同じになるように幅 390 の座標で選ぶ(名前の置き場所がその札をよけている)
+  const tu = name === 'large' ? m.tiles[0].width / 390 : u;
+  const tagged = L.routeTags(route.places, c => toPx(m, c).map(v => v / tu), L.hereSlots(fx / tu, fy / tu, placeName))
+    .map(t => ({ p: t.p, x: t.sx * tu, y: t.sy * tu }))
+    .filter(t => t.x >= 0 && t.y >= 0 && t.x <= m.width && t.y <= m.height);
   svg.innerHTML = `
     <polyline points="${pts(route.line)}" fill="none" stroke="#fbf4e2" stroke-width="${4 * u}" stroke-linejoin="round" opacity=".8"/>
     <polyline points="${pts(route.line)}" fill="none" stroke="#8f2a1a" stroke-width="${1.6 * u}" stroke-dasharray="${5 * u} ${4 * u}" stroke-linejoin="round" opacity=".7"/>
@@ -275,7 +274,7 @@ async function renderMap(w) {
     ${route.boats.map(b => `<polyline points="${pts(L.lineBetween(route, b.fromAt, b.toAt))}" fill="none" stroke="#2f6f9a" stroke-width="${3 * u}" stroke-dasharray="${2 * u} ${5 * u}" stroke-linecap="round"/>`).join('')}
     ${tagged.map(({ x, y }) => { return `<circle cx="${x}" cy="${y}" r="${3.5 * u}" fill="#c8402a" stroke="#2b2118" stroke-width="${u}"/>`; }).join('')}
     ${inside ? `<g transform="translate(${fx} ${fy}) scale(${1.5 * u})"><g class="walker">${FIGURE}</g></g>` : ''}`;
-  inner.querySelectorAll('.tag, .here, .ship, .name').forEach(e => e.remove());
+  inner.querySelectorAll('.tag, .here, .ship, .name, .mark').forEach(e => e.remove());
   if (name === 'large') placeNames(m); // 大図の絵に名前の字は無い。ここで重ねる
   for (const { p, x, y } of tagged) {
     const el = document.createElement('button');
@@ -285,7 +284,7 @@ async function renderMap(w) {
     el.setAttribute('aria-label', `${p.name}の昔と今`);
     el.style.left = `${x / m.width * 100}%`;
     el.style.top = `${y / m.height * 100}%`;
-    el.onclick = () => openPlace(p);
+    el.onclick = () => openPlace(p, tagged);
     inner.appendChild(el);
   }
   // 名前の置き場所は幅 390 の画面で出る札をよけて決めてある。旅人のまわりや別の幅で札の出方が違うときは、名前の方を隠す
@@ -301,9 +300,16 @@ async function renderMap(w) {
     el.className = 'ship';
     el.textContent = `船 ${Math.round(b.len)}km`;
     el.title = '歩数を使わず船で渡る区間';
-    el.style.left = `${x / m.width * 100}%`;
-    el.style.top = `${y / m.height * 100}%`;
+    const put = f => { const [px, py] = toPx(m, L.pointAt(route, b.fromAt + (b.toAt - b.fromAt) * f));
+      el.style.left = `${px / m.width * 100}%`; el.style.top = `${py / m.height * 100}%`; };
+    const others = [...inner.querySelectorAll('.ship')].map(e => e.getBoundingClientRect());
     inner.appendChild(el);
+    put(.5);
+    // ほかの船の札に重なるときは、区間の3分の1か3分の2のうち、ほかの札から遠い方へ
+    if (others.some(o => L.overlaps(el.getBoundingClientRect(), o))) {
+      const far = f => { put(f); const r = el.getBoundingClientRect(); return Math.min(...others.map(o => Math.hypot(r.x - o.x, r.y - o.y))); };
+      put(far(1 / 3) > far(2 / 3) ? 1 / 3 : 2 / 3);
+    }
   }
   $('mapNote').hidden = inside;
   $('mapNoteText').textContent = `今いる所(${placeName}あたり)は、この図の外です`;
@@ -332,12 +338,22 @@ async function renderMap(w) {
 
 // 大図の名前(城・神社・山・川・町)を地図に重ねる。置き場所は旅ごとに maps/edo_style.py が決めた data/name_places.json。
 // 文がある名前は押せる。字は小さいので、押せる範囲は広げる。赤い札(上に重なる)が先に拾う
-let names = { places: {}, kinds: {}, notes: {} };
+let names = { list: [], places: {}, kinds: {}, notes: {} };
 let down = null; // 指を置いた所と、そのときの地図の位置(動かしたかを見る)
 const at = e => ({ x: e.clientX, y: e.clientY, left: $('map').scrollLeft, top: $('map').scrollTop });
+// しるしの絵: [幅(幅 390 の画面の px), 足もとの位置(上から %)]。絵は maps/edo_detail.py が描き出す
+const MARK = { castle: [16, 70], shrine: [13, 70], dot: [4, 50], fuda: [5.6, 50] };
 function placeNames(mo) {
   const inner = $('mapInner'), scale = $('map').clientWidth / 390; // 字の大きさは幅 390 の画面の px で決めてある
-  for (const [name, [lon, lat, fs, style]] of Object.entries(names.places[chapter.id] || {})) {
+  for (const [name, [lon, lat, fs, style, icon, mlon, mlat]] of Object.entries(names.places[chapter.id] || {})) {
+    if (icon) { // 片方の旅だけ名前が出る所のしるし(絵には描いていない)
+      const [ix, iy] = toPx(mo, [mlon, mlat]), img = document.createElement('img');
+      img.className = `mark ${icon}`; img.src = `maps/mark-${icon}.png`; img.alt = '';
+      img.style.left = `${ix / mo.width * 100}%`; img.style.top = `${iy / mo.height * 100}%`;
+      img.style.width = `${MARK[icon][0] * scale}px`;
+      img.style.transform = `translate(-50%, -${MARK[icon][1]}%)`;
+      inner.insertBefore(img, $('mapSvg'));
+    }
     const [x, y] = toPx(mo, [lon, lat]);
     if (x < 0 || y < 0 || x > mo.width || y > mo.height) continue;
     const note = names.notes[name], kind = names.kinds[name];
@@ -424,7 +440,7 @@ function placeTiles(mo, level, frameW, frameH) {
     tileWatch.observe(img);
   };
   const dir = meta => meta.src.replace(/[^/]*$/, '');
-  mo.tiles.forEach((t, i) => add(t, dir(t.meta) + t.meta.image, 'tile', `${t.meta.title}の絵地図`, featherMask(mo.tiles, i, UNDER[level].length ? 56 : 0, mo)));
+  mo.tiles.forEach((t, i) => add(t, dir(t.meta) + t.meta.image, 'tile', `${t.meta.title}の絵地図`, featherMask(mo.tiles, i, UNDER[level].length ? 36 : 0, mo)));
   // 上の段に絵の無い所(道が通らない所・枠の間)が白地にならないよう、下の段の絵を敷く(中図 → 小図の順に下へ)。色は make_maps.py で段をまたいでそろえてある
   const b = mo.bounds, kx = mo.width / (b.east - b.west), ky = mo.height / (merc(b.north) - merc(b.south));
   for (const lv of UNDER[level]) {
@@ -437,6 +453,11 @@ function placeTiles(mo, level, frameW, frameH) {
   }
 }
 const UNDER = { large: ['mid', 'small'], mid: ['small'], small: [] };
+
+// この札の近くで、大図に出せていない名前
+function nearNames(stop, tags) { // tags は画面に今出ている札(旅人のまわりは消えるので、次に近い札に付く)
+  return L.nearbyNotes(stop, tags, names.list, names.notes, names.places[chapter.id] || {});
+}
 
 // 赤札を押したとき: その土地の「忠敬の時代」と「現在」の2面、名産・エピソード
 const srcList = sources => {
@@ -459,7 +480,7 @@ const block = (title, body, sources) => {
   d.append(...(title ? [h] : []), p, srcList(sources));
   return d;
 };
-function openPlace(p) {
+function openPlace(p, tags) {
   const sheet = L.placeSheet(stories, p.name);
   $('placeKind').textContent = p.kind === '宿泊地' ? `宿場${p.nights > 1 ? `・${p.nights}泊` : ''}` : p.kind;
   $('placeName2').textContent = p.name + (p.old_name && p.old_name !== p.name ? `(${p.old_name})` : '');
@@ -471,7 +492,8 @@ function openPlace(p) {
   };
   document.querySelectorAll('#placeDlg [data-side]').forEach(b => { b.hidden = false; b.onclick = () => show(b.dataset.side); });
   show('then');
-  $('placeOthers').replaceChildren(...sheet.others.map(x => block(`${x.kind}: ${x.title}`, x.body, x.sources)));
+  $('placeOthers').replaceChildren(...sheet.others.map(x => block(`${x.kind}: ${x.title}`, x.body, x.sources)),
+    ...nearNames(p.name, tags).map(n => block(`近くの名前: ${n}`, names.notes[n].body, names.notes[n].sources.map(s => s.url))));
   $('placeDlg').showModal();
 }
 // 水墨淡彩の旅人(菅笠・墨の羽織・朱の風呂敷包み・杖、右へ歩く)。絵は walker.png(32x42 単位、足もとが原点で上から38単位)
@@ -485,7 +507,7 @@ let siteNames = {};
 async function loadNames() {
   const get = u => fetch(u).then(r => r.json());
   const [{ places }, at, { notes }, sites] = await Promise.all(['../data/places_detail.json', '../data/name_places.json', '../data/place_notes.json', '../data/site_names.json'].map(get));
-  names = { places: at, notes, kinds: Object.fromEntries(places.map(p => [p.name, p.kind])) };
+  names = { list: places, places: at, notes, kinds: Object.fromEntries(places.map(p => [p.name, p.kind])) };
   siteNames = sites;
 }
 
@@ -616,6 +638,15 @@ async function loadChapter(i) {
   autoMap = true;
 }
 
+// 地図の下の使い方は、開いた最初の3回だけ出す(1回目は読み飛ばしやすく、3回あれば覚える)。あとは「＊地図の絵」の中で読める
+function hintOnce() {
+  try {
+    const seen = Number(localStorage.getItem('mapHint')) || 0;
+    if (seen >= 3) document.querySelector('.map-hint').hidden = true;
+    else localStorage.setItem('mapHint', seen + 1);
+  } catch { /* 保存できないときは、毎回出す */ }
+}
+
 async function main() {
   [state, chapters] = await Promise.all([store.load(), fetch('chapters.json').then(r => r.json())]);
   if (!state) { state = fresh(); await store.save(state); }
@@ -623,6 +654,7 @@ async function main() {
   bind();
   await loadNames().catch(e => console.warn('地図の名前を読めませんでした', e));
   render(); // 最初に、いま歩いている章を読む
+  hintOnce();
   if (!DEV) importFromGoogle(true);
   else say('開発用: 「歩数を取り込む」で仮の歩数を入れます');
   if ('serviceWorker' in navigator && !DEV) navigator.serviceWorker.register('sw.js');

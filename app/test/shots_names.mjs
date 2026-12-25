@@ -86,6 +86,7 @@ const start = async ch => {
   await js(`document.querySelector('.map-panel').scrollIntoView()`);
 };
 // 画面に出ている字の四角で、名前どうし・赤い札・地名の札との重なりを数える
+const tagList = () => js(`[...document.querySelectorAll('#mapInner .tag')].map(e => e.textContent).join('、')`);
 const overlapReport = () => js(`(async () => {
   const L = await import('./lib.js'), box = e => e.getBoundingClientRect();
   const names = [...document.querySelectorAll('#mapInner .name')], shown = names.filter(e => !e.hidden).map(e => ({ n: e.textContent, r: box(e.firstChild) }));
@@ -100,12 +101,15 @@ const overlapReport = () => js(`(async () => {
 })()`);
 
 for (const ch of [1, 2]) {
-  for (const [w, h] of [[360, 740], [390, 844]]) {
+  const tagSets = new Set();
+  for (const [w, h] of [[360, 740], [412, 915], [430, 932], [390, 844]]) {
     await size(w, h);
     await start(ch);
     const o = await overlapReport();
     check(!o.tag.length && !o.pairs.length, `第${ch}次 幅${w}: 名前 ${o.shown}、札 ${o.tags}、札で隠した ${o.hidden.length}(${o.hidden.join('、')})、名前どうし ${o.pairs.join('、') || 0}、札と ${o.tag.join('、') || 0}、地名の札と ${o.here.join('、') || 0}`);
+    tagSets.add(await tagList());
   }
+  check(tagSets.size === 1, `第${ch}次: どの画面の幅でも同じ赤い札`);
   for (const [key, lon, lat] of [['shiogama', 141.02, 38.31], ['ishinomaki', 141.30, 38.43], ['edo', 139.76, 35.69]]) {
     await center(lon, lat);
     await shotOf('#map', `names-after-ch${ch}-${key}.png`);
@@ -122,6 +126,27 @@ for (const ch of [1, 2]) {
   }
   check(tappable.length > 0 && !failed.length, `第${ch}次: 押せる名前 ${tappable.length}(${tappable.join('、')})、違う文が開いた ${failed.join('、') || 0}`);
 }
+
+// 出せない名前の文は、近くの赤い札のシートで読める
+await start(2);
+for (const [tag, want] of [['門脇', []], ['塩釜', ['塩竈', '鹽竈社']], ['吉田浜', ['亘理']], ['大塚浜', ['小野']], ['大河原', ['村田']]]) {
+  const got = await js(`(() => { const t = [...document.querySelectorAll('#mapInner button.tag')].find(b => b.textContent === ${JSON.stringify(tag)});
+    if (!t) return null; t.click(); return [...document.querySelectorAll('#placeOthers h3')].map(h => h.textContent).filter(x => x.startsWith('近くの名前')).map(x => x.split(': ')[1]); })()`);
+  check(got && want.every(n => got.includes(n)), `第2次 ${tag} の札の近くの名前: ${got?.join('、') || 'なし'}`);
+  await close();
+}
+// 使い方の案内は最初の3回だけ。あとは「＊地図の絵」の中
+await js(`localStorage.removeItem('mapHint')`);
+const hints = [];
+for (let i = 0; i < 4; i++) {
+  await cmd('Page.reload');
+  await sleep(1500);
+  hints.push(await js(`!document.querySelector('.map-hint').hidden`));
+}
+check(hints.join() === 'true,true,true,false', `使い方の案内が出る回: ${hints.join()}`);
+check(await js(`document.querySelector('.credit details').textContent.includes('地図は指で動かせます')`), '使い方は「＊地図の絵」の中にもある');
+check(await js(`new Set([...document.querySelectorAll('.credit a')].map(a => getComputedStyle(a).color)).size === 1`), '地図の出典のリンクは同じ色');
+check(await js(`[...document.querySelectorAll('#mapInner img.mark')].every(i => i.complete && i.naturalWidth > 0)`), '重ねるしるしの絵が読めている');
 
 // ここからは第1次の仙台
 await start(1);

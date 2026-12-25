@@ -253,7 +253,7 @@
   {"name": "加茂湊", "kind": "町", "lat": 38.75994, "lon": 139.73528, "note": "当町にある「加茂港」は、昔「顔港」「顔の湊」と呼ばれており、そこから転じて「加茂港」の名が付いた。", "sources": ["https://ja.wikipedia.org/wiki/加茂町_(山形県)"]},
   {"name": "高畠", "kind": "町", "lat": 38.00275, "lon": 140.18908, "note": "1598年（慶長3年） - 越後の上杉景勝が会津に封ぜられ、直江兼続が伊達・信夫・米沢を領する。", "sources": ["https://ja.wikipedia.org/wiki/高畠町"]},
   {"name": "福山", "kind": "町", "lat": 41.42994, "lon": 140.11033, "note": "かつては松前藩の松前城城下町であり、藩の政治・経済・文化の中心地として栄えた。", "sources": ["https://ja.wikipedia.org/wiki/松前町_(北海道)"]},
-  {"name": "江良", "kind": "町", "lat": 41.42994, "lon": 140.11033, "note": "かつては松前藩の松前城城下町であり、藩の政治・経済・文化の中心地として栄えた。", "sources": ["https://ja.wikipedia.org/wiki/松前町_(北海道)"]},
+  {"name": "江良", "kind": "町", "lat": 41.55498, "lon": 140.00786, "note": "松前半島の西海岸の村。1915年に原口村・清部村と合併して大島村になるまで、江良町村と呼ばれた。", "sources": ["https://msearch.gsi.go.jp/address-search/AddressSearch?q=北海道松前郡松前町字江良", "https://ja.wikipedia.org/wiki/松前郡"]},
   {"name": "乙部", "kind": "町", "lat": 41.9685, "lon": 140.13561, "note": "本町の南に位置する江差町などと共に、江戸時代中期頃からにしん漁の漁港として栄えた。", "sources": ["https://ja.wikipedia.org/wiki/乙部町"]},
   {"name": "島牧", "kind": "町", "lat": 42.7005, "lon": 140.06153, "note": "1631年（寛永8年） - 松前藩がシマコマキで金山を開発。", "sources": ["https://ja.wikipedia.org/wiki/島牧村"]},
   {"name": "古平", "kind": "町", "lat": 43.26533, "lon": 140.63894, "note": "江戸時代初期より古平場所が設置され、ニシン漁で栄えた地である。", "sources": ["https://ja.wikipedia.org/wiki/古平町"]},

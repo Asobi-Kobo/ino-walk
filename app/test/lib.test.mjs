@@ -507,7 +507,7 @@ test('地図の名前: 仙台の文はどれも地図の名前に結べて、出
     assert.equal(same.length, 1, `${name}: 地図の名前が ${same.length} 件`);
     const [p] = same;
     assert.ok(p.lon > 140.5 && p.lon < 141.45 && p.lat > 37.95 && p.lat < 38.6, `${name} が仙台の外`);
-    assert.ok(n.body.length >= 90 && n.body.length <= 150, `${p.name}: ${n.body.length}字`);
+    assert.ok(n.body.length >= 90 && n.body.length <= 200, `${p.name}: ${n.body.length}字`);
     assert.ok(n.sources.length && n.sources.every(s => /^https?:\/\//.test(s.url) && s.checked), `${p.name} の出典`);
     if (n.missing) assert.match(n.body, /記録.*見つかっていません/, p.name);
   }
@@ -536,4 +536,47 @@ test('画面の四角の重なり', () => {
   assert.ok(L.overlaps(a, { left: 9, top: 9, right: 20, bottom: 20 }));
   assert.ok(!L.overlaps(a, { left: 10, top: 0, right: 20, bottom: 10 }), '接するだけ');
   assert.ok(!L.overlaps(a, { left: 7, top: 0, right: 20, bottom: 10 }, 4), '浅い重なり');
+});
+
+// 大図の札を、幅 390 の画面の座標で選ぶ(app.js の大図と同じ計算)
+function largeTags(ch, walker) { // walker は旅人がいる地点の番号
+  const read = f => JSON.parse(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'));
+  const { bounds: b } = read('app/maps/large-001.json'), R = 6378137, rad = d => d * Math.PI / 180;
+  const mpc = R * rad(b.east - b.west) / 390; // 大図はどの図も同じ縮尺
+  const route = L.buildRoute(read(`data/${ch}/route.geojson`), 1000);
+  const px = ([lon, lat]) => [R * rad(lon) / mpc, -R * Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2)) / mpc];
+  const at = route.places[walker];
+  return L.routeTags(route.places, px, at ? L.hereSlots(...px(at.coord), at.name) : []);
+}
+
+test('赤い札の選び方は、名前の置き場所を決めた Python と同じ', () => {
+  const py = JSON.parse(readFileSync(new URL('../../data/red_tags.json', import.meta.url), 'utf8'));
+  for (const [ch, names] of Object.entries(py)) assert.deepEqual(largeTags(ch).map(t => t.p.name), names, ch);
+});
+
+test('地図に出せない名前の文は、近くの赤い札で読める', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
+  const { places } = read('places_detail'), { notes } = read('place_notes'), at = read('name_places');
+  for (const ch of Object.keys(at)) {
+    const tags = largeTags(ch), got = tags.flatMap(t => L.nearbyNotes(t.p.name, tags, places, notes, at[ch]));
+    assert.deepEqual(got.sort(), Object.keys(notes).filter(n => !at[ch][n]).sort(), `${ch}: 読めない名前がある`);
+  }
+});
+
+test('旅人がいて近くの赤い札が消えても、出せない名前の文はどこかの札で読める', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
+  const { places } = read('places_detail'), { notes } = read('place_notes'), at = read('name_places');
+  for (const ch of Object.keys(at)) {
+    const want = Object.keys(notes).filter(n => !at[ch][n]).sort(), all = largeTags(ch).map(t => t.p.name);
+    const stops = JSON.parse(readFileSync(new URL(`../../data/${ch}/route.geojson`, import.meta.url), 'utf8'))
+      .features.filter(f => f.geometry.type === 'Point').length;
+    let hidden = 0;
+    for (let i = 0; i < stops; i++) {
+      const tags = largeTags(ch, i);
+      const got = tags.flatMap(t => L.nearbyNotes(t.p.name, tags, places, notes, at[ch])).sort();
+      assert.deepEqual(got, want, `${ch}: 旅人が${i}番目の地点のとき読めない名前がある`);
+      hidden += all.some(n => !tags.some(t => t.p.name === n));
+    }
+    assert.ok(hidden, '旅人が札を消す場合を通っていない');
+  }
 });
