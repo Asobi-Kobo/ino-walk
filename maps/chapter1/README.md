@@ -53,8 +53,10 @@ python -X utf8 maps/chapter1/paint_flash.py --selftest     # API を呼ばない
 国土地理院の標高タイル(dem_png)とベクトルタイル(experimental_bvmap の river・waterarea)を加工して作成しました。利用規約は `proto/README.md` を見てください。
 
 ## 本州の大図と埋め枠(2026-12-20〜)
-- 本州の大図 large-001〜013(第1次・第2次で同じ枠)と、画面のふちまで本物の絵にする埋め枠(大図 large-056〜067、中図 mid-015〜019。`fill: true`)は、Gemini で塗らない。下絵・陸地マスクだけ作り、仕上げは `maps/edo_style.py` がプログラムで描く(今の水墨の絵もすべてこの描き方。塗った絵の色は使っていない)。費用はかからない。
-- 埋め枠の決め方: `python3 -X utf8 maps/chapter1/fill_frames.py`(道の点から、アプリの画面の窓の四隅までを調べる)。
+- 本州の大図 large-001〜013(第1次・第2次で同じ枠)と、画面のふちまで本物の絵にする埋め枠(大図 large-056〜083、中図 mid-015〜019。`fill: true`)は、Gemini で塗らない。下絵・陸地マスクだけ作り、仕上げは `maps/edo_style.py` がプログラムで描く(今の水墨の絵もすべてこの描き方。塗った絵の色は使っていない)。費用はかからない。
+- 埋め枠の決め方: `python3 -X utf8 maps/chapter1/fill_frames.py`(道の点から、アプリの画面の窓の四隅までを調べる。並べた大図の中の穴も、陸が少しでもあれば足す)。
+- 大図の下には中図・小図を敷かない(引きのばした字と山が大きく出て、名前も二重になるため)。陸の無い穴には、船の無い海だけの大図 large-043 を並べて出す(`app/style.css` の `.sea`)。大図の枠を足すときも、陸のある穴を残さない(テストで確かめる)。
+- 川の線のそばの細長い水面(今の川幅の形)は、描くときに陸にもどす(`edo_style.py` の `drop_river_water`)。残すと川が二重に見える。
 - 下絵を作る(国土地理院のタイルを読むので、ネットにつながる所で):
 ```sh
 proto/.venv/Scripts/python -X utf8 maps/chapter1/make_maps.py --missing   # まだ陸地マスクが無い枠を全部。guide は作らない

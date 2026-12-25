@@ -3,14 +3,20 @@
 アプリは今いる所を真ん中にして、大図は図1枚の幅×高さ、中図は約0.62枚×0.66枚の窓で見せる(app.js の ZOOM と地図の高さ)。
 道の点(第1次・第2次)から窓の四隅までが、絵のある図に入っているかを調べ、入っていない所を覆う枠を足す。
   大図: 第1次と同じ格子。窓にかかる格子の枠のうち、まだ無いもの(道が通る large-001〜013 は元からある枠)。新しい番号は large-056〜
+        そのあと、並べた大図の範囲の中に残った穴のうち、陸のある所もすべて足す(指で動かすと見える。穴には下の中図が
+        3倍以上に伸びて出るので、名前の字と山だけが大きく見えていた)。
   中図: 覆われていない所を、となりの中図と同じ画素の並び(mid-005 の格子、本州は mid-003 の並び・128px 重ね)の枠で、
         覆う点がいちばん多い枠から順に選ぶ。新しい番号は mid-015〜
 何度実行しても同じ結果(すでに足した枠は足し直さない)。
 使い方: python3 -X utf8 maps/chapter1/fill_frames.py
 """
+import glob
 import json
 import math
 import os
+
+import numpy as np
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
@@ -73,6 +79,20 @@ def next_num(frames):
     return max(int(f["id"].split("-")[1]) for f in frames) + 1
 
 
+def has_land(w, e, ms, mn):
+    # 中図の陸地マスクで、この範囲に陸があるか
+    for f in all_frames("mid"):
+        a, b, c, d = box(f)
+        for p in glob.glob(os.path.join(ROOT, "maps", "chapter*", "mid", f["id"] + "_landmask.png")):
+            m = np.asarray(Image.open(p).convert("L")) > 127
+            H, W = m.shape
+            x = [round((min(max(v, a), b) - a) / (b - a) * W) for v in (w, e)]
+            y = [round((d - min(max(v, c), d)) / (d - c) * H) for v in (mn, ms)]
+            if m[y[0]:y[1], x[0]:x[1]].any():
+                return True
+    return False
+
+
 def fill_large(doc):
     frames = all_frames("large")
     f0 = doc["frames"][0]
@@ -80,6 +100,10 @@ def fill_large(doc):
     DY = merc(f0["north"]) - Y0
     have = {(round((f["west"] - W0) / DX), round((merc(f["south"]) - Y0) / DY)) for f in frames}
     cells = sorted({(math.floor((x - W0) / DX), math.floor((y - Y0) / DY)) for x, y in window_points("large", DX, DY)} - have)
+    every = have | set(cells)
+    (i0, i1), (j0, j1) = ((min(v), max(v)) for v in zip(*every))
+    cells += [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)
+              if (i, j) not in every and has_land(W0 + i * DX, W0 + (i + 1) * DX, Y0 + j * DY, Y0 + (j + 1) * DY)]
     n, new = max(next_num(frames), 56), []
     for i, j in cells:
         w, ms = W0 + i * DX, Y0 + j * DY
@@ -128,7 +152,7 @@ def main():
         if new:
             doc["frames"] += new
             doc["fill_frames"] = doc.get("fill_frames", []) + [f["id"] for f in new]
-            doc["fill_note"] = ("道は通らないが、今いる所を真ん中にした画面の窓に入る所を、下の段の絵でなく本物の絵にするために足した枠(fill: true)。"
+            doc["fill_note"] = ("道は通らないが、今いる所を真ん中にした画面の窓に入る所と、並べた大図の中の穴で陸のある所を、下の段の絵でなく本物の絵にするために足した枠(fill: true)。"
                                 "maps/chapter1/fill_frames.py で決めた。frames.mjs で作り直すと消えるので、そのときは fill_frames.py をもう一度実行する")
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(doc, f, ensure_ascii=False, indent=1)

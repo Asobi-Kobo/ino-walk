@@ -1,0 +1,48 @@
+{
+  "name": "large-083",
+  "title": "大図 large-083(蝦夷地・埋め枠)",
+  "image": "large-083.png",
+  "landmask": "large-083_landmask.png",
+  "width": 2048,
+  "height": 1674,
+  "projection": "EPSG:3857 Web Mercator(緯線・経線はまっすぐ。経度は横に比例、緯度はメルカトル)",
+  "bounds": {
+    "west": 143.55,
+    "east": 144.45,
+    "south": 43.501805,
+    "north": 44.032985
+  },
+  "to_pixel": "x = (lon - west) / (east - west) * width;  y = (merc(north) - merc(lat)) / (merc(north) - merc(south)) * height;  merc(lat) = ln(tan(pi/4 + lat_rad/2))",
+  "to_lonlat": "lon = west + x / width * (east - west);  lat = degrees(2*atan(exp(m)) - pi/2),  m = merc(north) - y / height * (merc(north) - merc(south))",
+  "meters_per_pixel_at_center": 35.3,
+  "lines": {
+    "coast_px": 3.0,
+    "river_px": 1.6,
+    "contour_px": 0.7,
+    "contour_levels_m": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900,
+      1000,
+      1100,
+      1200,
+      1300,
+      1400,
+      1500
+    ],
+    "index_contour_every_m": 500
+  },
+  "water": "海 = 標高タイルのデータなし。湖 = ベクトルタイルの水域のうち標高のある所(幅約300m未満の川の水域は除く)。海岸線の線は湖岸も描く",
+  "stays": [],
+  "sources": {
+    "dem": "国土地理院 標高タイル dem_png z12",
+    "river": "国土地理院 ベクトルタイル experimental_bvmap river z11",
+    "water": "国土地理院 ベクトルタイル experimental_bvmap waterarea z11"
+  }
+}

@@ -273,6 +273,16 @@ test('道のどこでも、今いる所を真ん中にした大図の画面の�
   }
 });
 
+test('並べた大図の中にある土地の名前は、全部どれかの大図の上にある(穴に下の段の絵を見せない)', () => {
+  const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+  const large = read('../maps/index.json').large.map(f => read(`../maps/${f}`)), mo = L.mosaic(large);
+  const places = read('../../data/places_detail.json').places.filter(p => L.inBounds(mo, [p.lon, p.lat]));
+  assert.ok(places.length > 300);
+  assert.deepEqual(places.filter(p => !large.some(m => L.inBounds(m, [p.lon, p.lat]))).map(p => p.name), []);
+  // style.css は、大図の無い沖に大図1枚を横9枚の幅で並べる
+  assert.equal(Math.round((mo.bounds.east - mo.bounds.west) / (large[0].bounds.east - large[0].bounds.west)), 9);
+});
+
 test('名産・エピソードの下書き(batch01)をカードにする', () => {
   const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
   const batch = read('../../data/chapter1/stories/batch01.json'), cands = read('../../data/chapter1/candidates.json');

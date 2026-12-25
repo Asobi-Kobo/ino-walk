@@ -38,6 +38,7 @@ button, select, input { font: inherit; color: inherit; }
 .map { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .map .inner { position: relative; -webkit-user-select: none; user-select: none; }
 .map .tile { position: absolute; display: block; -webkit-user-drag: none; }
+.map .sea { inset: 0; background: url(maps/large-043.webp) 0 0 / calc(100% / 9) auto; } /* 大図の無い沖。船の無い海だけの大図を、大図1枚の大きさ(横9枚)で並べる */
 .map svg { z-index: 1; }
 .map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* 船の区間(歩数を使わず渡る)の札 */

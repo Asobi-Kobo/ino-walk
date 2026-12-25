@@ -1,0 +1,14 @@
+{
+ "name": "large-068",
+ "title": "大図 large-068(本州・埋め枠)",
+ "width": 2048,
+ "height": 1674,
+ "bounds": {
+  "west": 138.15,
+  "east": 139.05,
+  "south": 36.171192,
+  "north": 36.762721
+ },
+ "meters_per_pixel_at_center": 39.3,
+ "image": "large-068.webp"
+}

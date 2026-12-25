@@ -111,9 +111,11 @@ class Land:
 
     def at(self, X, Y):
         # (陸か, 海岸までの CSS px)。どの図にも入らない所は None
-        for x0, y0, mx, my, m, din, dout in self.masks:
+        for n, (x0, y0, mx, my, m, din, dout) in enumerate(self.masks):
             i, j = int((X - x0) // mx), int((y0 - Y) // my)
             if 0 <= j < m.shape[0] and 0 <= i < m.shape[1]:
+                if n:  # 次も同じ図のことが多いので、先頭に出しておく(図どうしは重ならないので、順番は結果に関わらない)
+                    self.masks.insert(0, self.masks.pop(n))
                 return bool(m[j, i]), float((din if m[j, i] else dout)[j, i]) * mx / self.mpc
 
     def side(self, box):
@@ -141,8 +143,8 @@ def peak_rect(p):
     # 名のある山(edo_style.FAMOUS)はもう大きな山の記号がある。ほかは data の width の絵を足す
     for name, _, _, e in E.FAMOUS:
         if name == p['name']:
-            w = 22 * 1.9 * (3.0 if name == '富士山' else 1.7 + .9 * float(E.smoothstep(800, 3200, e)))
-            return (-.2 * w, -.22 * w, .2 * w, .28 * w)
+            w = 22 * 1.9 * E.peak_scale(e, name == '富士山')
+            return (-.2 * w, -.22 * w, .2 * w, (.36 if name == '富士山' else .28) * w)  # 富士山は、頂の雪の上に字も丸も置かない
     w = p['width']
     return (-.25 * w, -.2 * w, .25 * w, .25 * w)
 

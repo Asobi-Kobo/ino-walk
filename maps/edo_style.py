@@ -255,11 +255,16 @@ def famous_peaks():
     return out
 
 
+def peak_scale(e, fuji):
+    # 名のある山の幅(ふつうの山の記号の何倍か)。富士山は日本一の山なので、どの山よりはっきり大きく
+    return 4.2 if fuji else 1.7 + 0.9 * float(smoothstep(800, 3200, e))
+
+
 def big_peaks(peaks, icon_css, mx, scale=1.0):
     # 名のある山を、大きな山の記号にする: (X, Y=すその位置, 大きさ, 種, 幅px, 高さpx, 富士)
     out = []
     for X, Y, e, fuji in peaks:
-        k = (3.0 if fuji else 1.7 + 0.9 * smoothstep(800, 3200, e)) * scale
+        k = peak_scale(e, fuji) * scale
         w = icon_css * k
         h = w * 0.62
         seed = int(abs(X * 7 + Y * 13)) % 1000003
@@ -383,6 +388,40 @@ def river_tree(rivs, level):
     pts = [Q[i] for rank, Q, _ in rivs if rank <= (1 if level == 'small' else 9)
            for i in range(len(Q))]
     return cKDTree(np.asarray(pts)) if pts else None
+
+
+def drop_river_water(mask, meta, rivs):
+    # 川の線のそばの細長い水面(今の川幅の形)を陸にもどす。残すと、線と並んで川が二重に見える。湖と海はそのまま
+    from scipy.ndimage import binary_dilation, distance_transform_edt as edt, find_objects, label
+    H, W = mask.shape
+    x0, y0, mx, my = world(meta, W, H)
+    r, near = 1000 / mx, 2500 / mx  # 幅 約1.6km まで・線から 約2km まで(メルカトル m)
+    if r < 2:
+        return mask
+    p = int(near) + 2  # となりの図を通る川も見る
+    line = Image.new('L', (W + 2 * p, H + 2 * p), 0)
+    d = ImageDraw.Draw(line)
+    for _, Q, _ in rivs:
+        d.line([((x - x0) / mx + p, (y0 - y) / my + p) for x, y in Q], fill=255, width=1)
+    line = np.asarray(line) > 0
+    if not line.any():
+        return mask
+    water = np.pad(mask < 0.5, p, mode='edge')
+    deep = edt(water)
+    wide = (edt(~(deep > r)) <= r + 1)[p:-p, p:-p]
+    deep, thin, close = deep[p:-p, p:-p], (mask < 0.5) & ~wide, edt(~line)[p:-p, p:-p] < near
+    lab, _ = label(thin)
+    drop = np.zeros_like(thin)
+    edge = np.ones_like(thin)
+    edge[1:-1, 1:-1] = False
+    for k, sl in enumerate(find_objects(lab), 1):
+        one = lab[sl] == k
+        w = deep[sl][one].max()
+        lake = w > 650 / mx and one.sum() < 4 * math.pi * w * w  # 丸い水面は湖(山中湖など)
+        rim = one & edge[sl]  # 図のふちにかかる水面は、ふちの画素で決める(となりの図と同じ答えになる)
+        if not lake and close[sl][rim if rim.any() else one].mean() > 0.5:
+            drop[sl] |= one
+    return np.where(binary_dilation(drop, iterations=2) & ~wide, 1, mask).astype(np.float32)
 
 
 def draw_rivers(meta, size, rivs, level, px_per_css, ss=2):
@@ -600,6 +639,7 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
     s = 2048 / W
     px_per_css = W / (SCREEN_W * ZOOM[level])
     mask = np.asarray(Image.open(painted.parent / f"{meta['name']}_landmask.png").convert('L').resize((W, H)), np.float32) / 255
+    mask = drop_river_water(mask, meta, rivs)
     land = blur(mask, 0.8 * s)
 
     # 陸: 紙の色に、国の色をごく薄く

@@ -1,0 +1,14 @@
+{
+ "name": "large-074",
+ "title": "大図 large-074(本州・埋め枠)",
+ "width": 2048,
+ "height": 1674,
+ "bounds": {
+  "west": 139.05,
+  "east": 139.95,
+  "south": 39.083308,
+  "north": 39.651956
+ },
+ "meters_per_pixel_at_center": 37.8,
+ "image": "large-074.webp"
+}

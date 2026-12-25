@@ -441,19 +441,22 @@ function placeTiles(mo, level, frameW, frameH) {
     tileWatch.observe(img);
   };
   const dir = meta => meta.src.replace(/[^/]*$/, '');
-  mo.tiles.forEach((t, i) => add(t, dir(t.meta) + t.meta.image, 'tile', `${t.meta.title}の絵地図`, featherMask(mo.tiles, i, UNDER[level].length ? 36 : 0, mo)));
-  // 上の段に絵の無い所(道が通らない所・枠の間)が白地にならないよう、下の段の絵を敷く(中図 → 小図の順に下へ)。色は make_maps.py で段をまたいでそろえてある
+  mo.tiles.forEach((t, i) => add(t, dir(t.meta) + t.meta.image, 'tile', `${t.meta.title}の絵地図`, featherMask(mo.tiles, i, level === 'small' ? 0 : 36, mo)));
+  // 中図に絵の無い所が白地にならないよう、小図のぼかした下地を敷く(色は make_maps.py で段をまたいでそろえてある)。
+  // 大図には敷かない: 引きのばした中図の字と山が大きく出て、名前も二重になる。陸のある所は全部大図があり、残りの海は .sea(style.css)で出す
+  if (level === 'large') {
+    const sea = document.createElement('div');
+    sea.className = 'tile sea';
+    inner.prepend(sea);
+  }
+  if (level !== 'mid') return;
   const b = mo.bounds, kx = mo.width / (b.east - b.west), ky = mo.height / (merc(b.north) - merc(b.south));
-  for (const lv of UNDER[level]) {
-    const under = (metas[lv] || []).filter(m => m.bounds.east > b.west && m.bounds.west < b.east && m.bounds.north > b.south && m.bounds.south < b.north)
-      .map(meta => ({ meta, left: (meta.bounds.west - b.west) * kx, top: (merc(b.north) - merc(meta.bounds.north)) * ky,
-        width: (meta.bounds.east - meta.bounds.west) * kx, height: (merc(meta.bounds.north) - merc(meta.bounds.south)) * ky }));
-    // 中図はくっきりした絵をそのまま敷く(大図の枠の外の沖などに出る。ぼかした下地を3倍以上に伸ばすと、ピンボケに見えるため)。
-    // 小図は海などの広い地を敷くだけなので、ぼかした下地のまま
-    under.forEach((r, i) => add(r, dir(r.meta) + (lv === 'mid' ? r.meta.image : r.meta.soft || r.meta.image), 'tile under', '', lv === 'mid' ? featherMask(under, i, 90, mo) : {}));
+  for (const meta of metas.small || []) {
+    const s = meta.bounds;
+    add({ left: (s.west - b.west) * kx, top: (merc(b.north) - merc(s.north)) * ky, width: (s.east - s.west) * kx, height: (merc(s.north) - merc(s.south)) * ky },
+      dir(meta) + (meta.soft || meta.image), 'tile under', '', {});
   }
 }
-const UNDER = { large: ['mid', 'small'], mid: ['small'], small: [] };
 
 // この札の近くで、大図に出せていない名前
 function nearNames(stop, tags) { // tags は画面に今出ている札(旅人のまわりは消えるので、次に近い札に付く)
