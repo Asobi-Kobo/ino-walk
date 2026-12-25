@@ -554,6 +554,13 @@ test('赤い札の選び方は、名前の置き場所を決めた Python と同
   for (const [ch, names] of Object.entries(py)) assert.deepEqual(largeTags(ch).map(t => t.p.name), names, ch);
 });
 
+test('赤い札: 旅人がどこにいても、いつもは出ない札が出てこない', () => {
+  for (const ch of ['chapter1', 'chapter2']) {
+    const usual = new Set(largeTags(ch).map(t => t.p.name));
+    for (let i = 0; i < 240; i++) assert.deepEqual(largeTags(ch, i).map(t => t.p.name).filter(n => !usual.has(n)), [], `${ch} ${i}`);
+  }
+});
+
 test('地図に出せない名前の文は、近くの赤い札で読める', () => {
   const read = f => JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8'));
   const { places } = read('places_detail'), { notes } = read('place_notes'), at = read('name_places');

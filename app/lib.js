@@ -104,11 +104,12 @@ export const hereSlots = (x, y, name) => { const h = name.length * 15 + 6;
   return [{ here: true, sx: x, sy: y + 4, h: 70, prio: Infinity }, { here: true, sx: x + 34, sy: y - 50 + h, h, prio: Infinity }]; };
 
 // 地図の赤い札を選ぶ: 出発・終点・宿泊地(泊数の多い順)。重なる札は出さない。toScreen は幅 390 の画面の px にする
-// (maps/edo_names.py の red_tags も同じ選び方)。extra は先に場所を取る物(旅人と地名)
-export const routeTags = (places, toScreen, extra = []) => pickLabels([...extra, ...places
+// (maps/edo_names.py の red_tags も同じ選び方)。extra は先に場所を取る物(旅人と地名)。
+// 旅人のまわりの札は隠すだけで、空いた所に別の札を出さない(名前の置き場所は、いつもの札だけをよけている)
+export const routeTags = (places, toScreen, extra = []) => pickLabels([...extra, ...pickLabels(places
   .filter(p => p.kind !== '通過点')
   .map(p => { const [sx, sy] = toScreen(p.coord); return { p, sx, sy, h: p.name.length * 16 + 12,
-    prio: p.kind === '宿泊地' ? p.nights || 1 : 1000 }; })], 40).filter(t => !t.here);
+    prio: p.kind === '宿泊地' ? p.nights || 1 : 1000 }; }), 40)], 40).filter(t => !t.here);
 
 // その旅の地図に出せない名前の文は、いちばん近い赤い札(30km まで)のシートで読めるようにする。札 stop に付く名前の一覧
 export const nearbyNotes = (stop, tags, places, notes, shown) => places.filter(p => notes[p.name] && !shown[p.name]).filter(p => {

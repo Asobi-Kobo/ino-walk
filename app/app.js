@@ -326,11 +326,12 @@ async function renderMap(w) {
   el.style.left = `${fx / m.width * 100}%`;
   el.style.top = `${(fy - 46 * u) / m.height * 100}%`;
   inner.appendChild(el);
-  // 地名の札は旅人の右。名前の字や目印に重なるときは、重なりの少ない側へ
-  const nameRects = [...inner.querySelectorAll('.name:not([hidden]) span')].map(e => e.getBoundingClientRect());
-  const covered = () => { const r = el.getBoundingClientRect(); return nameRects.filter(n => L.overlaps(r, n, 6)).length; };
-  const right = covered();
-  if (right) { el.classList.add('left'); if (covered() >= right) el.classList.remove('left'); }
+  // 地名の札は旅人の右。名前の字や目印に重なるときは、重なりの少ない側へ。それでも下になる名前は、旅人がいる間だけ隠す
+  const shown = [...inner.querySelectorAll('.name:not([hidden])')].map(e => ({ e, r: e.firstChild.getBoundingClientRect() }));
+  const covered = () => { const r = el.getBoundingClientRect(); return shown.filter(n => L.overlaps(r, n.r, 6)); };
+  const right = covered().length;
+  if (right) { el.classList.add('left'); if (covered().length >= right) el.classList.remove('left'); }
+  for (const n of covered()) n.e.hidden = true;
   // 今いる所を真ん中に
   box.scrollLeft = fx / u - box.clientWidth / 2;
   box.scrollTop = fy / u - box.clientHeight / 2;
