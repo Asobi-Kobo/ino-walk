@@ -144,6 +144,9 @@ button.name span::after { content: ""; position: absolute; left: 50%; top: calc(
 .name:focus-visible { outline: 2px solid var(--shu); }
 .seg.two:has([hidden]) button { grid-column: 1 / -1; } /* 名前のシートは「忠敬の時代」だけ */
 .here.left { transform: translateX(calc(-100% - 22px)); }
+/* 上と下は旅人の真ん中にそろえる。top は足もとの 46px 上 */
+.here.up { transform: translate(-50%, calc(-100% - 14px)); }
+.here.down { transform: translate(-50%, 52px); }
 /* 大図の枠は縦長(画面の8割。オーナーの希望)。高さはここだけで変える。svh はアドレスバーが出入りしても変わらない */
 .map.large { height: 80vh; height: 80svh; }
 /* 地図の出典: ふだんは「＊地図の絵」だけ。OpenStreetMap の表示は、いつも見せる */

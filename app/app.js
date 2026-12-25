@@ -305,10 +305,10 @@ async function renderMap(w) {
     const others = [...inner.querySelectorAll('.ship')].map(e => e.getBoundingClientRect());
     inner.appendChild(el);
     put(.5);
-    // ほかの船の札に重なるときは、区間の3分の1か3分の2のうち、ほかの札から遠い方へ
-    if (others.some(o => L.overlaps(el.getBoundingClientRect(), o))) {
-      const far = f => { put(f); const r = el.getBoundingClientRect(); return Math.min(...others.map(o => Math.hypot(r.x - o.x, r.y - o.y))); };
-      put(far(1 / 3) > far(2 / 3) ? 1 / 3 : 2 / 3);
+    // ほかの船の札に重なるときは、区間の中で重ならない所へずらす
+    for (const f of [1 / 3, 2 / 3, .2, .8, 0, 1]) {
+      if (!others.some(o => L.overlaps(el.getBoundingClientRect(), o))) break;
+      put(f);
     }
   }
   $('mapNote').hidden = inside;
@@ -319,19 +319,35 @@ async function renderMap(w) {
     box.scrollTop = cy / u - box.clientHeight / 2;
     return;
   }
-  const el = document.createElement('div');
-  el.className = 'here';
-  el.textContent = placeName; // 旅人の右に、地名だけを筆で縦に書く
-  el.setAttribute('aria-label', `いまここ ${placeName}`);
-  el.style.left = `${fx / m.width * 100}%`;
-  el.style.top = `${(fy - 46 * u) / m.height * 100}%`;
-  inner.appendChild(el);
-  // 地名の札は旅人の右。名前の字や目印に重なるときは、重なりの少ない側へ。それでも下になる名前は、旅人がいる間だけ隠す
-  const shown = [...inner.querySelectorAll('.name:not([hidden])')].map(e => ({ e, r: e.firstChild.getBoundingClientRect() }));
-  const covered = () => { const r = el.getBoundingClientRect(); return shown.filter(n => L.overlaps(r, n.r, 6)); };
-  const right = covered().length;
-  if (right) { el.classList.add('left'); if (covered().length >= right) el.classList.remove('left'); }
-  for (const n of covered()) n.e.hidden = true;
+  // 旅人の絵の下に入る名前は、透けて重なるので、旅人がいる間だけ隠す
+  const walker = svg.querySelector('.walker').getBoundingClientRect();
+  const shown = [...inner.querySelectorAll('.name:not([hidden])')].map(e => ({ e, r: e.firstChild.getBoundingClientRect() }))
+    .filter(n => !(n.e.hidden = L.overlaps(n.r, walker, 3))); // 3px は絵のまわりの透明な分
+  // 地名の字。同じ名前の赤い札か地図の名前が画面に出ているときは、二重になるので書かない
+  const near = r => Math.abs(r.x + r.width / 2 - walker.x - walker.width / 2) < box.clientWidth / 2 - r.width / 2
+    && Math.abs(r.y + r.height / 2 - walker.y - walker.height / 2) < box.clientHeight / 2 - r.height / 2;
+  const tagEls = [...inner.querySelectorAll('.tag')].map(e => ({ e, r: e.getBoundingClientRect() }));
+  const named = [...tagEls, ...shown].some(x => L.samePlace(x.e.textContent, placeName) && near(x.r));
+  if (!named) {
+    const el = document.createElement('div');
+    el.className = 'here';
+    el.textContent = placeName; // 旅人の右に、地名だけを筆で縦に書く
+    el.setAttribute('aria-label', `いまここ ${placeName}`);
+    el.style.left = `${fx / m.width * 100}%`;
+    el.style.top = `${(fy - 46 * u) / m.height * 100}%`;
+    inner.appendChild(el);
+    // 右・左・上・下のうち、赤い札、次に名前への重なりが少ない所へ。それでも下になる札と名前は、旅人がいる間だけ隠す
+    const covered = list => { const r = el.getBoundingClientRect(); return list.filter(n => L.overlaps(r, n.r)); };
+    let best = '', score = Infinity;
+    for (const side of ['', 'left', 'up', 'down']) {
+      el.className = `here ${side}`;
+      const s = covered(tagEls).length * 100 + covered(shown).length;
+      if (s < score) { best = side; score = s; }
+    }
+    el.className = `here ${best}`;
+    for (const t of covered(tagEls)) { t.e.remove(); tagged.splice(tagged.findIndex(x => x.p.name === t.e.textContent), 1); } // 近くの名前は次に近い札に付く
+    for (const n of covered(shown)) n.e.hidden = true;
+  }
   // 今いる所を真ん中に
   box.scrollLeft = fx / u - box.clientWidth / 2;
   box.scrollTop = fy / u - box.clientHeight / 2;
@@ -435,8 +451,9 @@ function placeTiles(mo, level, frameW, frameH) {
     img.className = cls;
     img.alt = alt;
     img.dataset.src = src;
+    // 1px 大きく置く。画面の細かさが 2.625 倍などの端末では、境目が小数の画素になり、下の海が細い線に透ける
     Object.assign(img.style, { left: `${r.left / mo.width * 100}%`, top: `${r.top / mo.height * 100}%`,
-      width: `${r.width / mo.width * 100}%`, height: `${r.height / mo.height * 100}%` }, style);
+      width: `calc(${r.width / mo.width * 100}% + 1px)`, height: `calc(${r.height / mo.height * 100}% + 1px)` }, style);
     inner.prepend(img); // あとに足した絵ほど下になる
     tileWatch.observe(img);
   };

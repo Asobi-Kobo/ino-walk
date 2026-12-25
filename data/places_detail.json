@@ -39,7 +39,7 @@
   {"name": "村上城", "kind": "城", "lat": 38.22, "lon": 139.49, "note": "村上市街地東端にそびえる臥牛山（標高135m）の頂に築城され、歴代の村上藩主の居城であった。", "sources": ["https://ja.wikipedia.org/wiki/村上城"]},
   {"name": "椎谷陣屋", "kind": "城", "lat": 37.47599, "lon": 138.61979, "note": "藩庁は椎谷陣屋に置かれた。", "sources": ["https://ja.wikipedia.org/wiki/椎谷藩"]},
   {"name": "黒川陣屋", "kind": "城", "lat": 38.07694, "lon": 139.4375, "note": "第7代藩主・柳沢光昭は安政年間、黒川陣屋内に藩校「弘道館」を設け、藩士の子弟教育に努めた。", "sources": ["https://ja.wikipedia.org/wiki/黒川藩"]},
-  {"name": "三日市陣屋", "kind": "城", "lat": 38.97212, "lon": 139.36326, "note": "藩庁は三日市陣屋（現在の新潟県新発田市上館・新発田市立七葉中学校）。", "sources": ["https://ja.wikipedia.org/wiki/三日市藩"]},
+  {"name": "三日市陣屋", "kind": "城", "lat": 37.97212, "lon": 139.36326, "note": "藩庁は三日市陣屋（現在の新潟県新発田市上館・新発田市立七葉中学校）。", "sources": ["https://ja.wikipedia.org/wiki/三日市藩"]},
   {"name": "若松城", "kind": "城", "lat": 37.48778, "lon": 139.92972, "note": "旧会津藩士遠藤敬止は、城跡を一括して保存するため私財2,500円で譲り受け、旧藩主松平家に寄付した。", "sources": ["https://ja.wikipedia.org/wiki/若松城"]},
   {"name": "白河小峰城", "kind": "城", "lat": 37.1326, "lon": 140.2136, "note": "丹羽長重居城時における小峰城全図・奥州白河城下全図 - 白河市", "sources": ["https://ja.wikipedia.org/wiki/白河小峰城"]},
   {"name": "二本松城", "kind": "城", "lat": 37.59964, "lon": 140.42799, "note": "江戸時代は二本松藩主丹羽氏の居城となった。", "sources": ["https://ja.wikipedia.org/wiki/二本松城"]},

@@ -540,6 +540,12 @@ test('出典は長い URL でなく、サイト名で出す', () => {
   ['Wikipedia(1)', 'InoPedia', 'Wikipedia(2)', 'example.jp', '町史']);
 });
 
+test('同じ町の名前は、塩釜と塩竈の字ちがいも同じ', () => {
+  assert.ok(L.samePlace('塩釜', '塩竈'));
+  assert.ok(L.samePlace('勝浦', '勝浦'));
+  assert.ok(!L.samePlace('塩釜', '鹽竈社'));
+});
+
 test('画面の四角の重なり', () => {
   const a = { left: 0, top: 0, right: 10, bottom: 10 };
   assert.ok(L.overlaps(a, { left: 9, top: 9, right: 20, bottom: 20 }));

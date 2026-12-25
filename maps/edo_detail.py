@@ -279,7 +279,8 @@ class Plan:
                 if name in ns.covered:
                     ns.why[name] = 'ほかの名前・しるし'
                     continue
-                if name in tag_names and name not in notes:
+                # 町は、文があっても赤い札に任せる(「勝浦」「塩釜と塩竈」が並ばないように。文は札のシートの「近くの名前」で読める)
+                if (name in tag_names and name not in notes) or (kind == '町' and name.replace('竈', '釜') in tag_names):
                     ns.why[name] = '同じ名前の赤い札がある'
                     continue
                 if name in merged:

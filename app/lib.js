@@ -128,6 +128,8 @@ export const isTap = (down, up, slop = 10) =>
 // 画面の四角(getBoundingClientRect の形)が slack px より深く重なるか
 export const overlaps = (a, b, slack = 0) =>
   a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack;
+// 同じ町の名前か(赤い札は「塩釜」、地図の名前は「塩竈」)
+export const samePlace = (a, b) => a.replace(/竈/g, '釜') === b.replace(/竈/g, '釜');
 // 出典の URL を、リンクに出すサイト名にする。sites はホスト名(www. は省く)→ 名前。同じ名前が続くときは番号を付ける
 export function sourceLabels(urls, sites = {}) {
   const names = urls.map(u => {
