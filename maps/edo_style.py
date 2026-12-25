@@ -264,8 +264,8 @@ RANGES = [
     (0.7, [(139.285, 36.955), (139.170, 37.000), (139.118, 37.120), (138.930, 36.837), (138.690, 36.846)]),  # 越後(三国)
     (0.7, [(140.877, 40.659), (141.010, 40.460), (140.854, 39.958), (140.800, 39.760), (140.790, 38.960), (140.620, 38.455), (140.440, 38.144), (140.140, 37.735)]),  # 奥羽
 ]
-RANGE_K = {'small': 1.6, 'mid': 1.9, 'large': 2.6}  # 山脈の峰の幅(ふつうの山の記号の何倍か)。名のある山より小さく、ふつうの山より大きく
-RANGE_DARK = 0.76  # 山脈の墨の濃さ(色に掛ける)
+RANGE_K = {'small': 1.28, 'mid': 1.9, 'large': 2.6}  # 山脈の峰の幅(ふつうの山の記号の何倍か)。名のある山より小さく、ふつうの山より大きく
+RANGE_DARK = {'small': 0.88, 'mid': 0.76, 'large': 0.76}  # 山脈の墨の濃さ(色に掛ける)。小図は峰が重なって黒いかたまりに見えるので、うすく
 
 
 def range_peaks(width):
@@ -292,6 +292,10 @@ def peak_scale(e, fuji):
     return 4.4 if fuji else 1.7 + 0.9 * float(smoothstep(800, 3200, e))
 
 
+# 富士山の絵を (東, 南) へずらす量(CSS px)。中図は頂が富士五湖に、小図はすそが駿河湾にかからないように
+FUJI_SHIFT = {'small': (0, -4), 'mid': (3, 8), 'large': (0, 0)}
+
+
 def big_peaks(peaks, icon_css, mx, scale=1.0):
     # 名のある山を、大きな山の記号にする: (X, Y=すその位置, 大きさ, 種, 幅px, 高さpx, 富士)
     out = []
@@ -304,7 +308,18 @@ def big_peaks(peaks, icon_css, mx, scale=1.0):
     return out
 
 
-def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), big_scale=1.0, rtree=None, vary=None, range_k=0):
+def clear_of_river(icon, left, top, x0, y0, mx, my, rtree, px_per_css):
+    # 富士山のすそを、川の岸の手前でうすく消す(川の線が切れて見えないように)。川の向こう側に出る切れはしも消す
+    from scipy.ndimage import label
+    a = np.asarray(icon, np.float32).copy()
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    d = rtree.query(np.stack([x0 + (left + xx.ravel()) * mx, y0 - (top + yy.ravel()) * my], 1))[0].reshape(xx.shape) / (mx * px_per_css)
+    lab, _ = label(d > 3)
+    a[..., 3] *= smoothstep(3, 9, d) * (lab == lab[a.shape[0] // 2, a.shape[1] // 2])
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), big_scale=1.0, rtree=None, vary=None, range_k=0, level='large'):
     # 山の記号を描く。後ろ(北)の山から先に描き、手前の山が重なる
     W, H = size
     x0, y0, mx, my = world(meta, W, H)
@@ -330,13 +345,13 @@ def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), b
             ridge.append((X, Y - w * 0.68 * 0.45, w, w * 0.68))
             px, py = (X - x0) / mx, (y0 - ridge[-1][1]) / my
             if -w / mx <= px < W + w / mx and -w / mx <= py < H + 2 * w / mx:
-                cands.append((py, px, k, seed, (0.68, False, RANGE_DARK if sz == 1 else 0.9)))  # ほかの山脈は少しだけ濃く
+                cands.append((py, px, k, seed, (0.68, False, RANGE_DARK[level] if sz == 1 else 0.9)))  # ほかの山脈は少しだけ濃く
         # 山脈の上の名のある山(北岳・槍ヶ岳など)も同じ濃さにして、尾根とつなげる
         near = [(px_, py_) for px_, py_, _, _ in ridge]
         for i, c in enumerate(cands):
             py, px, k, seed, (ratio, fuji, dark) = c
             if not fuji and dark == 1.0 and any(math.hypot(x0 + px * mx - a, y0 - py * my - b) < w_px * k * mx * 0.6 for a, b in near):
-                cands[i] = (py, px, k, seed, (ratio, fuji, RANGE_DARK))
+                cands[i] = (py, px, k, seed, (ratio, fuji, RANGE_DARK[level]))
     for X, Y, k, seed in cells:
         # 山脈の峰にかかる小さな山は描かない(尾根の連なりが分かるように)
         if any(abs(X - bx) < bw * 0.45 and -bh * 0.8 < by - Y < bh * 0.5 for bx, by, bw, bh in ridge):
@@ -364,6 +379,10 @@ def draw_mountains(meta, size, cells, px_per_css, icon_css=ICON_CSS, peaks=(), b
         if big_ and big_[2] < 1:
             a = np.asarray(icon, np.float32) * [big_[2], big_[2], big_[2], 1.2]
             icon = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+        if big_ and big_[1]:
+            px, py = px + FUJI_SHIFT[level][0] * px_per_css, py + FUJI_SHIFT[level][1] * px_per_css
+            if rtree is not None:
+                icon = clear_of_river(icon, px - ax, py - ay, x0, y0, mx, my, rtree, px_per_css)
         paste_clip(layer, icon, px - ax, py - ay)
     return np.asarray(layer, np.float32) / 255
 
@@ -747,8 +766,8 @@ def render(painted, meta, cfg, level, mcells=None, msmall=None, mpeaks=(), rivs=
         col = col * (1 - rc) + RIV_CORE * rc
     # 山の記号
     if mcells:
-        icons = draw_mountains(meta, (W, H), mcells, px_per_css, icon_size(level), mpeaks, {'small': 1.0, 'mid': 1.1, 'large': 1.9}[level], rtree,
-                               detail.vary if detail else None, RANGE_K[level])
+        icons = draw_mountains(meta, (W, H), mcells, px_per_css, icon_size(level), mpeaks, {'small': 0.8, 'mid': 1.1, 'large': 1.9}[level], rtree,
+                               detail.vary if detail else None, RANGE_K[level], level)
         ia = icons[..., 3:4]
         col = col * (1 - ia) + icons[..., :3] * ia
     if detail:
