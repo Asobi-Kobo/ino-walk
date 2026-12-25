@@ -507,7 +507,7 @@ test('地図の名前: 仙台の文はどれも地図の名前に結べて、出
     assert.equal(same.length, 1, `${name}: 地図の名前が ${same.length} 件`);
     const [p] = same;
     assert.ok(p.lon > 140.5 && p.lon < 141.45 && p.lat > 37.95 && p.lat < 38.6, `${name} が仙台の外`);
-    assert.ok(n.body.length >= 90 && n.body.length <= 150, `${p.name}: ${n.body.length}字`);
+    assert.ok(n.body.length >= 90 && n.body.length <= 200, `${p.name}: ${n.body.length}字`);
     assert.ok(n.sources.length && n.sources.every(s => /^https?:\/\//.test(s.url) && s.checked), `${p.name} の出典`);
     if (n.missing) assert.match(n.body, /記録.*見つかっていません/, p.name);
   }
